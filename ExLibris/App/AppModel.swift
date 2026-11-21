@@ -1,0 +1,136 @@
+import Foundation
+import Observation
+
+extension Notification.Name {
+    static let shelfAuthChanged = Notification.Name("shelfAuthChanged")
+    static let shelfLibrariesChanged = Notification.Name("shelfLibrariesChanged")
+    static let shelfPlayerSessionChanged = Notification.Name("shelfPlayerSessionChanged")
+    static let shelfProgressChanged = Notification.Name("shelfProgressChanged")
+}
+
+/// App-wide state: sign-in, libraries and listening progress. Shared by the phone UI and CarPlay.
+@MainActor
+@Observable
+final class AppModel {
+    static let shared = AppModel()
+
+    private(set) var isSignedIn: Bool
+    private(set) var username: String?
+    private(set) var libraries: [Library] = []
+    private(set) var selectedLibraryId: String?
+    private(set) var progressByKey: [String: MediaProgress] = [:]
+    var isNowPlayingPresented = false
+
+    @ObservationIgnored private let api = APIClient.shared
+
+    private init() {
+        isSignedIn = APIClient.shared.isSignedIn
+        username = UserDefaults.standard.string(forKey: "username")
+        selectedLibraryId = UserDefaults.standard.string(forKey: "selectedLibraryId")
+        APIClient.shared.onSignedOut = { [weak self] in self?.resetSignedOutState() }
+    }
+
+    var selectedLibrary: Library? {
+        libraries.first { $0.id == selectedLibraryId } ?? libraries.first
+    }
+
+    var serverDisplay: String { api.serverURL?.host ?? "" }
+
+    // MARK: Session
+
+    func signIn(server: String, username: String, password: String) async throws {
+        let response = try await api.login(server: server, username: username, password: password)
+        self.username = response.user.username
+        UserDefaults.standard.set(response.user.username, forKey: "username")
+        applyProgress(response.user.mediaProgress?.elements ?? [])
+        if selectedLibraryId == nil, let id = response.userDefaultLibraryId { selectLibrary(id) }
+        isSignedIn = true
+        NotificationCenter.default.post(name: .shelfAuthChanged, object: nil)
+        await loadLibraries()
+    }
+
+    func signOut() async {
+        await PlayerManager.shared.stop()
+        await api.logout()
+        resetSignedOutState()
+    }
+
+    private func resetSignedOutState() {
+        isSignedIn = false
+        libraries = []
+        progressByKey = [:]
+        NotificationCenter.default.post(name: .shelfAuthChanged, object: nil)
+    }
+
+    /// Loads everything needed after launch. Safe to call repeatedly.
+    func bootstrap() async {
+        guard isSignedIn else { return }
+        async let progressTask: Void = refreshProgress()
+        async let librariesTask: Void = loadLibraries()
+        _ = await (progressTask, librariesTask)
+    }
+
+    func loadLibraries() async {
+        guard let libs = try? await api.libraries() else { return }
+        libraries = libs
+        if selectedLibrary == nil || !libs.contains(where: { $0.id == selectedLibraryId }) {
+            selectedLibraryId = libs.first?.id
+        }
+        NotificationCenter.default.post(name: .shelfLibrariesChanged, object: nil)
+    }
+
+    func selectLibrary(_ id: String) {
+        selectedLibraryId = id
+        UserDefaults.standard.set(id, forKey: "selectedLibraryId")
+    }
+
+    // MARK: Progress
+
+    func refreshProgress() async {
+        guard let me = try? await api.me() else { return }
+        username = me.username
+        applyProgress(me.mediaProgress?.elements ?? [])
+    }
+
+    private func applyProgress(_ list: [MediaProgress]) {
+        progressByKey = Dictionary(list.map { ($0.key, $0) }, uniquingKeysWith: { a, b in (a.lastUpdate ?? 0) > (b.lastUpdate ?? 0) ? a : b })
+    }
+
+    func progress(itemId: String, episodeId: String? = nil) -> MediaProgress? {
+        progressByKey[MediaProgress.key(itemId, episodeId)]
+    }
+
+    /// Optimistically mirrors what the player just synced, so progress bars update without a refetch.
+    func updateLocalProgress(itemId: String, episodeId: String?, currentTime: Double, duration: Double, isFinished: Bool = false) {
+        let key = MediaProgress.key(itemId, episodeId)
+        progressByKey[key] = MediaProgress(
+            libraryItemId: itemId,
+            episodeId: episodeId,
+            duration: duration,
+            progress: duration > 0 ? min(1, currentTime / duration) : 0,
+            currentTime: currentTime,
+            isFinished: isFinished,
+            lastUpdate: Date().timeIntervalSince1970 * 1000
+        )
+    }
+
+    /// Forgets all progress for an item, on the server and on the phone.
+    func resetProgress(itemId: String, episodeId: String?) async throws {
+        // Not offered for what's loaded in the player: closing its session would save progress again.
+        guard !PlayerManager.shared.isCurrent(itemId: itemId, episodeId: episodeId) else { return }
+        await refreshProgress()
+        if let id = progress(itemId: itemId, episodeId: episodeId)?.id {
+            try await api.deleteProgress(id: id)
+        }
+        LocalProgressStore.shared.remove(itemId: itemId, episodeId: episodeId)
+        progressByKey[MediaProgress.key(itemId, episodeId)] = nil
+        await refreshProgress()
+        NotificationCenter.default.post(name: .shelfProgressChanged, object: nil)
+    }
+
+    func setFinished(itemId: String, episodeId: String?, finished: Bool) async throws {
+        try await api.setFinished(itemId: itemId, episodeId: episodeId, finished: finished)
+        await refreshProgress()
+        NotificationCenter.default.post(name: .shelfProgressChanged, object: nil)
+    }
+}

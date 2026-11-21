@@ -1,0 +1,95 @@
+import SwiftUI
+import UIKit
+
+/// Loads and caches cover art and author photos (the image endpoints need the auth header, so AsyncImage won't do).
+@MainActor
+final class ImageCache {
+    static let shared = ImageCache()
+
+    private let memory = NSCache<NSString, UIImage>()
+    private var inFlight: [String: Task<UIImage?, Never>] = [:]
+    private let diskDir: URL = {
+        let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("covers", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }()
+
+    func cached(itemId: String) -> UIImage? { memory.object(forKey: itemId as NSString) }
+
+    func cover(itemId: String) async -> UIImage? {
+        // Downloaded items keep their cover with the download, which iOS never purges.
+        await image(key: itemId, path: "api/items/\(itemId)/cover",
+                    localFallback: DownloadManager.coverURL(itemId: itemId))
+    }
+
+    func authorImage(authorId: String) async -> UIImage? {
+        await image(key: "author-\(authorId)", path: "api/authors/\(authorId)/image", localFallback: nil)
+    }
+
+    private func image(key: String, path: String, localFallback: URL?) async -> UIImage? {
+        if let image = memory.object(forKey: key as NSString) { return image }
+        if let task = inFlight[key] { return await task.value }
+
+        let file = diskDir.appendingPathComponent("\(key).jpg")
+        let task = Task<UIImage?, Never> { @MainActor in
+            for url in [localFallback, file].compactMap({ $0 }) {
+                if let data = try? Data(contentsOf: url), let image = UIImage(data: data) { return image }
+            }
+            guard let data = try? await APIClient.shared.data("GET", path, query: ["width": "600", "format": "jpeg"]),
+                  let image = UIImage(data: data) else { return nil }
+            try? data.write(to: file)
+            return image
+        }
+        inFlight[key] = task
+        let image = await task.value
+        inFlight[key] = nil
+        if let image { memory.setObject(image, forKey: key as NSString) }
+        return image
+    }
+}
+
+struct CoverView: View {
+    let itemId: String
+    var cornerRadius: CGFloat = 8
+    @State private var image: UIImage?
+
+    var body: some View {
+        Rectangle().fill(.quaternary)
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    Image(systemName: "book.closed").font(.title).foregroundStyle(.secondary)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .task(id: itemId) {
+                image = ImageCache.shared.cached(itemId: itemId)
+                if image == nil { image = await ImageCache.shared.cover(itemId: itemId) }
+            }
+    }
+}
+
+struct AuthorPhoto: View {
+    let authorId: String
+    let name: String
+    @State private var image: UIImage?
+
+    var body: some View {
+        Circle().fill(.quaternary)
+            .overlay {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    Text(initials).font(.system(size: 36, weight: .semibold)).foregroundStyle(.secondary)
+                }
+            }
+            .clipShape(Circle())
+            .task(id: authorId) { image = await ImageCache.shared.authorImage(authorId: authorId) }
+    }
+
+    private var initials: String {
+        name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined()
+    }
+}

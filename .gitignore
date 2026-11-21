@@ -1,0 +1,10 @@
+# Build output (xcodebuild -derivedDataPath build/DerivedData)
+build/
+DerivedData/
+.build/
+
+# Per-user Xcode state
+xcuserdata/
+*.xcuserstate
+
+.DS_Store

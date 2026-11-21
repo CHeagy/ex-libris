@@ -1,0 +1,67 @@
+# Ex Libris: a personal iOS + CarPlay client for Audiobookshelf
+
+A native SwiftUI app for your self-hosted Audiobookshelf server (`http://shelf.lyfa.in`, server 2.38.0).
+It streams books and podcast episodes, syncs progress both ways with the server, and has a full CarPlay interface.
+
+## Features
+
+**iPhone**
+- Sign in with username and password. Uses the server's JWT access and refresh tokens, stored in the Keychain and refreshed automatically.
+- Home: the server's personalized rows (Continue Listening, Recently Added, Discover, Listen Again, newest episodes).
+- Library: paged grid, sort by title, author, date added or length, server-side search, and a picker when you have more than one library.
+- Item page: cover, author, narrator, series, description, a chapter list you can tap to jump to, mark finished or unfinished, and podcast episode lists.
+- Player: per-chapter scrubber, time left in the book, ±skip, previous/next chapter, speed from 0.75× to 2×, sleep timer (minutes or end of chapter), and AirPlay/Bluetooth output picker.
+- Background audio, lock-screen and Control Center controls, headphone buttons, and recovery after phone-call interruptions.
+- Progress syncs to the server every 15 s while playing, plus on pause, on backgrounding and when playback stops. Listening time shows up in your Audiobookshelf stats.
+- **Offline downloads:** download books or podcast episodes from the item page or a long-press menu. Downloaded titles get a checkmark on their cover. Manage them under Settings → Downloads → Downloaded Titles. When you're offline, Home shows a Downloaded row. Downloads keep going when the app is closed and wait for Wi-Fi unless you allow cellular (Settings → Downloads). Downloaded items always play from the phone. With no connection, progress is saved on the phone and sent to the server once you're back online, unless the server already has a newer position from another device.
+- **Shortcuts:** long-press any book, episode, download or the mini player to Play, View Book, View Author, View Series, Download or Remove, Mark as Finished, or Reset Progress. The Now Playing screen has the same options in its "…" menu, and tapping the title or author there opens their page.
+- **Author and series pages:** an author's photo, bio and books, and a series' books in reading order. On a book's page, tap the author or series name to open them.
+- **Appearance:** System, Light or Dark (Settings → Appearance).
+
+**CarPlay**
+- Tabs: **Continue** (everything in progress, across libraries; with no signal it lists your downloaded titles instead), **Recent** (newest additions per library), **Library** (alphabetical; podcasts open an episode list).
+- Rows show cover art, a progress ring and the item that's playing now.
+- Now Playing screen: skip buttons, a speed button, and a **Chapters** button that opens the chapter list.
+
+## Getting it running
+
+1. **Install Xcode** (16 or newer) from the Mac App Store. This Mac doesn't have it yet. Then run:
+   ```bash
+   sudo xcode-select -s /Applications/Xcode.app
+   ```
+2. Open `ExLibris.xcodeproj`.
+3. Select the **ExLibris** target, go to **Signing & Capabilities**, and choose your Team. If Xcode says the bundle ID is taken, change `in.lyfa.shelf` to something unique.
+4. Choose an iPhone simulator and press **Run**. Sign in with your server address, username and password.
+
+### Test CarPlay in the simulator
+With the app running in the iOS Simulator, choose **I/O → External Displays → CarPlay**. Ex Libris appears on the CarPlay home screen.
+Simulator builds always include the CarPlay entitlement (see `ExLibris/ExLibris-CarPlay.entitlements`), so this works without Apple's approval.
+
+### Put it on your iPhone
+Plug in the phone, select it as the run destination, and press Run.
+- With a **free Apple ID**, the app stops launching after 7 days and you have to re-run it from Xcode.
+- With a **paid Apple Developer account** ($99/year), the app lasts a year. You can also install it through TestFlight.
+
+### CarPlay in your real car
+Apple requires a special entitlement for CarPlay audio apps on real devices:
+1. Request it at <https://developer.apple.com/contact/carplay/>. Choose "Audio" as the category.
+2. Once Apple approves it, enable it for your App ID under Certificates, Identifiers & Profiles.
+3. In `project.yml`, change the `CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]` line to `ExLibris/ExLibris-CarPlay.entitlements`, then run `xcodegen generate`. You can also set **Code Signing Entitlements** for iOS device builds in Xcode directly.
+
+Until then, the phone app, lock screen and Bluetooth controls all work in the car. Only the CarPlay screen UI needs the entitlement.
+
+## Notes
+- **HTTP:** `shelf.lyfa.in` currently answers only on plain HTTP, so `Info.plist` allows insecure loads. If you put the server behind HTTPS (for example with Caddy or a Cloudflare tunnel), use `https://` in the app and remove `NSAllowsArbitraryLoads`.
+- **Streaming:** audio comes from the server's per-session stream (`/public/session/:id/track/:n`), so streams keep working after the 1-hour access token rotates. If the server restarts mid-listen, the app opens a new session at the same position.
+- **Project file:** `ExLibris.xcodeproj` is generated from `project.yml` by [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). If you add files outside Xcode, run `xcodegen generate`.
+
+## Code map
+| Path | What it does |
+|---|---|
+| `ExLibris/API/APIClient.swift` | REST calls, login and token refresh |
+| `ExLibris/API/Models.swift` | Codable models (tolerant of odd items) |
+| `ExLibris/API/ImageCache.swift` | Authenticated cover loading with memory and disk cache |
+| `ExLibris/App/AppModel.swift` | Sign-in state, libraries, progress (shared by phone and CarPlay) |
+| `ExLibris/Player/PlayerManager.swift` | AVPlayer, multi-file books, Now Playing info, remote commands, sync, sleep timer |
+| `ExLibris/CarPlay/CarPlaySceneDelegate.swift` | CarPlay scene and templates |
+| `ExLibris/Views/*` | SwiftUI screens |
