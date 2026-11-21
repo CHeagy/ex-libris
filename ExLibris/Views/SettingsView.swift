@@ -7,6 +7,8 @@ struct SettingsView: View {
     @AppStorage("skipForward") private var skipForward: Double = 30
     @AppStorage("skipBackward") private var skipBackward: Double = 15
     @AppStorage("appearance") private var appearance: AppAppearance = .system
+    @AppStorage("rewindOnResume") private var rewindOnResume = true
+    @AppStorage("chapterProgressOnLockScreen") private var chapterProgressOnLockScreen = true
     @State private var confirmSignOut = false
 
     private let intervals: [Double] = [10, 15, 30, 45, 60]
@@ -34,10 +36,12 @@ struct SettingsView: View {
                 Picker("Skip back", selection: $skipBackward) {
                     ForEach(intervals, id: \.self) { Text("\(Int($0)) seconds").tag($0) }
                 }
+                Toggle("Rewind After Pausing", isOn: $rewindOnResume)
+                Toggle("Chapter Progress on Lock Screen", isOn: $chapterProgressOnLockScreen)
             } header: {
                 Text("Playback")
             } footer: {
-                Text("Also used by the lock screen, headphones and CarPlay.")
+                Text("Skip times also apply to the lock screen, headphones and CarPlay. Rewind After Pausing backs up 5–30 seconds depending on how long you were away. Chapter Progress makes the lock screen and CarPlay scrubber cover the current chapter instead of the whole book.")
             }
 
             Section {
@@ -72,6 +76,7 @@ struct SettingsView: View {
         .navigationTitle("Settings")
         .onChange(of: skipForward) { PlayerManager.shared.updateSkipIntervals() }
         .onChange(of: skipBackward) { PlayerManager.shared.updateSkipIntervals() }
+        .onChange(of: chapterProgressOnLockScreen) { PlayerManager.shared.refreshNowPlayingInfo() }
         .confirmationDialog("Remove all \(downloads.records.count) downloads from this iPhone?", isPresented: $confirmRemoveAll, titleVisibility: .visible) {
             Button("Remove All Downloads", role: .destructive) { Task { await downloads.removeAll() } }
         }

@@ -90,6 +90,7 @@ final class AppModel {
         guard let me = try? await api.me() else { return }
         username = me.username
         applyProgress(me.mediaProgress?.elements ?? [])
+        ExLibrisShortcuts.updateAppShortcutParameters() // Siri learns the names of books in progress
     }
 
     private func applyProgress(_ list: [MediaProgress]) {

@@ -70,6 +70,25 @@ final class PlayerManager {
     static var skipBackwardInterval: Double {
         let v = UserDefaults.standard.double(forKey: "skipBackward"); return v > 0 ? v : 15
     }
+    /// Back up a little when resuming after a pause, so you don't lose the thread.
+    static var rewindOnResume: Bool {
+        UserDefaults.standard.object(forKey: "rewindOnResume") as? Bool ?? true
+    }
+    /// Lock screen and CarPlay show the current chapter's progress instead of the whole book's.
+    static var chapterProgressOnLockScreen: Bool {
+        UserDefaults.standard.object(forKey: "chapterProgressOnLockScreen") as? Bool ?? true
+    }
+
+    /// How far to back up after a pause of the given length.
+    static func rewindAmount(afterPause seconds: TimeInterval) -> Double {
+        switch seconds {
+        case ..<10: return 0          // a quick tap of pause: no rewind
+        case ..<60: return 5
+        case ..<600: return 10        // up to 10 minutes
+        case ..<3600: return 20       // up to an hour
+        default: return 30
+        }
+    }
 
     // MARK: Private
 
@@ -88,6 +107,8 @@ final class PlayerManager {
     @ObservationIgnored private var isSyncing = false
     @ObservationIgnored private var recoveryAttempts = 0
     @ObservationIgnored private var resumeAfterInterruption = false
+    /// When playback last stopped, for rewind on resume.
+    @ObservationIgnored private var pausedAt: Date?
 
     private init() {
         let saved = UserDefaults.standard.float(forKey: "playbackRate")
@@ -126,7 +147,8 @@ final class PlayerManager {
             let item = NowPlayingItem(itemId: itemId, episodeId: episodeId, title: record.title,
                                       author: record.author ?? record.podcastTitle ?? "", duration: record.duration,
                                       chapters: record.chapters, tracks: tracks, isLocal: true)
-            begin(item, at: startAt ?? savedPosition(itemId: itemId, episodeId: episodeId, duration: record.duration))
+            begin(item, at: startAt ?? rewound(savedPosition(itemId: itemId, episodeId: episodeId, duration: record.duration),
+                                                itemId: itemId, episodeId: episodeId))
             Task { await attachServerSession() }
             return
         }
@@ -141,7 +163,7 @@ final class PlayerManager {
             let item = NowPlayingItem(itemId: itemId, episodeId: episodeId, title: BookTitle.clean(session.displayTitle ?? ""),
                                       author: session.displayAuthor ?? "", duration: session.duration,
                                       chapters: session.chapters ?? [], tracks: streamingTracks(for: session), isLocal: false)
-            begin(item, at: startAt ?? session.currentTime)
+            begin(item, at: startAt ?? rewound(session.currentTime, itemId: itemId, episodeId: episodeId))
         } catch {
             errorMessage = NetworkMonitor.shared.isOnline
                 ? error.localizedDescription
@@ -179,6 +201,17 @@ final class PlayerManager {
                 }
             }
         }
+    }
+
+    /// Applies rewind-on-resume to a saved position, based on how long ago it was saved.
+    private func rewound(_ position: Double, itemId: String, episodeId: String?) -> Double {
+        guard Self.rewindOnResume, position > 0 else { return position }
+        let serverUpdate = AppModel.shared.progress(itemId: itemId, episodeId: episodeId)?.lastUpdate ?? 0
+        let localUpdate = LocalProgressStore.shared.entry(itemId: itemId, episodeId: episodeId)?.updatedAt ?? 0
+        let lastSaved = max(serverUpdate, localUpdate)
+        guard lastSaved > 0 else { return position }
+        let pause = Date().timeIntervalSince1970 - lastSaved / 1000
+        return max(0, position - Self.rewindAmount(afterPause: pause))
     }
 
     /// The newest known position: the server's (as of the last refresh) or the one saved on the phone.
@@ -248,6 +281,12 @@ final class PlayerManager {
     func resume() {
         guard current != nil else { return }
         activateAudioSession()
+        if let pausedAt, Self.rewindOnResume {
+            let back = Self.rewindAmount(afterPause: Date().timeIntervalSince(pausedAt))
+            self.pausedAt = nil
+            if back > 0 { seek(to: max(currentChapterStartForRewind, currentTime - back)) }
+        }
+        pausedAt = nil
         if player.currentItem == nil { loadTrack(containing: currentTime, autoplay: false) }
         player.playImmediately(atRate: playbackRate)
         lastTick = Date()
@@ -261,6 +300,13 @@ final class PlayerManager {
     }
 
     func togglePlayPause() { isPlaying ? pause() : resume() }
+
+    /// Rewinding stops at the start of the chapter rather than spilling into the previous one,
+    /// unless you paused right at the start.
+    private var currentChapterStartForRewind: Double {
+        guard let chapter = currentChapter, currentTime - chapter.start > 5 else { return 0 }
+        return chapter.start
+    }
 
     func skipForward() { seek(to: currentTime + Self.skipForwardInterval) }
     func skipBackward() { seek(to: currentTime - Self.skipBackwardInterval) }
@@ -290,6 +336,7 @@ final class PlayerManager {
             loadTrack(containing: t, autoplay: isPlaying)
         }
         currentTime = t
+        if !isPlaying { pausedAt = nil } // you picked this spot; don't rewind from it
         if case .endOfChapter = sleepTimer, let chapter = currentChapter {
             sleepTimer = .endOfChapter(chapter.end)
         }
@@ -480,6 +527,7 @@ final class PlayerManager {
                 guard let self else { return }
                 let playing = player.timeControlStatus != .paused
                 let changed = playing != self.isPlaying
+                if changed { self.pausedAt = playing ? nil : Date() }
                 self.isPlaying = playing
                 self.isBuffering = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
                 if changed { self.updateNowPlaying() }
@@ -554,7 +602,7 @@ final class PlayerManager {
         }
         c.changePlaybackPositionCommand.addTarget { [weak self] event in
             guard let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
-            return Self.onMain { self?.seek(to: event.positionTime) }
+            return Self.onMain { self?.seekFromLockScreen(to: event.positionTime) }
         }
         c.changePlaybackRateCommand.supportedPlaybackRates = Self.rates.map { NSNumber(value: $0) }
         c.changePlaybackRateCommand.addTarget { [weak self] event in
@@ -576,14 +624,29 @@ final class PlayerManager {
         c.skipBackwardCommand.preferredIntervals = [NSNumber(value: Self.skipBackwardInterval)]
     }
 
+    /// The chapter the lock screen / CarPlay scrubber covers, when chapter progress is on.
+    private var lockScreenChapter: Chapter? {
+        guard Self.chapterProgressOnLockScreen, chapters.count > 1, let chapter = currentChapter,
+              chapter.end > chapter.start else { return nil }
+        return chapter
+    }
+
+    private func seekFromLockScreen(to position: Double) {
+        seek(to: (lockScreenChapter?.start ?? 0) + position)
+    }
+
+    /// Call after the chapter-progress setting changes.
+    func refreshNowPlayingInfo() { updateNowPlaying() }
+
     private func updateNowPlaying() {
         guard current != nil else { return }
+        let chapter = lockScreenChapter
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: title,
             MPMediaItemPropertyArtist: author,
             MPMediaItemPropertyAlbumTitle: currentChapter?.title ?? title,
-            MPMediaItemPropertyPlaybackDuration: duration,
-            MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
+            MPMediaItemPropertyPlaybackDuration: chapter.map { $0.end - $0.start } ?? duration,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: chapter.map { currentTime - $0.start } ?? currentTime,
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(playbackRate) : 0.0,
             MPNowPlayingInfoPropertyDefaultPlaybackRate: Double(playbackRate),
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,

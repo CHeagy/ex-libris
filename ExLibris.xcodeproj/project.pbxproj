@@ -24,6 +24,7 @@
 		B0B60570B2D6BAFA472F305D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEC7E0426350C634DEB083A4 /* AppDelegate.swift */; };
 		B1A908EF703DC8F7EF68A813 /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410CF2169818B51F2CCA8BF8 /* Router.swift */; };
 		BBE703166118E18392586D89 /* LocalProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA463D302204016A64CD0EF /* LocalProgressStore.swift */; };
+		CB85D206A47F45ECA0444F2A /* ListeningIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD13D24B3DAA97CC0B29FFB /* ListeningIntents.swift */; };
 		CBA56C4C04CB2AECFDD80964 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B4C03FB44A1881C31425E154 /* Assets.xcassets */; };
 		D0524C9EDE5D7FDD52B0A812 /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCE584C8969E6FBD940F4996 /* NetworkMonitor.swift */; };
 		D28223E3AF0B56921088141D /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EA7D89546E8328FD10F52F3 /* SettingsView.swift */; };
@@ -50,6 +51,7 @@
 		A7994312063F38ABB6BA705E /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		A7BC625E7EB1C69ED48ADC85 /* ExLibris.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ExLibris.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A8C64F4B586A187FAC2560FB /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		ACD13D24B3DAA97CC0B29FFB /* ListeningIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningIntents.swift; sourceTree = "<group>"; };
 		B4C03FB44A1881C31425E154 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BCE584C8969E6FBD940F4996 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
 		CB161F598F85A2F914BAC176 /* AuthorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorView.swift; sourceTree = "<group>"; };
@@ -115,10 +117,19 @@
 				5A3FDD6FC4BBD80D816F6DE7 /* App */,
 				EC6FD6154C438C085294C81C /* CarPlay */,
 				3BCF15B1069DB00890E26CDF /* Downloads */,
+				B1B1CEC8DB99FC11FD52E09A /* Intents */,
 				5895BEF31A801707D64C2DC9 /* Player */,
 				ED5556F497BF1B0CF197DF17 /* Views */,
 			);
 			path = ExLibris;
+			sourceTree = "<group>";
+		};
+		B1B1CEC8DB99FC11FD52E09A /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				ACD13D24B3DAA97CC0B29FFB /* ListeningIntents.swift */,
+			);
+			path = Intents;
 			sourceTree = "<group>";
 		};
 		BE5528E0653002E76A5BFE6F /* Products */ = {
@@ -248,6 +259,7 @@
 				F9151DB126BAE240058B80A2 /* ItemDetailView.swift in Sources */,
 				79B6C76D938A7479A9BE5A4E /* Keychain.swift in Sources */,
 				455BD618F32B246150EECCC1 /* LibraryView.swift in Sources */,
+				CB85D206A47F45ECA0444F2A /* ListeningIntents.swift in Sources */,
 				BBE703166118E18392586D89 /* LocalProgressStore.swift in Sources */,
 				A02A84EB71C4286CEC1AD0FF /* LoginView.swift in Sources */,
 				12595EFDED89618B2A42DEF6 /* Models.swift in Sources */,

@@ -46,6 +46,8 @@ final class LocalProgressStore {
 
     var hasPending: Bool { entries.values.contains { $0.pending } }
 
+    var allEntries: [Entry] { Array(entries.values) }
+
     /// Sends offline progress to the server, unless the server already has something newer
     /// (for example, you kept listening on another device).
     func flushPending() async {
