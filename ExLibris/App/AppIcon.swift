@@ -89,14 +89,16 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     /// (not Ex Libris's own Appearance setting), so it matches the rest of the Dock.
     @MainActor
     static func updateDockIcon() {
-        let name: String?
+        let name: String
         switch current {
-        case .light: name = nil // the app's own icon
+        case .light: name = "MacIconLight"
         case .named: name = "MacIconNamed"
         case .dark: name = "MacIconDark"
-        case .automatic: name = systemIsDark ? "MacIconDark" : nil
+        case .automatic: name = systemIsDark ? "MacIconDark" : "MacIconLight"
         }
-        NSApp.applicationIconImage = name.flatMap { NSImage(named: $0) }
+        // Always set it, even for Light: handing the Dock back to the app's own icon (nil) shows
+        // whatever macOS has cached for the app, which can be an older icon.
+        NSApp.applicationIconImage = NSImage(named: name)
     }
 
     private static var systemIsDark: Bool {
