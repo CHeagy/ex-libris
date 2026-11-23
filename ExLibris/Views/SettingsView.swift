@@ -10,6 +10,7 @@ struct SettingsView: View {
     @AppStorage("rewindOnResume") private var rewindOnResume = true
     @AppStorage("chapterProgressOnLockScreen") private var chapterProgressOnLockScreen = true
     @State private var confirmSignOut = false
+    @State private var showDownloads = false
 
     private let intervals: [Double] = [10, 15, 30, 45, 60]
 
@@ -22,11 +23,15 @@ struct SettingsView: View {
             }
 
             Section("Appearance") {
+                #if os(iOS)
                 Picker("Appearance", selection: $appearance) {
                     ForEach(AppAppearance.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
+                #else
+                FullWidthSegments(selection: $appearance, options: AppAppearance.allCases, label: \.label)
+                #endif
             }
 
             Section {
@@ -53,11 +58,30 @@ struct SettingsView: View {
             }
 
             Section {
+                #if os(iOS)
                 NavigationLink {
                     DownloadsView()
                 } label: {
                     LabeledContent("Downloaded Titles", value: "\(downloads.completed.count)")
                 }
+                #else
+                // On the Mac the list opens as a popover beside the row instead of replacing Settings.
+                Button { showDownloads.toggle() } label: {
+                    LabeledContent("Downloaded Titles") {
+                        HStack(spacing: 4) {
+                            Text("\(downloads.completed.count)")
+                            Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                        }
+                        .foregroundStyle(.secondary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .popover(isPresented: $showDownloads, arrowEdge: .trailing) {
+                    DownloadsView()
+                        .frame(width: 380, height: 460)
+                }
+                #endif
                 Toggle(Self.meteredLabel, isOn: Binding(
                     get: { downloads.allowCellular },
                     set: { downloads.allowCellular = $0 }
@@ -108,3 +132,53 @@ private extension SettingsView {
     static let meteredFooter = "Audiobooks can be hundreds of megabytes, so downloads wait when the Mac is on a phone's hotspot or another metered connection unless this is on. Applies to new downloads."
     #endif
 }
+
+#if os(macOS)
+import AppKit
+
+/// A native segmented control whose segments share the full row width.
+/// (SwiftUI's segmented picker on the Mac only sizes to its labels.)
+private struct FullWidthSegments<Option: Hashable>: NSViewRepresentable {
+    @Binding var selection: Option
+    let options: [Option]
+    let label: (Option) -> String
+
+    init(selection: Binding<Option>, options: [Option], label: KeyPath<Option, String>) {
+        _selection = selection
+        self.options = options
+        self.label = { $0[keyPath: label] }
+    }
+
+    func makeNSView(context: Context) -> NSSegmentedControl {
+        let control = NSSegmentedControl(labels: options.map(label), trackingMode: .selectOne,
+                                         target: context.coordinator, action: #selector(Coordinator.changed(_:)))
+        control.segmentDistribution = .fillEqually
+        control.controlSize = .large
+        control.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        control.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return control
+    }
+
+    func updateNSView(_ control: NSSegmentedControl, context: Context) {
+        context.coordinator.parent = self
+        control.selectedSegment = options.firstIndex(of: selection) ?? -1
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSSegmentedControl, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? nsView.intrinsicContentSize.width, height: nsView.intrinsicContentSize.height)
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
+
+    final class Coordinator: NSObject {
+        var parent: FullWidthSegments
+
+        init(parent: FullWidthSegments) { self.parent = parent }
+
+        @objc func changed(_ sender: NSSegmentedControl) {
+            guard parent.options.indices.contains(sender.selectedSegment) else { return }
+            parent.selection = parent.options[sender.selectedSegment]
+        }
+    }
+}
+#endif

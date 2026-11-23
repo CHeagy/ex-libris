@@ -48,6 +48,14 @@ struct DownloadsView: View {
                 )
             }
         }
+        #if os(macOS)
+        // Shown in a popover on the Mac, which has no navigation title.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Text("Downloaded Titles").font(.headline)
+                .frame(maxWidth: .infinity).padding(.vertical, 10)
+                .background(.bar)
+        }
+        #endif
         .navigationTitle("Downloaded Titles")
         .inlineTitle()
     }
