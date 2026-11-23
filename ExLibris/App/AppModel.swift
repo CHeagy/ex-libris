@@ -16,6 +16,8 @@ final class AppModel {
 
     private(set) var isSignedIn: Bool
     private(set) var username: String?
+    /// "root", "admin", "user" or "guest".
+    private(set) var accountType: String?
     private(set) var libraries: [Library] = []
     private(set) var selectedLibraryId: String?
     private(set) var progressByKey: [String: MediaProgress] = [:]
@@ -26,6 +28,7 @@ final class AppModel {
     private init() {
         isSignedIn = APIClient.shared.isSignedIn
         username = UserDefaults.standard.string(forKey: "username")
+        accountType = UserDefaults.standard.string(forKey: "accountType")
         selectedLibraryId = UserDefaults.standard.string(forKey: "selectedLibraryId")
         APIClient.shared.onSignedOut = { [weak self] in self?.resetSignedOutState() }
     }
@@ -36,12 +39,28 @@ final class AppModel {
 
     var serverDisplay: String { api.serverURL?.host ?? "" }
 
+    /// Admin and root accounts can scan libraries and manage users, sessions and backups.
+    var isAdmin: Bool { accountType == "admin" || accountType == "root" }
+
+    /// "Claire (Admin)"
+    var accountSummary: String {
+        let name = username ?? ""
+        guard let accountType, accountType != "user" else { return name }
+        return "\(name) (\(AdminUser.typeLabel(accountType)))"
+    }
+
+    private func setAccount(_ user: User) {
+        username = user.username
+        UserDefaults.standard.set(user.username, forKey: "username")
+        accountType = user.type
+        UserDefaults.standard.set(user.type, forKey: "accountType")
+    }
+
     // MARK: Session
 
     func signIn(server: String, username: String, password: String) async throws {
         let response = try await api.login(server: server, username: username, password: password)
-        self.username = response.user.username
-        UserDefaults.standard.set(response.user.username, forKey: "username")
+        setAccount(response.user)
         applyProgress(response.user.mediaProgress?.elements ?? [])
         if selectedLibraryId == nil, let id = response.userDefaultLibraryId { selectLibrary(id) }
         isSignedIn = true
@@ -57,6 +76,7 @@ final class AppModel {
 
     private func resetSignedOutState() {
         isSignedIn = false
+        accountType = nil
         libraries = []
         progressByKey = [:]
         NotificationCenter.default.post(name: .shelfAuthChanged, object: nil)
@@ -88,7 +108,7 @@ final class AppModel {
 
     func refreshProgress() async {
         guard let me = try? await api.me() else { return }
-        username = me.username
+        setAccount(me)
         applyProgress(me.mediaProgress?.elements ?? [])
         ExLibrisShortcuts.updateAppShortcutParameters() // Siri learns the names of books in progress
     }

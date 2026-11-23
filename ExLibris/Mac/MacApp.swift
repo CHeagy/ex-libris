@@ -21,6 +21,13 @@ struct ExLibrisMacApp: App {
             PlaybackCommands()
         }
 
+        Window("Administration", id: "admin") {
+            MacAdminView()
+                .appEnvironment()
+                .frame(minWidth: 720, minHeight: 460)
+        }
+        .defaultSize(width: 900, height: 620)
+
         Settings {
             NavigationStack { SettingsView() }
                 .appEnvironment()

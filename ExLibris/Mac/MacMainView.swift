@@ -18,7 +18,8 @@ struct MacMainView: View {
                 Label("Home", systemImage: "house").tag(AppTab.home)
                 Label("Library", systemImage: "books.vertical").tag(AppTab.library)
             }
-            .navigationSplitViewColumnWidth(min: 160, ideal: 190, max: 260)
+            .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
+            .safeAreaInset(edge: .bottom, spacing: 0) { MacAccountButton() }
         } detail: {
             Group {
                 switch router.selectedTab {

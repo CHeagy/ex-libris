@@ -133,11 +133,14 @@ final class APIClient {
         return url
     }
 
-    func data(_ method: String = "GET", _ path: String, query: [String: String] = [:], body: Encodable? = nil) async throws -> Data {
+    func data(_ method: String = "GET", _ path: String, query: [String: String] = [:], body: Encodable? = nil,
+              headers: [String: String] = [:], timeout: TimeInterval? = nil) async throws -> Data {
         let url = try self.url(path, query: query)
         func makeRequest() throws -> URLRequest {
             var req = URLRequest(url: url)
             req.httpMethod = method
+            if let timeout { req.timeoutInterval = timeout }
+            for (key, value) in headers { req.setValue(value, forHTTPHeaderField: key) }
             if let accessToken { req.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization") }
             if let body {
                 req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -176,6 +179,18 @@ final class APIClient {
     // MARK: Endpoints
 
     func me() async throws -> User { try await get("api/me") }
+
+    /// Changes the signed-in user's password. The server signs out every other device on this
+    /// account, and hands this one fresh tokens because it sends its refresh token.
+    func changePassword(current: String, new: String) async throws {
+        let data = try await data("PATCH", "api/me/password",
+                                  body: ["password": current, "newPassword": new],
+                                  headers: refreshToken.map { ["x-refresh-token": $0] } ?? [:])
+        if let tokens = try? JSONDecoder().decode(PasswordChangeResponse.self, from: data),
+           let access = tokens.user?.accessToken {
+            store(access: access, refresh: tokens.user?.refreshToken ?? refreshToken)
+        }
+    }
 
     func libraries() async throws -> [Library] {
         try await get("api/libraries", as: LibrariesResponse.self).libraries
@@ -280,6 +295,14 @@ private struct PlayRequest: Encodable {
     let forceTranscode: Bool
     let mediaPlayer: String
     let supportedMimeTypes: [String]
+}
+
+private struct PasswordChangeResponse: Decodable {
+    struct Tokens: Decodable {
+        let accessToken: String?
+        let refreshToken: String?
+    }
+    let user: Tokens?
 }
 
 private struct ProgressBody: Encodable {

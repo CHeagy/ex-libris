@@ -11,6 +11,10 @@ struct SettingsView: View {
     @AppStorage("chapterProgressOnLockScreen") private var chapterProgressOnLockScreen = true
     @State private var confirmSignOut = false
     @State private var showDownloads = false
+    @State private var showChangePassword = false
+    #if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+    #endif
 
     private let intervals: [Double] = [10, 15, 30, 45, 60]
 
@@ -18,8 +22,23 @@ struct SettingsView: View {
         Form {
             Section("Account") {
                 LabeledContent("Server", value: model.serverDisplay)
-                LabeledContent("User", value: model.username ?? "")
+                LabeledContent("User", value: model.accountSummary)
+                #if os(iOS)
+                Button("Change Password") { showChangePassword = true }
+                if model.isAdmin {
+                    NavigationLink("Administration") { AdminHomeView() }
+                }
                 Button("Sign Out", role: .destructive) { confirmSignOut = true }
+                #else
+                HStack {
+                    Button("Change Password…") { showChangePassword = true }
+                    if model.isAdmin {
+                        Button("Administration…") { openWindow(id: "admin") }
+                    }
+                    Spacer()
+                    Button("Sign Out…", role: .destructive) { confirmSignOut = true }
+                }
+                #endif
             }
 
             Section("Appearance") {
@@ -117,6 +136,7 @@ struct SettingsView: View {
         .confirmationDialog("Remove all \(downloads.records.count) downloads from this \(Device.kind)?", isPresented: $confirmRemoveAll, titleVisibility: .visible) {
             Button("Remove All Downloads", role: .destructive) { Task { await downloads.removeAll() } }
         }
+        .sheet(isPresented: $showChangePassword) { ChangePasswordView() }
         .confirmationDialog("Sign out of \(model.serverDisplay)?", isPresented: $confirmSignOut, titleVisibility: .visible) {
             Button("Sign Out", role: .destructive) { Task { await model.signOut() } }
         }

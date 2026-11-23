@@ -17,6 +17,12 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 - **Shortcuts:** long-press any book, episode, download or the mini player to Play, View Book, View Author, View Series, Download or Remove, Mark as Finished, or Reset Progress. The Now Playing screen has the same options in its "…" menu, and tapping the title or author there opens their page.
 - **Author and series pages:** an author's photo, bio and books, and a series' books in reading order. On a book's page, tap the author or series name to open them.
 - **Appearance:** System, Light or Dark (Settings → Appearance).
+- **Account:** change your password under Settings → Account. Other devices signed in to your account have to sign in again afterwards.
+- **Administration** (admin and root accounts, Settings → Account → Administration):
+  - **Libraries:** scan for new or changed files, or force a full re-scan.
+  - **Users:** add users, change type, permissions or password, disable or delete accounts. Library and tag restrictions stay in the web app.
+  - **Listening Sessions:** every user's sessions, newest first, filterable by user. Delete stray ones; this removes their time from stats but leaves book progress alone.
+  - **Backups:** back up now, see and delete backups. Restore and download them from the web app.
 - **Rewind after pausing:** when you resume, playback backs up 5–30 seconds depending on how long you were away (nothing after a pause shorter than 10 seconds). It stops at the start of the current chapter. You can turn it off in Settings → Playback.
 - **Chapter progress on the lock screen and in CarPlay:** the scrubber covers the current chapter instead of the whole book, so it's usable on long books. You can switch back in Settings → Playback.
 - **Siri and Shortcuts:** "Resume my book in Ex Libris", "Continue listening in Ex Libris", or "Play ‹book› in Ex Libris". Siri knows the names of books you have in progress and books you've downloaded. Playback starts without opening the app. For hands-free use in the car, add a Shortcuts automation: **When CarPlay connects → Resume Listening**.
@@ -28,7 +34,8 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 
 **Mac**
 - One window with a sidebar (Home, Library) and a player bar along the bottom: chapter scrubber, skip and chapter buttons, speed, sleep timer, chapters list and AirPlay output. Click the cover or title to open the full Now Playing sheet.
-- Settings (⌘,) has the same options as on the iPhone, including Downloads → Downloaded Titles.
+- Settings (⌘,) has the same options as on the iPhone. Downloaded Titles opens as a popover.
+- The account button at the bottom of the sidebar shows who's signed in. Click it for Change Password, Administration (opens its own window), Settings and Sign Out.
 - Right-click any title for the same shortcuts as a long-press on the iPhone.
 - Keyboard: Space plays and pauses (except while typing), ⌘← / ⌘→ skip, ⌥⌘← / ⌥⌘→ change chapter, ⌘1 / ⌘2 switch between Home and Library, ⌘[ goes back, ⌘L opens Now Playing. Everything is also in the **Controls** and **Go** menus. Media keys, AirPods and Control Center work too.
 - Downloads, offline progress, rewind after pausing and the Siri/Shortcuts actions all work the same as on the iPhone. When you quit, the app saves your position first.
