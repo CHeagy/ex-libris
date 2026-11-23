@@ -30,7 +30,7 @@ struct ItemDetailView: View {
                 ProgressView()
             }
         }
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineTitle()
         .task { await load() }
     }
 
@@ -83,7 +83,7 @@ struct ItemDetailView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
+        .groupedListStyle()
     }
 
     private func header(_ item: LibraryItem) -> some View {

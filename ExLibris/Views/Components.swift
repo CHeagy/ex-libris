@@ -285,7 +285,7 @@ struct DownloadButton: View {
             }
         }
         .buttonStyle(.plain)
-        .confirmationDialog(record?.state == .completed ? "Remove this download from your phone?" : "Cancel this download?",
+        .confirmationDialog(record?.state == .completed ? "Remove this download from your \(Device.kind)?" : "Cancel this download?",
                             isPresented: $confirmRemove, titleVisibility: .visible) {
             Button(record?.state == .completed ? "Remove Download" : "Cancel Download", role: .destructive) {
                 Task { await downloads.cancelOrRemove(itemId: itemId, episodeId: episodeId) }

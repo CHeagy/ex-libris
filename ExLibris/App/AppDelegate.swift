@@ -1,3 +1,4 @@
+#if os(iOS)
 import UIKit
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
@@ -14,3 +15,4 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         DownloadManager.shared.backgroundCompletionHandler = completionHandler
     }
 }
+#endif

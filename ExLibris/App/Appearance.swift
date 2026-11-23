@@ -1,5 +1,9 @@
 import SwiftUI
+#if os(iOS)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// The user's light/dark preference. "System" follows the iPhone's setting.
 enum AppAppearance: String, CaseIterable, Identifiable {
@@ -15,6 +19,7 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         }
     }
 
+    #if os(iOS)
     private var style: UIUserInterfaceStyle {
         switch self {
         case .system: .unspecified
@@ -22,6 +27,7 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         case .dark: .dark
         }
     }
+    #endif
 
     static var current: AppAppearance {
         AppAppearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .system
@@ -32,11 +38,19 @@ enum AppAppearance: String, CaseIterable, Identifiable {
     /// CarPlay always follows the car's own day/night setting.
     @MainActor
     func apply() {
+        #if os(macOS)
+        switch self {
+        case .system: NSApp.appearance = nil
+        case .light: NSApp.appearance = NSAppearance(named: .aqua)
+        case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
+        }
+        #else
         for scene in UIApplication.shared.connectedScenes {
             guard let windowScene = scene as? UIWindowScene else { continue }
             for window in windowScene.windows {
                 window.overrideUserInterfaceStyle = style
             }
         }
+        #endif
     }
 }

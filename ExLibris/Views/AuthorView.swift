@@ -21,7 +21,7 @@ struct AuthorView: View {
             }
         }
         .navigationTitle(author?.name ?? "")
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineTitle()
         .task {
             do { author = try await APIClient.shared.author(authorId, libraryId: nil) }
             catch { self.error = error.localizedDescription }

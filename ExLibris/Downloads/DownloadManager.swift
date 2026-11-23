@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import UIKit
 
 extension Notification.Name {
     static let shelfDownloadsChanged = Notification.Name("shelfDownloadsChanged")

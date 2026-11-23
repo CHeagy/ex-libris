@@ -35,6 +35,15 @@ final class Router {
         }
     }
 
+    /// Goes back one screen on the current tab.
+    func pop() {
+        switch selectedTab {
+        case .home: _ = homePath.popLast()
+        case .library: _ = libraryPath.popLast()
+        case .settings: _ = settingsPath.popLast()
+        }
+    }
+
     /// Closes the Now Playing sheet, then opens the screen on the current tab.
     func showFromPlayer(_ route: Route) {
         AppModel.shared.isNowPlayingPresented = false

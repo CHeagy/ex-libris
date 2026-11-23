@@ -1,7 +1,6 @@
 import AVFoundation
 import MediaPlayer
 import Observation
-import UIKit
 
 enum SleepTimer: Equatable {
     case until(Date)
@@ -45,7 +44,7 @@ final class PlayerManager {
     private(set) var currentTime: Double = 0
     private(set) var playbackRate: Float
     private(set) var sleepTimer: SleepTimer?
-    private(set) var artwork: UIImage?
+    private(set) var artwork: PlatformImage?
     /// Series of the loaded book, for the "View Series" option. Filled in after playback starts.
     private(set) var currentSeries: [SeriesRef] = []
     var errorMessage: String?
@@ -252,6 +251,9 @@ final class PlayerManager {
         sleepTimer = nil
         artwork = nil
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        #if os(macOS)
+        MPNowPlayingInfoCenter.default().playbackState = .stopped
+        #endif
         NotificationCenter.default.post(name: .shelfPlayerSessionChanged, object: nil)
 
         AppModel.shared.updateLocalProgress(itemId: item.itemId, episodeId: item.episodeId,
@@ -541,6 +543,7 @@ final class PlayerManager {
         }
     }
 
+    #if os(iOS)
     private func activateAudioSession() {
         let audio = AVAudioSession.sharedInstance()
         try? audio.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
@@ -573,6 +576,11 @@ final class PlayerManager {
             }
         }
     }
+    #else
+    // The Mac has no audio session to configure or interruptions to recover from.
+    private func activateAudioSession() {}
+    private func observeAudioSession() {}
+    #endif
 
     // MARK: - Lock screen / CarPlay controls
 
@@ -657,10 +665,13 @@ final class PlayerManager {
         }
         if let artwork { info[MPMediaItemPropertyArtwork] = Self.makeArtwork(artwork) }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        #if os(macOS)
+        MPNowPlayingInfoCenter.default().playbackState = isPlaying ? .playing : .paused
+        #endif
     }
 
     /// Built outside the main actor: MediaPlayer calls the artwork handler on a background queue.
-    nonisolated private static func makeArtwork(_ image: UIImage) -> MPMediaItemArtwork {
+    nonisolated private static func makeArtwork(_ image: PlatformImage) -> MPMediaItemArtwork {
         MPMediaItemArtwork(boundsSize: image.size) { _ in image }
     }
 }

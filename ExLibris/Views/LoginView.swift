@@ -30,9 +30,11 @@ struct LoginView: View {
 
                 Section("Server") {
                     TextField("http://server.example.com", text: $server)
+                        #if os(iOS)
                         .textContentType(.URL)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
+                        #endif
                         .autocorrectionDisabled()
                         .focused($focus, equals: .server)
                         .submitLabel(.next)
@@ -42,7 +44,9 @@ struct LoginView: View {
                 Section("Account") {
                     TextField("Username", text: $username)
                         .textContentType(.username)
+                        #if os(iOS)
                         .textInputAutocapitalization(.never)
+                        #endif
                         .autocorrectionDisabled()
                         .focused($focus, equals: .username)
                         .submitLabel(.next)
@@ -78,7 +82,13 @@ struct LoginView: View {
                     }
                 }
             }
+            #if os(iOS)
             .navigationBarHidden(true)
+            #else
+            .formStyle(.grouped)
+            .frame(width: 420)
+            .fixedSize(horizontal: false, vertical: true)
+            #endif
         }
     }
 

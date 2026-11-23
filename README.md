@@ -1,7 +1,7 @@
-# Ex Libris: a personal iOS + CarPlay client for Audiobookshelf
+# Ex Libris: a personal iOS, CarPlay and Mac client for Audiobookshelf
 
 A native SwiftUI app for your self-hosted Audiobookshelf server (`http://shelf.lyfa.in`, server 2.38.0).
-It streams books and podcast episodes, syncs progress both ways with the server, and has a full CarPlay interface.
+It streams books and podcast episodes, syncs progress both ways with the server, and has a full CarPlay interface. A native Mac app shares the same code.
 
 ## Features
 
@@ -26,6 +26,14 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 - Rows show cover art, a progress ring and the item that's playing now.
 - Now Playing screen: skip buttons, a speed button, and a **Chapters** button that opens the chapter list.
 
+**Mac**
+- One window with a sidebar (Home, Library) and a player bar along the bottom: chapter scrubber, skip and chapter buttons, speed, sleep timer, chapters list and AirPlay output. Click the cover or title to open the full Now Playing sheet.
+- Settings (⌘,) has the same options as on the iPhone, including Downloads → Downloaded Titles.
+- Right-click any title for the same shortcuts as a long-press on the iPhone.
+- Keyboard: Space plays and pauses (except while typing), ⌘← / ⌘→ skip, ⌥⌘← / ⌥⌘→ change chapter, ⌘1 / ⌘2 switch between Home and Library, ⌘[ goes back, ⌘L opens Now Playing. Everything is also in the **Controls** and **Go** menus. Media keys, AirPods and Control Center work too.
+- Downloads, offline progress, rewind after pausing and the Siri/Shortcuts actions all work the same as on the iPhone. When you quit, the app saves your position first.
+- The Mac app has its own sign-in and its own downloads. Listening progress syncs through the server, so you can switch devices mid-book.
+
 ## Getting it running
 
 1. **Install Xcode** (16 or newer) from the Mac App Store. This Mac doesn't have it yet. Then run:
@@ -35,6 +43,13 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 2. Open `ExLibris.xcodeproj`.
 3. Select the **ExLibris** target, go to **Signing & Capabilities**, and choose your Team. If Xcode says the bundle ID is taken, change `in.lyfa.shelf` to something unique.
 4. Choose an iPhone simulator and press **Run**. Sign in with your server address, username and password.
+
+### Run the Mac app
+Choose the **ExLibrisMac** scheme and **My Mac**, then press Run. From the command line:
+```bash
+xcodebuild -project ExLibris.xcodeproj -scheme ExLibrisMac -destination 'platform=macOS' -derivedDataPath build/mac build
+```
+The app lands in `build/mac/Build/Products/Debug/Ex Libris.app`. Drag it into Applications to keep it. Unlike the iPhone app, a Mac build signed with a free Apple ID doesn't expire after 7 days. The app is sandboxed, so its downloads and cache stay in its own container.
 
 ### Test CarPlay in the simulator
 With the app running in the iOS Simulator, choose **I/O → External Displays → CarPlay**. Ex Libris appears on the CarPlay home screen.
@@ -67,4 +82,6 @@ Until then, the phone app, lock screen and Bluetooth controls all work in the ca
 | `ExLibris/App/AppModel.swift` | Sign-in state, libraries, progress (shared by phone and CarPlay) |
 | `ExLibris/Player/PlayerManager.swift` | AVPlayer, multi-file books, Now Playing info, remote commands, sync, sleep timer |
 | `ExLibris/CarPlay/CarPlaySceneDelegate.swift` | CarPlay scene and templates |
-| `ExLibris/Views/*` | SwiftUI screens |
+| `ExLibris/Views/*` | SwiftUI screens (shared by iPhone and Mac) |
+| `ExLibris/Mac/*` | Mac app entry point, window layout, player bar and menu commands |
+| `ExLibris/App/Platform.swift` | Small iPhone/Mac differences (images, toolbar placements, device name) |

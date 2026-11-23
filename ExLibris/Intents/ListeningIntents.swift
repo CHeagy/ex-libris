@@ -85,7 +85,7 @@ enum ListeningIntentError: Error, CustomLocalizedStringResourceConvertible {
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .signedOut: "Open Ex Libris on your iPhone and sign in first."
+        case .signedOut: "Open Ex Libris on your \(Device.kind) and sign in first."
         case .nothingInProgress: "There's nothing in progress to resume."
         case .couldNotPlay(let message): "\(message)"
         }

@@ -1,42 +1,41 @@
 import SwiftUI
-import UIKit
 
 /// Loads and caches cover art and author photos (the image endpoints need the auth header, so AsyncImage won't do).
 @MainActor
 final class ImageCache {
     static let shared = ImageCache()
 
-    private let memory = NSCache<NSString, UIImage>()
-    private var inFlight: [String: Task<UIImage?, Never>] = [:]
+    private let memory = NSCache<NSString, PlatformImage>()
+    private var inFlight: [String: Task<PlatformImage?, Never>] = [:]
     private let diskDir: URL = {
         let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("covers", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }()
 
-    func cached(itemId: String) -> UIImage? { memory.object(forKey: itemId as NSString) }
+    func cached(itemId: String) -> PlatformImage? { memory.object(forKey: itemId as NSString) }
 
-    func cover(itemId: String) async -> UIImage? {
+    func cover(itemId: String) async -> PlatformImage? {
         // Downloaded items keep their cover with the download, which iOS never purges.
         await image(key: itemId, path: "api/items/\(itemId)/cover",
                     localFallback: DownloadManager.coverURL(itemId: itemId))
     }
 
-    func authorImage(authorId: String) async -> UIImage? {
+    func authorImage(authorId: String) async -> PlatformImage? {
         await image(key: "author-\(authorId)", path: "api/authors/\(authorId)/image", localFallback: nil)
     }
 
-    private func image(key: String, path: String, localFallback: URL?) async -> UIImage? {
+    private func image(key: String, path: String, localFallback: URL?) async -> PlatformImage? {
         if let image = memory.object(forKey: key as NSString) { return image }
         if let task = inFlight[key] { return await task.value }
 
         let file = diskDir.appendingPathComponent("\(key).jpg")
-        let task = Task<UIImage?, Never> { @MainActor in
+        let task = Task<PlatformImage?, Never> { @MainActor in
             for url in [localFallback, file].compactMap({ $0 }) {
-                if let data = try? Data(contentsOf: url), let image = UIImage(data: data) { return image }
+                if let data = try? Data(contentsOf: url), let image = PlatformImage(data: data) { return image }
             }
             guard let data = try? await APIClient.shared.data("GET", path, query: ["width": "600", "format": "jpeg"]),
-                  let image = UIImage(data: data) else { return nil }
+                  let image = PlatformImage(data: data) else { return nil }
             try? data.write(to: file)
             return image
         }
@@ -51,14 +50,14 @@ final class ImageCache {
 struct CoverView: View {
     let itemId: String
     var cornerRadius: CGFloat = 8
-    @State private var image: UIImage?
+    @State private var image: PlatformImage?
 
     var body: some View {
         Rectangle().fill(.quaternary)
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 if let image {
-                    Image(uiImage: image).resizable().scaledToFill()
+                    Image(platformImage: image).resizable().scaledToFill()
                 } else {
                     Image(systemName: "book.closed").font(.title).foregroundStyle(.secondary)
                 }
@@ -74,13 +73,13 @@ struct CoverView: View {
 struct AuthorPhoto: View {
     let authorId: String
     let name: String
-    @State private var image: UIImage?
+    @State private var image: PlatformImage?
 
     var body: some View {
         Circle().fill(.quaternary)
             .overlay {
                 if let image {
-                    Image(uiImage: image).resizable().scaledToFill()
+                    Image(platformImage: image).resizable().scaledToFill()
                 } else {
                     Text(initials).font(.system(size: 36, weight: .semibold)).foregroundStyle(.secondary)
                 }

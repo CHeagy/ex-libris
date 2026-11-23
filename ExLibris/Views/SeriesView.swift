@@ -24,7 +24,7 @@ struct SeriesView: View {
                         Text(books.count == 1 ? "1 book" : "\(books.count) books")
                     }
                 }
-                .listStyle(.insetGrouped)
+                .groupedListStyle()
             } else if let error {
                 ContentUnavailableView("Couldn't load series", systemImage: "exclamationmark.triangle", description: Text(error))
             } else {
@@ -32,7 +32,7 @@ struct SeriesView: View {
             }
         }
         .navigationTitle(seriesName)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineTitle()
         .task {
             do { books = try await APIClient.shared.seriesBooks(libraryId: libraryId, seriesId: seriesId) }
             catch { self.error = error.localizedDescription }

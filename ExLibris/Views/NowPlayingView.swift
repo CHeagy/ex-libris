@@ -8,18 +8,20 @@ struct NowPlayingView: View {
     @State private var scrubValue: Double?
     @State private var showChapters = false
 
-    /// The slider covers the current chapter when there are chapters, otherwise the whole item.
-    private var range: ClosedRange<Double> {
-        if let c = player.currentChapter, c.end > c.start { return c.start...c.end }
-        return 0...max(player.duration, 1)
-    }
+    private var range: ClosedRange<Double> { player.scrubRange }
 
     var body: some View {
         VStack(spacing: 20) {
             ZStack {
+                #if os(iOS)
                 Capsule().fill(.secondary.opacity(0.5)).frame(width: 40, height: 5)
+                #endif
                 if let current = player.current {
                     HStack {
+                        #if os(macOS)
+                        Button("Close") { dismiss() }
+                            .keyboardShortcut(.cancelAction)
+                        #endif
                         if current.isLocal {
                             Label("Downloaded", systemImage: "arrow.down.circle.fill")
                                 .font(.caption.weight(.medium)).foregroundStyle(.secondary)
@@ -81,6 +83,10 @@ struct NowPlayingView: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 24)
+        #if os(macOS)
+        .padding(.bottom, 20)
+        .frame(width: 440, height: 720)
+        #endif
         .sheet(isPresented: $showChapters) { ChapterList() }
         .playerErrorAlert(player)
         .onChange(of: player.current == nil) { _, isNil in if isNil { dismiss() } }
@@ -156,13 +162,7 @@ struct NowPlayingView: View {
             Spacer()
 
             Menu {
-                Button("Off") { player.setSleepTimer(minutes: nil) }
-                ForEach([5, 10, 15, 30, 45, 60], id: \.self) { m in
-                    Button("\(m) minutes") { player.setSleepTimer(minutes: m) }
-                }
-                if player.currentChapter != nil {
-                    Button("End of chapter") { player.setSleepTimerEndOfChapter() }
-                }
+                SleepTimerItems()
             } label: {
                 SleepTimerLabel()
             }
@@ -176,7 +176,7 @@ struct NowPlayingView: View {
     }
 }
 
-private struct SleepTimerLabel: View {
+struct SleepTimerLabel: View {
     @Environment(PlayerManager.self) private var player
 
     var body: some View {
@@ -194,7 +194,7 @@ private struct SleepTimerLabel: View {
     }
 }
 
-private struct ChapterList: View {
+struct ChapterList: View {
     @Environment(PlayerManager.self) private var player
     @Environment(\.dismiss) private var dismiss
 
@@ -220,20 +220,59 @@ private struct ChapterList: View {
                 .onAppear { if let id = player.currentChapter?.id { proxy.scrollTo(id, anchor: .center) } }
             }
             .navigationTitle("Chapters")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Done") { dismiss() } }
+            .inlineTitle()
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
         }
+        #if os(macOS)
+        .frame(width: 420, height: 520)
+        #endif
     }
 }
 
 /// AirPlay / Bluetooth output picker.
-private struct RoutePicker: UIViewRepresentable {
+#if os(iOS)
+struct RoutePicker: UIViewRepresentable {
     func makeUIView(context: Context) -> AVRoutePickerView {
         let view = AVRoutePickerView()
         view.prioritizesVideoDevices = false
         return view
     }
     func updateUIView(_ uiView: AVRoutePickerView, context: Context) {}
+}
+#else
+struct RoutePicker: NSViewRepresentable {
+    func makeNSView(context: Context) -> AVRoutePickerView {
+        let view = AVRoutePickerView()
+        view.isRoutePickerButtonBordered = false
+        return view
+    }
+    func updateNSView(_ nsView: AVRoutePickerView, context: Context) {}
+}
+#endif
+
+extension PlayerManager {
+    /// The scrubber covers the current chapter when there are chapters, otherwise the whole item.
+    var scrubRange: ClosedRange<Double> {
+        if let c = currentChapter, c.end > c.start { return c.start...c.end }
+        return 0...max(duration, 1)
+    }
+}
+
+/// Sleep timer choices, shared by the Now Playing screen, the Mac player bar and the Controls menu.
+struct SleepTimerItems: View {
+    @Environment(PlayerManager.self) private var player
+
+    var body: some View {
+        Button("Off") { player.setSleepTimer(minutes: nil) }
+        ForEach([5, 10, 15, 30, 45, 60], id: \.self) { m in
+            Button("\(m) minutes") { player.setSleepTimer(minutes: m) }
+        }
+        if player.currentChapter != nil {
+            Button("End of chapter") { player.setSleepTimerEndOfChapter() }
+        }
+    }
 }
 
 extension Float {

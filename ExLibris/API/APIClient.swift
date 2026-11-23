@@ -1,5 +1,4 @@
 import Foundation
-import UIKit
 
 enum APIError: LocalizedError {
     case notConfigured
@@ -242,10 +241,10 @@ final class APIClient {
         let body = PlayRequest(
             deviceInfo: .init(
                 deviceId: Self.deviceId,
-                clientName: "Ex Libris iOS",
+                clientName: Device.clientName,
                 clientVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0",
                 manufacturer: "Apple",
-                model: UIDevice.current.model
+                model: Device.model
             ),
             forceDirectPlay: false,
             forceTranscode: false,

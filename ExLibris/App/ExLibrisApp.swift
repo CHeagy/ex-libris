@@ -1,46 +1,62 @@
 import SwiftUI
 
+#if os(iOS)
 @main
 struct ExLibrisApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
-    @State private var model = AppModel.shared
-    @State private var player = PlayerManager.shared
-    @State private var downloads = DownloadManager.shared
-    @State private var network = NetworkMonitor.shared
-    @State private var router = Router.shared
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(model)
-                .environment(player)
-                .environment(downloads)
-                .environment(network)
-                .environment(router)
-                .task {
-                    await model.bootstrap()
-                    await LocalProgressStore.shared.flushPending()
-                }
-                .onReceive(NotificationCenter.default.publisher(for: .shelfNetworkRestored)) { _ in
-                    Task {
-                        await LocalProgressStore.shared.flushPending()
-                        await model.bootstrap()
-                        await downloads.resumeIncomplete()
-                    }
-                }
+            RootView().appEnvironment().appLifecycle()
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
-            case .background: Task { await player.sync() }
-            case .active:
-                Task {
-                    await LocalProgressStore.shared.flushPending()
-                    await model.refreshProgress()
-                }
+            case .background: Task { await PlayerManager.shared.sync() }
+            case .active: Task { await AppLifecycle.didBecomeActive() }
             default: break
             }
         }
+    }
+}
+#endif
+
+/// Work shared by the iPhone and Mac apps.
+@MainActor
+enum AppLifecycle {
+    static func launched() async {
+        await AppModel.shared.bootstrap()
+        await LocalProgressStore.shared.flushPending()
+    }
+
+    static func didBecomeActive() async {
+        await LocalProgressStore.shared.flushPending()
+        await AppModel.shared.refreshProgress()
+    }
+
+    static func networkRestored() async {
+        await LocalProgressStore.shared.flushPending()
+        await AppModel.shared.bootstrap()
+        await DownloadManager.shared.resumeIncomplete()
+    }
+}
+
+extension View {
+    /// The shared models, for any window.
+    func appEnvironment() -> some View {
+        environment(AppModel.shared)
+            .environment(PlayerManager.shared)
+            .environment(DownloadManager.shared)
+            .environment(NetworkMonitor.shared)
+            .environment(Router.shared)
+    }
+
+    /// Start-up and reconnect work. Attach to the main window only.
+    func appLifecycle() -> some View {
+        task { await AppLifecycle.launched() }
+            .onReceive(NotificationCenter.default.publisher(for: .shelfNetworkRestored)) { _ in
+                Task { await AppLifecycle.networkRestored() }
+            }
     }
 }
 
@@ -51,7 +67,11 @@ struct RootView: View {
     var body: some View {
         Group {
             if model.isSignedIn {
+                #if os(iOS)
                 MainTabView()
+                #else
+                MacMainView()
+                #endif
             } else {
                 LoginView()
             }
@@ -61,6 +81,7 @@ struct RootView: View {
     }
 }
 
+#if os(iOS)
 struct MainTabView: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayerManager.self) private var player
@@ -89,6 +110,7 @@ struct MainTabView: View {
         .playerErrorAlert(player)
     }
 }
+#endif
 
 // MARK: - Formatting
 

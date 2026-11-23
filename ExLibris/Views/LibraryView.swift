@@ -64,7 +64,7 @@ struct LibraryView: View {
         .searchable(text: $query, prompt: "Titles, authors, series")
         .task(id: query) { await search() }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .trailingBar) {
                 Menu {
                     Picker("Sort", selection: $sort) {
                         ForEach(Sort.allCases) { Text($0.label).tag($0) }
@@ -73,7 +73,7 @@ struct LibraryView: View {
                     Image(systemName: "arrow.up.arrow.down")
                 }
             }
-            ToolbarItem(placement: .topBarLeading) { LibraryPicker() }
+            ToolbarItem(placement: .leadingBar) { LibraryPicker() }
         }
         .refreshable { await reload() }
         .task(id: "\(model.selectedLibrary?.id ?? "")-\(sort.rawValue)") { await reload() }

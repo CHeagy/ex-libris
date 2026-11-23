@@ -33,9 +33,9 @@ struct DownloadsView: View {
                     }
                     .onDelete { offsets in remove(downloads.completed, offsets) }
                 } header: {
-                    Text("On This iPhone")
+                    Text("On This \(Device.kind)")
                 } footer: {
-                    Text("\(ByteCountFormatter.string(fromByteCount: downloads.totalBytes, countStyle: .file)) used. Swipe left to remove.")
+                    Text("\(ByteCountFormatter.string(fromByteCount: downloads.totalBytes, countStyle: .file)) used. \(Self.removeHint)")
                 }
             }
         }
@@ -44,13 +44,19 @@ struct DownloadsView: View {
                 ContentUnavailableView(
                     "No Downloads",
                     systemImage: "arrow.down.circle",
-                    description: Text("Download books and episodes to listen without a connection, like in the car. Long-press any title, or use the Download button on its page.")
+                    description: Text("Download books and episodes to listen without a connection, like in the car. \(Device.menuGesture) any title, or use the Download button on its page.")
                 )
             }
         }
         .navigationTitle("Downloaded Titles")
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineTitle()
     }
+
+    #if os(iOS)
+    private static let removeHint = "Swipe left to remove."
+    #else
+    private static let removeHint = "Right-click a title to remove it."
+    #endif
 
     private func remove(_ list: [DownloadRecord], _ offsets: IndexSet) {
         for record in offsets.map({ list[$0] }) {
