@@ -4,9 +4,12 @@ import SwiftUI
 struct NowPlayingView: View {
     @Environment(PlayerManager.self) private var player
     @Environment(Router.self) private var router
+    @Environment(BookmarkStore.self) private var bookmarks
     @Environment(\.dismiss) private var dismiss
     @State private var scrubValue: Double?
-    @State private var showChapters = false
+    @State private var showLists = false
+    @State private var listTab = PlayerListsView.Tab.chapters
+    @State private var renaming: Bookmark?
 
     private var range: ClosedRange<Double> { player.scrubRange }
 
@@ -66,7 +69,7 @@ struct NowPlayingView: View {
                     }
                     .buttonStyle(.plain)
                     if let chapter = player.currentChapter {
-                        Button { showChapters = true } label: {
+                        Button { show(.chapters) } label: {
                             Label(chapter.title, systemImage: "list.bullet").font(.subheadline).lineLimit(1)
                         }
                     }
@@ -87,9 +90,23 @@ struct NowPlayingView: View {
         .padding(.bottom, 20)
         .frame(width: 440, height: 720)
         #endif
-        .sheet(isPresented: $showChapters) { ChapterList() }
+        .overlay(alignment: .bottom) {
+            if let bookmark = bookmarks.justAdded, bookmark.libraryItemId == player.current?.itemId {
+                BookmarkToast(bookmark: bookmark) { renaming = bookmark }
+                    .padding(.bottom, 90)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(duration: 0.35), value: bookmarks.justAdded?.id)
+        .sheet(isPresented: $showLists) { PlayerListsView(tab: listTab) }
+        .bookmarkRenameAlert($renaming)
         .playerErrorAlert(player)
         .onChange(of: player.current == nil) { _, isNil in if isNil { dismiss() } }
+    }
+
+    private func show(_ tab: PlayerListsView.Tab) {
+        listTab = tab
+        showLists = true
     }
 
     private var scrubber: some View {
@@ -169,6 +186,11 @@ struct NowPlayingView: View {
 
             Spacer()
 
+            BookmarkButton { show(.bookmarks) }
+                .frame(width: 44, height: 44)
+
+            Spacer()
+
             RoutePicker().frame(width: 44, height: 44)
         }
         .font(.title3)
@@ -191,43 +213,6 @@ struct SleepTimerLabel: View {
         case nil:
             Image(systemName: "moon.zzz")
         }
-    }
-}
-
-struct ChapterList: View {
-    @Environment(PlayerManager.self) private var player
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ScrollViewReader { proxy in
-                List(player.chapters) { chapter in
-                    Button {
-                        player.seek(to: chapter.start)
-                        dismiss()
-                    } label: {
-                        HStack {
-                            Text(chapter.title)
-                                .fontWeight(chapter.id == player.currentChapter?.id ? .bold : .regular)
-                            Spacer()
-                            Text(chapter.start.clock).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                        }
-                    }
-                    .tint(.primary)
-                    .id(chapter.id)
-                    .listRowBackground(chapter.id == player.currentChapter?.id ? Color.accentColor.opacity(0.15) : nil)
-                }
-                .onAppear { if let id = player.currentChapter?.id { proxy.scrollTo(id, anchor: .center) } }
-            }
-            .navigationTitle("Chapters")
-            .inlineTitle()
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
-        }
-        #if os(macOS)
-        .frame(width: 420, height: 520)
-        #endif
     }
 }
 

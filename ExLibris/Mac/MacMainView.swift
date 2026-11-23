@@ -59,7 +59,8 @@ struct MacPlayerBar: View {
     @Environment(PlayerManager.self) private var player
     @Environment(AppModel.self) private var model
     @State private var scrubValue: Double?
-    @State private var showChapters = false
+    @State private var showLists = false
+    @State private var listTab = PlayerListsView.Tab.chapters
 
     var body: some View {
         if let current = player.current {
@@ -99,7 +100,7 @@ struct MacPlayerBar: View {
                 .padding(.vertical, 8)
             }
             .background(.bar)
-            .sheet(isPresented: $showChapters) { ChapterList() }
+            .sheet(isPresented: $showLists) { PlayerListsView(tab: listTab) }
         } else if player.isLoading {
             VStack(spacing: 0) {
                 Divider()
@@ -184,10 +185,15 @@ struct MacPlayerBar: View {
             .fixedSize()
             .help("Sleep Timer")
 
-            Button { showChapters = true } label: { Image(systemName: "list.bullet") }
+            BookmarkButton { listTab = .bookmarks; showLists = true }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+
+            Button { listTab = .chapters; showLists = true } label: { Image(systemName: "list.bullet") }
                 .buttonStyle(.plain)
-                .disabled(player.chapters.isEmpty)
-                .help("Chapters")
+                .disabled(player.chapters.isEmpty && !BookmarkStore.canBookmarkCurrent)
+                .help("Chapters and Bookmarks")
 
             RoutePicker().frame(width: 24, height: 24).help("Output")
         }
@@ -247,6 +253,10 @@ private struct PlaybackMenuItems: View {
         .disabled(idle)
         Menu("Sleep Timer") { SleepTimerItems() }
             .disabled(idle)
+        Divider()
+        Button("Add Bookmark") { BookmarkStore.shared.addAtCurrentPosition() }
+            .keyboardShortcut("b", modifiers: .command)
+            .disabled(!BookmarkStore.canBookmarkCurrent)
         Divider()
         Button("Show Now Playing") { AppModel.shared.isNowPlayingPresented = true }
             .keyboardShortcut("l", modifiers: .command)

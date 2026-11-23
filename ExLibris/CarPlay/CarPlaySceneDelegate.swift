@@ -26,6 +26,7 @@ final class CarPlayController: NSObject {
     private let libraryTemplate = CPListTemplate(title: "Library", sections: [])
     private lazy var tabBar = CPTabBarTemplate(templates: [continueTemplate, recentTemplate, libraryTemplate])
     private var observers: [NSObjectProtocol] = []
+    private var bookmarkButton: CPNowPlayingImageButton?
 
     private var maxItems: Int { min(CPListTemplate.maximumItemCount, 100) }
 
@@ -60,6 +61,9 @@ final class CarPlayController: NSObject {
         })
         observers.append(center.addObserver(forName: .exLibrisDownloadsChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { Task { await self?.refreshContinue() } }
+        })
+        observers.append(center.addObserver(forName: .exLibrisBookmarksChanged, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateNowPlayingButtons() }
         })
 
         showRoot()
@@ -267,18 +271,59 @@ final class CarPlayController: NSObject {
         let rate = CPNowPlayingPlaybackRateButton { _ in
             PlayerManager.shared.cycleRate()
         }
-        nowPlaying.updateNowPlayingButtons([rate])
+        let bookmark = CPNowPlayingImageButton(image: UIImage(systemName: "bookmark")!) { [weak self] button in
+            MainActor.assumeIsolated { self?.addBookmark(button) }
+        }
+        bookmarkButton = bookmark
+        nowPlaying.updateNowPlayingButtons([rate, bookmark])
         updateNowPlayingButtons()
     }
 
-    private func updateNowPlayingButtons() {
-        CPNowPlayingTemplate.shared.isUpNextButtonEnabled = PlayerManager.shared.chapters.count > 1
+    private var currentBookmarks: [Bookmark] {
+        guard BookmarkStore.canBookmarkCurrent, let current = PlayerManager.shared.current else { return [] }
+        return BookmarkStore.shared.bookmarks(itemId: current.itemId)
     }
 
+    private func updateNowPlayingButtons() {
+        let nowPlaying = CPNowPlayingTemplate.shared
+        let hasChapters = PlayerManager.shared.chapters.count > 1
+        nowPlaying.isUpNextButtonEnabled = hasChapters || !currentBookmarks.isEmpty
+        nowPlaying.upNextTitle = hasChapters ? "Chapters" : "Bookmarks"
+        bookmarkButton?.isEnabled = BookmarkStore.canBookmarkCurrent
+    }
+
+    /// Bookmarks the moment; the button lights up for a couple of seconds to confirm.
+    private func addBookmark(_ button: CPNowPlayingButton) {
+        guard BookmarkStore.shared.addAtCurrentPosition() != nil else { return }
+        button.isSelected = true
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            button.isSelected = false
+        }
+    }
+
+    /// The "Up Next" list: the book's bookmarks, then its chapters.
     private func showChapters() {
         let player = PlayerManager.shared
+        var sections: [CPListSection] = []
+        let limit = CPListTemplate.maximumItemCount
+        let marks = currentBookmarks.prefix(limit / 2).map { bookmark -> CPListItem in
+            let row = CPListItem(text: bookmark.title.isEmpty ? "Bookmark" : bookmark.title, detailText: bookmark.time.clock,
+                                 image: UIImage(systemName: "bookmark.fill"))
+            row.handler = { [weak self] _, completion in
+                Task { @MainActor in
+                    PlayerManager.shared.seek(to: bookmark.time)
+                    self?.interfaceController.popTemplate(animated: true, completion: nil)
+                    completion()
+                }
+            }
+            return row
+        }
+        if !marks.isEmpty {
+            sections.append(CPListSection(items: Array(marks), header: "Bookmarks", sectionIndexTitle: nil))
+        }
         let current = player.currentChapter?.id
-        let rows = player.chapters.prefix(CPListTemplate.maximumItemCount).map { chapter -> CPListItem in
+        let chapters = player.chapters.prefix(limit - marks.count).map { chapter -> CPListItem in
             let row = CPListItem(text: chapter.title, detailText: chapter.start.clock)
             row.isPlaying = chapter.id == current
             row.handler = { [weak self] _, completion in
@@ -290,7 +335,11 @@ final class CarPlayController: NSObject {
             }
             return row
         }
-        let template = CPListTemplate(title: "Chapters", sections: [CPListSection(items: Array(rows))])
+        if chapters.count > 1 {
+            sections.append(CPListSection(items: Array(chapters), header: marks.isEmpty ? nil : "Chapters", sectionIndexTitle: nil))
+        }
+        let title = chapters.count > 1 ? "Chapters" : "Bookmarks"
+        let template = CPListTemplate(title: title, sections: sections)
         interfaceController.pushTemplate(template, animated: true, completion: nil)
     }
 }

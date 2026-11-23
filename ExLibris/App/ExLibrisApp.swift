@@ -25,16 +25,19 @@ struct ExLibrisApp: App {
 @MainActor
 enum AppLifecycle {
     static func launched() async {
+        await BookmarkStore.shared.flush()
         await AppModel.shared.bootstrap()
         await LocalProgressStore.shared.flushPending()
     }
 
     static func didBecomeActive() async {
+        await BookmarkStore.shared.flush()
         await LocalProgressStore.shared.flushPending()
         await AppModel.shared.refreshProgress()
     }
 
     static func networkRestored() async {
+        await BookmarkStore.shared.flush()
         await LocalProgressStore.shared.flushPending()
         await AppModel.shared.bootstrap()
         await DownloadManager.shared.resumeIncomplete()
@@ -49,6 +52,7 @@ extension View {
             .environment(DownloadManager.shared)
             .environment(NetworkMonitor.shared)
             .environment(Router.shared)
+            .environment(BookmarkStore.shared)
     }
 
     /// Start-up and reconnect work. Attach to the main window only.

@@ -4,11 +4,13 @@ struct ItemDetailView: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayerManager.self) private var player
     @Environment(DownloadManager.self) private var downloads
+    @Environment(BookmarkStore.self) private var bookmarks
     let itemId: String
 
     @State private var item: LibraryItem?
     @State private var error: String?
     @State private var showFullDescription = false
+    @State private var renaming: Bookmark?
 
     var body: some View {
         Group {
@@ -60,6 +62,18 @@ struct ItemDetailView: View {
                 }
             }
 
+            if !item.isPodcast, case let list = bookmarks.bookmarks(itemId: item.id), !list.isEmpty {
+                Section("Bookmarks") {
+                    ForEach(list) { bookmark in
+                        BookmarkRow(bookmark: bookmark) {
+                            Task { await player.play(itemId: item.id, startAt: bookmark.time) }
+                        } rename: {
+                            renaming = bookmark
+                        }
+                    }
+                }
+            }
+
             if item.isPodcast {
                 episodes(item)
             } else if let chapters = item.media.chapters, !chapters.isEmpty {
@@ -84,6 +98,7 @@ struct ItemDetailView: View {
             }
         }
         .groupedListStyle()
+        .bookmarkRenameAlert($renaming)
     }
 
     private func header(_ item: LibraryItem) -> some View {

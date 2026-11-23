@@ -14,8 +14,10 @@ It streams books and podcast episodes, syncs progress both ways with the server,
   - Authors: every author with their photo (or initials) and book count.
   - Playlists: your Audiobookshelf playlists. A playlist's page has a Play button that starts the first unfinished item. Make and edit playlists in the web app.
   - Podcast libraries show Podcasts and Playlists only.
-- Item page: cover, author, narrator, series, description, a chapter list you can tap to jump to, mark finished or unfinished, and podcast episode lists.
+- Item page: cover, author, narrator, series, description, your bookmarks, a chapter list you can tap to jump to, mark finished or unfinished, and podcast episode lists.
 - Player: per-chapter scrubber, time left in the book, ±skip, previous/next chapter, speed from 0.75× to 2×, sleep timer (minutes or end of chapter), and AirPlay/Bluetooth output picker.
+- **Bookmarks:** tap the bookmark button on the Now Playing screen to save the moment. It's named after the chapter; tap Rename on the confirmation that pops up to give it a note. Press and hold the button, or tap the chapter name, to see the book's bookmarks next to its chapters. Tap one to jump there; swipe to rename or delete. Bookmarks are stored on your Audiobookshelf server, so they also show in the web app. Ones made offline are sent when you're back online. Podcast episodes can't have bookmarks, because the server stores them per book.
+- **App icon:** Light (the default), With Name, Dark, or Automatic, which follows the Home Screen's light or dark mode on iOS 18 and later (Settings → App Icon).
 - Background audio, lock-screen and Control Center controls, headphone buttons, and recovery after phone-call interruptions.
 - Progress syncs to the server every 15 s while playing, plus on pause, on backgrounding and when playback stops. Listening time shows up in your Audiobookshelf stats.
 - **Offline downloads:** download books or podcast episodes from the item page or a long-press menu. Downloaded titles get a checkmark on their cover. Manage them under Settings → Downloads → Downloaded Titles. When you're offline, Home shows a Downloaded row. Downloads keep going when the app is closed and wait for Wi-Fi unless you allow cellular (Settings → Downloads). Downloaded items always play from the phone. With no connection, progress is saved on the phone and sent to the server once you're back online, unless the server already has a newer position from another device.
@@ -35,14 +37,16 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 **CarPlay**
 - Tabs: **Continue** (everything in progress, across libraries; with no signal it lists your downloaded titles instead), **Recent** (newest additions per library), **Library** (alphabetical; podcasts open an episode list).
 - Rows show cover art, a progress ring and the item that's playing now.
-- Now Playing screen: skip buttons, a speed button, and a **Chapters** button that opens the chapter list.
+- Now Playing screen: skip buttons, a speed button, a **bookmark** button (it lights up for a moment to confirm), and a **Chapters** button that lists the book's bookmarks and chapters.
 
 **Mac**
 - One window with a sidebar (Home, then Books, Series, Authors and Playlists) and a player bar along the bottom: chapter scrubber, skip and chapter buttons, speed, sleep timer, chapters list and AirPlay output. Click the cover or title to open the full Now Playing sheet.
 - Settings (⌘,) has the same options as on the iPhone. Downloaded Titles opens as a popover.
 - The account button at the bottom of the sidebar shows who's signed in. Click it for Change Password, Administration (opens its own window), Settings and Sign Out.
 - Right-click any title for the same shortcuts as a long-press on the iPhone.
-- Keyboard: Space plays and pauses (except while typing), ⌘← / ⌘→ skip, ⌥⌘← / ⌥⌘→ change chapter, ⌘1 to ⌘5 switch between Home, Books, Series, Authors and Playlists, ⌘[ goes back, ⌘L opens Now Playing. Everything is also in the **Controls** and **Go** menus. Media keys, AirPods and Control Center work too.
+- Bookmarks: the bookmark button in the player bar adds one (⌘B or **Controls → Add Bookmark** too). Its menu and the chapters button open the list. Right-click a bookmark to rename or delete it.
+- App icon: Settings → App Icon changes the Dock icon while Ex Libris is open. macOS doesn't let apps change their icon in Finder, so that one stays Light.
+- Keyboard: Space plays and pauses (except while typing), ⌘B adds a bookmark, ⌘← / ⌘→ skip, ⌥⌘← / ⌥⌘→ change chapter, ⌘1 to ⌘5 switch between Home, Books, Series, Authors and Playlists, ⌘[ goes back, ⌘L opens Now Playing. Everything is also in the **Controls** and **Go** menus. Media keys, AirPods and Control Center work too.
 - Downloads, offline progress, rewind after pausing and the Siri/Shortcuts actions all work the same as on the iPhone. When you quit, the app saves your position first.
 - The Mac app has its own sign-in and its own downloads. Listening progress syncs through the server, so you can switch devices mid-book.
 
@@ -83,6 +87,7 @@ Until then, the phone app, lock screen and Bluetooth controls all work in the ca
 - **HTTP:** many self-hosted servers answer only on plain HTTP, so `Info.plist` allows insecure loads. The sign-in screen warns when a server address starts with `http://`.
 - **Streaming:** audio comes from the server's per-session stream (`/public/session/:id/track/:n`), so streams keep working after the 1-hour access token rotates. If the server restarts mid-listen, the app opens a new session at the same position.
 - **Version numbers:** the version (now 1.1) is `MARKETING_VERSION` in `project.yml`; raise it for each release. The build number is set automatically to the git commit count by `scripts/set-build-number.sh`, so every build is numbered. Settings shows both, for example "1.1 (7)".
+- **App icons:** the artwork is in `Design/AppIcons` (`light.png`, `named.png`, `dark.png`). After changing it, run `swift scripts/make-icons.swift` from the repository root. It rebuilds the iPhone icon sets (the default plus the alternates), the Mac icon at every size, and the pictures used by the icon picker.
 - **Project file:** `ExLibris.xcodeproj` is generated from `project.yml` by [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). If you add files outside Xcode, run `xcodegen generate`.
 
 ## Code map
@@ -92,6 +97,8 @@ Until then, the phone app, lock screen and Bluetooth controls all work in the ca
 | `ExLibris/API/Models.swift` | Codable models (tolerant of odd items) |
 | `ExLibris/API/ImageCache.swift` | Authenticated cover loading with memory and disk cache |
 | `ExLibris/App/AppModel.swift` | Sign-in state, libraries, progress (shared by phone and CarPlay) |
+| `ExLibris/App/Bookmarks.swift` | Bookmarks: server calls, and changes kept on the device until they're sent |
+| `ExLibris/App/AppIcon.swift` | App icon choices and the picker in Settings |
 | `ExLibris/Player/PlayerManager.swift` | AVPlayer, multi-file books, Now Playing info, remote commands, sync, sleep timer |
 | `ExLibris/CarPlay/CarPlaySceneDelegate.swift` | CarPlay scene and templates |
 | `ExLibris/Views/*` | SwiftUI screens (shared by iPhone and Mac) |

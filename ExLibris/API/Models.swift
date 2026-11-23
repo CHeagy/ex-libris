@@ -12,6 +12,7 @@ struct User: Decodable {
     let username: String
     let type: String?
     let mediaProgress: LossyArray<MediaProgress>?
+    let bookmarks: LossyArray<Bookmark>?
     /// JWT access token (server 2.26+). Short lived; refreshed with `refreshToken`.
     let accessToken: String?
     /// Only returned when the login request sends `x-return-tokens: true`.

@@ -62,6 +62,7 @@ final class AppModel {
         let response = try await api.login(server: server, username: username, password: password)
         setAccount(response.user)
         applyProgress(response.user.mediaProgress?.elements ?? [])
+        BookmarkStore.shared.applyServer(response.user.bookmarks?.elements ?? [])
         if selectedLibraryId == nil, let id = response.userDefaultLibraryId { selectLibrary(id) }
         isSignedIn = true
         NotificationCenter.default.post(name: .exLibrisAuthChanged, object: nil)
@@ -79,6 +80,7 @@ final class AppModel {
         accountType = nil
         libraries = []
         progressByKey = [:]
+        BookmarkStore.shared.reset()
         NotificationCenter.default.post(name: .exLibrisAuthChanged, object: nil)
     }
 
@@ -110,6 +112,7 @@ final class AppModel {
         guard let me = try? await api.me() else { return }
         setAccount(me)
         applyProgress(me.mediaProgress?.elements ?? [])
+        if let bookmarks = me.bookmarks { BookmarkStore.shared.applyServer(bookmarks.elements) }
         ExLibrisShortcuts.updateAppShortcutParameters() // Siri learns the names of books in progress
     }
 

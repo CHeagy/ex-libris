@@ -41,7 +41,7 @@ struct SettingsView: View {
                 #endif
             }
 
-            Section("Appearance") {
+            Section {
                 #if os(iOS)
                 Picker("Appearance", selection: $appearance) {
                     ForEach(AppAppearance.allCases) { Text($0.label).tag($0) }
@@ -50,6 +50,22 @@ struct SettingsView: View {
                 .labelsHidden()
                 #else
                 FullWidthSegments(selection: $appearance, options: AppAppearance.allCases, label: \.label)
+                #endif
+            } header: {
+                Text("Appearance")
+            }
+
+            Section {
+                AppIconPicker()
+                #if os(macOS)
+                Text("Changes the icon in the Dock while Ex Libris is open. Automatic follows your Mac's light or dark mode.")
+                    .font(.caption).foregroundStyle(.secondary)
+                #endif
+            } header: {
+                Text("App Icon")
+            } footer: {
+                #if os(iOS)
+                Text("Automatic matches your Home Screen's light or dark mode.")
                 #endif
             }
 

@@ -38,11 +38,19 @@ struct ExLibrisMacApp: App {
 
 final class MacAppDelegate: NSObject, NSApplicationDelegate {
     private var keyMonitor: Any?
+    private var themeObserver: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = DownloadManager.shared // reconnect to downloads left running at quit
         _ = NetworkMonitor.shared
         installSpaceBarShortcut()
+        AppIconChoice.updateDockIcon()
+        // The "Automatic" Dock icon follows the Mac switching between light and dark mode.
+        themeObserver = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("AppleInterfaceThemeChangedNotification"), object: nil, queue: .main
+        ) { _ in
+            MainActor.assumeIsolated { AppIconChoice.updateDockIcon() }
+        }
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
