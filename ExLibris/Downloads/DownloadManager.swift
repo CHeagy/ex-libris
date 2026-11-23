@@ -179,7 +179,8 @@ final class DownloadManager {
         guard let record = records[key] else { return }
         let player = PlayerManager.shared
         if player.isPlayingLocalFile, player.isCurrent(itemId: itemId, episodeId: episodeId) {
-            await player.stop()
+            // Keep listening by streaming; stop only if that's not possible (offline).
+            if !(await player.switchToStreaming()) { await player.stop() }
         }
         for task in await session.allTasks where task.taskDescription?.hasPrefix(key + "|") == true {
             task.cancel()

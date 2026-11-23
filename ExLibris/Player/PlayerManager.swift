@@ -24,7 +24,8 @@ struct NowPlayingItem {
     let duration: Double
     let chapters: [Chapter]
     var tracks: [PlayableTrack]
-    let isLocal: Bool
+    /// Playing from a download rather than streaming.
+    var isLocal: Bool
 }
 
 /// Plays books and podcast episodes through AVPlayer, either streamed or from downloads. It keeps
@@ -96,6 +97,7 @@ final class PlayerManager {
     /// The server's playback session, used for syncing. Downloads can play without one while offline.
     @ObservationIgnored private var serverSession: PlaybackSession?
     @ObservationIgnored private var isAttachingSession = false
+    @ObservationIgnored private var isSwitchingToStream = false
     @ObservationIgnored private var trackIndex = 0
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
@@ -116,6 +118,9 @@ final class PlayerManager {
         observePlayer()
         observeAudioSession()
         configureRemoteCommands()
+        NotificationCenter.default.addObserver(forName: .exLibrisDownloadsChanged, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { PlayerManager.shared.downloadsChanged() }
+        }
     }
 
     // MARK: - Starting & stopping
@@ -139,13 +144,9 @@ final class PlayerManager {
         defer { isLoading = false }
 
         if let record = DownloadManager.shared.record(itemId: itemId, episodeId: episodeId), record.isComplete {
-            let tracks = record.tracks.map {
-                PlayableTrack(startOffset: $0.startOffset, duration: $0.duration,
-                              url: DownloadManager.shared.localFileURL(record, track: $0), needsAuth: false)
-            }
             let item = NowPlayingItem(itemId: itemId, episodeId: episodeId, title: record.title,
                                       author: record.author ?? record.podcastTitle ?? "", duration: record.duration,
-                                      chapters: record.chapters, tracks: tracks, isLocal: true)
+                                      chapters: record.chapters, tracks: localTracks(record), isLocal: true)
             begin(item, at: startAt ?? rewound(savedPosition(itemId: itemId, episodeId: episodeId, duration: record.duration),
                                                 itemId: itemId, episodeId: episodeId))
             Task { await attachServerSession() }
@@ -367,6 +368,56 @@ final class PlayerManager {
 
     // MARK: - Tracks
 
+    private func localTracks(_ record: DownloadRecord) -> [PlayableTrack] {
+        record.tracks.map {
+            PlayableTrack(startOffset: $0.startOffset, duration: $0.duration,
+                          url: DownloadManager.shared.localFileURL(record, track: $0), needsAuth: false)
+        }
+    }
+
+    /// A book that finishes downloading while it streams moves to the download at the same spot.
+    /// (Removing a download while it plays goes the other way; see `switchToStreaming`.)
+    private func downloadsChanged() {
+        guard let item = current, !item.isLocal else { return }
+        if let record = DownloadManager.shared.record(itemId: item.itemId, episodeId: item.episodeId),
+           record.isComplete, !record.tracks.isEmpty {
+            let wasPlaying = isPlaying || player.rate > 0
+            let time = currentTime
+            current?.tracks = localTracks(record)
+            current?.isLocal = true
+            loadTrack(containing: time, autoplay: wasPlaying)
+            currentTime = time
+            recoveryAttempts = 0
+            NotificationCenter.default.post(name: .exLibrisPlayerSessionChanged, object: nil)
+        }
+    }
+
+    /// Moves what's playing from its download to streaming, at the same spot. Used when the download
+    /// is about to be removed, or can't be played. Returns false if it couldn't (offline, say).
+    func switchToStreaming() async -> Bool {
+        guard let item = current, item.isLocal, !isSwitchingToStream, NetworkMonitor.shared.isOnline else { return false }
+        isSwitchingToStream = true
+        defer { isSwitchingToStream = false }
+        let wasPlaying = isPlaying || player.rate > 0
+        let time = currentTime
+        player.pause()
+        if let old = serverSession {
+            // Hand the listening time to the session that's ending, then close it.
+            await sync()
+            try? await api.closeSession(old.id, currentTime: time, timeListened: 0, duration: item.duration)
+            serverSession = nil
+        }
+        guard let session = try? await api.startPlayback(itemId: item.itemId, episodeId: item.episodeId),
+              isCurrent(itemId: item.itemId, episodeId: item.episodeId) else { return false }
+        serverSession = session
+        current?.tracks = streamingTracks(for: session)
+        current?.isLocal = false
+        loadTrack(containing: time, autoplay: wasPlaying)
+        currentTime = time
+        NotificationCenter.default.post(name: .exLibrisPlayerSessionChanged, object: nil)
+        return true
+    }
+
     private func streamingTracks(for session: PlaybackSession) -> [PlayableTrack] {
         let transcode = session.playMethod == .transcode
         return session.audioTracks.compactMap { track in
@@ -423,7 +474,12 @@ final class PlayerManager {
 
     private func handlePlaybackFailure(_ error: Error?) async {
         if isPlayingLocalFile {
-            errorMessage = "The downloaded file couldn't be played. Try removing the download and downloading it again."
+            // A damaged or missing download: keep listening by streaming instead.
+            if !(await switchToStreaming()) {
+                errorMessage = NetworkMonitor.shared.isOnline
+                    ? "The downloaded file couldn't be played, and the server couldn't stream it either."
+                    : "The downloaded file couldn't be played, and you're offline. Try downloading it again when you're back online."
+            }
             return
         }
         guard recoveryAttempts < 2 else {
