@@ -35,7 +35,7 @@ final class APIClient {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 30
         config.waitsForConnectivity = false
-        return URLSession(configuration: config)
+        return URLSession(configuration: config, delegate: HTTPSRedirectHandler(), delegateQueue: nil)
     }()
 
     private init() {
@@ -56,29 +56,71 @@ final class APIClient {
 
     // MARK: Auth
 
+    /// The server address as typed, tidied up. With no http:// or https://, it's HTTPS.
     static func normalize(_ raw: String) -> URL? {
         var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         while s.hasSuffix("/") { s.removeLast() }
-        if !s.lowercased().hasPrefix("http://") && !s.lowercased().hasPrefix("https://") { s = "http://" + s }
+        if !hasScheme(s) { s = "https://" + s }
         guard let url = URL(string: s), url.host != nil else { return nil }
         return url
     }
 
+    private static func hasScheme(_ s: String) -> Bool {
+        s.lowercased().hasPrefix("http://") || s.lowercased().hasPrefix("https://")
+    }
+
     func login(server: String, username: String, password: String) async throws -> LoginResponse {
-        guard let url = Self.normalize(server) else { throw APIError.badURL }
+        guard var url = Self.normalize(server) else { throw APIError.badURL }
         var req = URLRequest(url: url.appendingPathComponent("login"))
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("true", forHTTPHeaderField: "x-return-tokens")
         req.httpBody = try JSONEncoder().encode(["username": username, "password": password])
-        let (data, response) = try await session.data(for: req)
+        let data: Data, response: URLResponse
+        do {
+            (data, response) = try await session.data(for: req)
+        } catch let error as URLError where !Self.hasScheme(server) && url.scheme == "https" {
+            // No scheme typed and HTTPS didn't answer: the server may only speak plain HTTP.
+            guard [.cannotConnectToHost, .secureConnectionFailed, .serverCertificateUntrusted,
+                   .serverCertificateHasBadDate, .serverCertificateNotYetValid, .serverCertificateHasUnknownRoot,
+                   .cannotFindHost, .timedOut].contains(error.code),
+                  let http = Self.normalize("http://" + server) else { throw error }
+            url = http
+            req.url = url.appendingPathComponent("login")
+            (data, response) = try await session.data(for: req)
+        }
         try Self.check(response, data)
         let login = try JSONDecoder().decode(LoginResponse.self, from: data)
 
+        // A server that redirected http:// to https:// is saved as https://.
+        url = Self.upgraded(url, ifRedirectedTo: response.url) ?? url
         serverURL = url
         UserDefaults.standard.set(url.absoluteString, forKey: "serverURL")
         store(access: login.user.accessToken ?? login.user.token, refresh: login.user.refreshToken)
         return login
+    }
+
+    /// `base` with https:// (and the port it redirected to), when a request to it over plain HTTP
+    /// ended up at the same host over HTTPS. Nil otherwise.
+    static func upgraded(_ base: URL, ifRedirectedTo final: URL?) -> URL? {
+        guard base.scheme?.lowercased() == "http", let final, final.scheme?.lowercased() == "https",
+              final.host?.lowercased() == base.host?.lowercased(),
+              var comps = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return nil }
+        comps.scheme = "https"
+        comps.port = final.port
+        return comps.url
+    }
+
+    /// Switches to https:// for good once the server has redirected a request there,
+    /// so later requests (and audio streams and covers) go straight to it.
+    private func noteRedirect(to final: URL?) {
+        guard let serverURL, let https = Self.upgraded(serverURL, ifRedirectedTo: final) else { return }
+        self.serverURL = https
+        UserDefaults.standard.set(https.absoluteString, forKey: "serverURL")
+        // The sign-in screen's remembered address, too.
+        if let last = UserDefaults.standard.string(forKey: "lastServer"), Self.normalize(last) == serverURL {
+            UserDefaults.standard.set(https.absoluteString, forKey: "lastServer")
+        }
     }
 
     func logout() async {
@@ -108,6 +150,7 @@ final class APIClient {
             req.httpMethod = "POST"
             req.setValue(token, forHTTPHeaderField: "x-refresh-token")
             let (data, response) = try await self.session.data(for: req)
+            self.noteRedirect(to: response.url)
             if (response as? HTTPURLResponse)?.statusCode == 401 {
                 self.store(access: nil, refresh: nil)
                 self.onSignedOut?()
@@ -150,6 +193,7 @@ final class APIClient {
         }
 
         var (data, response) = try await session.data(for: try makeRequest())
+        noteRedirect(to: response.url)
         if (response as? HTTPURLResponse)?.statusCode == 401, refreshToken != nil {
             try await refresh()
             (data, response) = try await session.data(for: try makeRequest())
@@ -281,6 +325,25 @@ final class APIClient {
     func setFinished(itemId: String, episodeId: String?, finished: Bool) async throws {
         let path = episodeId.map { "api/me/progress/\(itemId)/\($0)" } ?? "api/me/progress/\(itemId)"
         try await send("PATCH", path, body: ["isFinished": finished])
+    }
+}
+
+// MARK: - Redirects
+
+/// When the server sends plain-HTTP requests on to HTTPS (a 301 or 308 to the same host), sends the
+/// request again unchanged. URLSession on its own would turn a redirected POST into a GET without
+/// its body, which breaks starting playback, syncing progress and signing in.
+private final class HTTPSRedirectHandler: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        guard let original = task.originalRequest, let from = original.url, let to = request.url,
+              from.scheme?.lowercased() == "http", to.scheme?.lowercased() == "https",
+              from.host?.lowercased() == to.host?.lowercased() else {
+            return completionHandler(request)
+        }
+        var resent = original // same method, body and headers (including Authorization)
+        resent.url = to
+        completionHandler(resent)
     }
 }
 
