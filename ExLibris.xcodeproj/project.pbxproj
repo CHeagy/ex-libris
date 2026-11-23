@@ -13,6 +13,7 @@
 		04CE149F8A553D67CF959628 /* DownloadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DF628249A19794C47441275 /* DownloadManager.swift */; };
 		056639C8A37506BEA90C9B9A /* BrowseViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58E506AACCD948347705E3D1 /* BrowseViews.swift */; };
 		0645E3340E3E4F1B7D1A7DD0 /* AdminViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B83D4A7141676CA92076A208 /* AdminViews.swift */; };
+		1096204017707262156B977A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A63A1A0C80756C35035C5D2E /* PrivacyInfo.xcprivacy */; };
 		12595EFDED89618B2A42DEF6 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07C72F50BC70B75A8D47265A /* Models.swift */; };
 		14056D724346F5FC99B76804 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 292A5C65CA444DE365DF02DE /* CarPlaySceneDelegate.swift */; };
 		1B19DC7114EC3DE638E8B266 /* MacAccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 031ACA7CAFDAE1F584A809F1 /* MacAccountViews.swift */; };
@@ -73,6 +74,7 @@
 		EECDFB3013F355EE06A537D0 /* AuthorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB161F598F85A2F914BAC176 /* AuthorView.swift */; };
 		F9151DB126BAE240058B80A2 /* ItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F43B4AB9C5D90754980478F /* ItemDetailView.swift */; };
 		FAF05C01865BC97F9B89FA18 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDFB8B3B02E1A7E96F5B6908 /* APIClient.swift */; };
+		FCE17B51A1DF5DC246CE9234 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A63A1A0C80756C35035C5D2E /* PrivacyInfo.xcprivacy */; };
 		FD5E3F5D00C3D29D9353BD8E /* Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C5D301F8E2A0918A993E8E /* Appearance.swift */; };
 		FD911CA6A5104015306D55F3 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16034F3423E4D3D2FA33A3F9 /* AppModel.swift */; };
 		FFDF23DD9D1A066E502799FB /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16034F3423E4D3D2FA33A3F9 /* AppModel.swift */; };
@@ -97,11 +99,12 @@
 		8223DF17353FDAA8C0E09FF3 /* DownloadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsView.swift; sourceTree = "<group>"; };
 		8D5A02C477963D83A7D67B2F /* ExLibrisApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExLibrisApp.swift; sourceTree = "<group>"; };
 		9B9BA430C92149FAC6C481C1 /* BrowseAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowseAPI.swift; sourceTree = "<group>"; };
+		A63A1A0C80756C35035C5D2E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A7994312063F38ABB6BA705E /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
-		A7BC625E7EB1C69ED48ADC85 /* ExLibris.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ExLibris.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7BC625E7EB1C69ED48ADC85 /* ExLibris.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ExLibris.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A8C64F4B586A187FAC2560FB /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		ACD13D24B3DAA97CC0B29FFB /* ListeningIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningIntents.swift; sourceTree = "<group>"; };
-		B22125C6757BBEF0D10CAF54 /* Ex Libris.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Ex Libris.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		B22125C6757BBEF0D10CAF54 /* ExLibrisMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ExLibrisMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4C03FB44A1881C31425E154 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B83D4A7141676CA92076A208 /* AdminViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminViews.swift; sourceTree = "<group>"; };
 		BCE584C8969E6FBD940F4996 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
@@ -169,6 +172,7 @@
 			children = (
 				B4C03FB44A1881C31425E154 /* Assets.xcassets */,
 				DAC2E448D37285DBD28F2A74 /* Info.plist */,
+				A63A1A0C80756C35035C5D2E /* PrivacyInfo.xcprivacy */,
 				38619FD1512BE2B3BE417AA6 /* API */,
 				5A3FDD6FC4BBD80D816F6DE7 /* App */,
 				EC6FD6154C438C085294C81C /* CarPlay */,
@@ -193,7 +197,7 @@
 			isa = PBXGroup;
 			children = (
 				A7BC625E7EB1C69ED48ADC85 /* ExLibris.app */,
-				B22125C6757BBEF0D10CAF54 /* Ex Libris.app */,
+				B22125C6757BBEF0D10CAF54 /* ExLibrisMac.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -282,7 +286,7 @@
 			packageProductDependencies = (
 			);
 			productName = ExLibrisMac;
-			productReference = B22125C6757BBEF0D10CAF54 /* Ex Libris.app */;
+			productReference = B22125C6757BBEF0D10CAF54 /* ExLibrisMac.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -295,6 +299,7 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					92E3938C6B31B3AB18EAF658 = {
+						DevelopmentTeam = 45A9XWT5JD;
 						ProvisioningStyle = Automatic;
 					};
 					E5B550ED799C2D98D91436D1 = {
@@ -329,6 +334,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E3252721D593F197C9BE6E16 /* Assets.xcassets in Resources */,
+				1096204017707262156B977A /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -337,6 +343,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CBA56C4C04CB2AECFDD80964 /* Assets.xcassets in Resources */,
+				FCE17B51A1DF5DC246CE9234 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -479,7 +486,6 @@
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "ExLibris/ExLibris-CarPlay.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = 45A9XWT5JD;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ExLibris/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -502,7 +508,6 @@
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "ExLibris/ExLibris-CarPlay.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = 45A9XWT5JD;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ExLibris/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -572,7 +577,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -590,7 +595,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIconMac;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ExLibrisMac/ExLibrisMac.entitlements;
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -613,7 +617,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIconMac;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ExLibrisMac/ExLibrisMac.entitlements;
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -680,7 +683,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
