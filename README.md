@@ -78,6 +78,7 @@ Until then, the phone app, lock screen and Bluetooth controls all work in the ca
 ## Notes
 - **HTTP:** `shelf.lyfa.in` currently answers only on plain HTTP, so `Info.plist` allows insecure loads. If you put the server behind HTTPS (for example with Caddy or a Cloudflare tunnel), use `https://` in the app and remove `NSAllowsArbitraryLoads`.
 - **Streaming:** audio comes from the server's per-session stream (`/public/session/:id/track/:n`), so streams keep working after the 1-hour access token rotates. If the server restarts mid-listen, the app opens a new session at the same position.
+- **Version numbers:** the version (now 1.1) is `MARKETING_VERSION` in `project.yml`; raise it for each release. The build number is set automatically to the git commit count by `scripts/set-build-number.sh`, so every build is numbered. Settings shows both, for example "1.1 (7)".
 - **Project file:** `ExLibris.xcodeproj` is generated from `project.yml` by [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). If you add files outside Xcode, run `xcodegen generate`.
 
 ## Code map

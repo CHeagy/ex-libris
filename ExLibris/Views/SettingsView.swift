@@ -123,7 +123,7 @@ struct SettingsView: View {
             #endif
 
             Section {
-                LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
+                LabeledContent("Version", value: Self.versionText)
             }
         }
         .navigationTitle("Settings")
@@ -144,6 +144,14 @@ struct SettingsView: View {
 }
 
 private extension SettingsView {
+    /// "1.1 (7)": the version, then the build number (the git commit count it was built from).
+    static var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? ""
+        let build = info?["CFBundleVersion"] as? String ?? ""
+        return build.isEmpty ? version : "\(version) (\(build))"
+    }
+
     #if os(iOS)
     static let meteredLabel = "Download over Cellular"
     static let meteredFooter = "Audiobooks can be hundreds of megabytes, so downloads wait for Wi-Fi unless this is on. Applies to new downloads."

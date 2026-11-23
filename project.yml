@@ -10,6 +10,12 @@ settings:
     SWIFT_VERSION: "5.0"
     SWIFT_STRICT_CONCURRENCY: minimal
     DEVELOPMENT_TEAM: 45A9XWT5JD
+    # Raise this for each release. The build number is set automatically from the git
+    # commit count (scripts/set-build-number.sh), so it never needs editing.
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "1"
+    # The build-number script reads .git and edits the built Info.plist.
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
 targets:
   ExLibris:
     type: application
@@ -18,14 +24,18 @@ targets:
       - path: ExLibris
         excludes:
           - "**/*.entitlements"
+    postBuildScripts:
+      - name: Set Build Number
+        script: "\"$SRCROOT/scripts/set-build-number.sh\""
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
     settings:
       base:
         PRODUCT_NAME: ExLibris
         PRODUCT_BUNDLE_IDENTIFIER: in.lyfa.shelf
         INFOPLIST_FILE: ExLibris/Info.plist
         GENERATE_INFOPLIST_FILE: NO
-        MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -46,6 +56,12 @@ targets:
           - "**/*.entitlements"
           - "Info.plist"
           - "CarPlay/**"
+    postBuildScripts:
+      - name: Set Build Number
+        script: "\"$SRCROOT/scripts/set-build-number.sh\""
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
     settings:
       base:
         PRODUCT_NAME: Ex Libris
@@ -53,8 +69,6 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: in.lyfa.exlibris.mac
         INFOPLIST_FILE: ExLibrisMac/Info.plist
         GENERATE_INFOPLIST_FILE: NO
-        MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIconMac
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
