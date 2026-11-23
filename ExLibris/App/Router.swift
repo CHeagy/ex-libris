@@ -10,6 +10,38 @@ enum Route: Hashable {
     case series(id: String, libraryId: String)
     /// Series page for a book, resolved the same way as `authorsOf`.
     case seriesOf(itemId: String)
+    case playlist(String)
+}
+
+/// What the Library tab lists. On the iPhone it's the switcher at the top of Library;
+/// on the Mac each kind is its own sidebar item.
+enum LibraryKind: String, CaseIterable, Identifiable, Hashable {
+    case books, series, authors, playlists
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .books: "Books"
+        case .series: "Series"
+        case .authors: "Authors"
+        case .playlists: "Playlists"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .books: "books.vertical"
+        case .series: "square.stack"
+        case .authors: "person.2"
+        case .playlists: "music.note.list"
+        }
+    }
+
+    /// Podcast libraries have no series or authors.
+    static func available(podcasts: Bool) -> [LibraryKind] {
+        podcasts ? [.books, .playlists] : allCases
+    }
 }
 
 enum AppTab: Hashable {
@@ -26,6 +58,21 @@ final class Router {
     var homePath: [Route] = []
     var libraryPath: [Route] = []
     var settingsPath: [Route] = []
+
+    /// Remembered between launches. Changing it returns Library to its top level.
+    var libraryKind: LibraryKind = LibraryKind(rawValue: UserDefaults.standard.string(forKey: "libraryKind") ?? "") ?? .books {
+        didSet {
+            guard libraryKind != oldValue else { return }
+            UserDefaults.standard.set(libraryKind.rawValue, forKey: "libraryKind")
+            libraryPath = []
+        }
+    }
+
+    /// Shows the Library tab listing `kind`.
+    func showLibrary(_ kind: LibraryKind) {
+        selectedTab = .library
+        libraryKind = kind
+    }
 
     func push(_ route: Route) {
         switch selectedTab {
@@ -64,6 +111,7 @@ extension View {
             case .authorsOf(let itemId): AuthorsOfItemView(itemId: itemId)
             case .series(let id, let libraryId): SeriesView(seriesId: id, libraryId: libraryId)
             case .seriesOf(let itemId): SeriesOfItemView(itemId: itemId)
+            case .playlist(let id): PlaylistView(playlistId: id)
             }
         }
     }

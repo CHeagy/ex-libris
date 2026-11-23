@@ -73,6 +73,8 @@ struct CoverView: View {
 struct AuthorPhoto: View {
     let authorId: String
     let name: String
+    /// False when the server has no photo, which skips the request and shows initials.
+    var hasImage = true
     @State private var image: PlatformImage?
 
     var body: some View {
@@ -85,7 +87,10 @@ struct AuthorPhoto: View {
                 }
             }
             .clipShape(Circle())
-            .task(id: authorId) { image = await ImageCache.shared.authorImage(authorId: authorId) }
+            .task(id: authorId) {
+                guard hasImage else { return }
+                image = await ImageCache.shared.authorImage(authorId: authorId)
+            }
     }
 
     private var initials: String {

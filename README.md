@@ -8,7 +8,12 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 **iPhone**
 - Sign in with username and password. Uses the server's JWT access and refresh tokens, stored in the Keychain and refreshed automatically.
 - Home: the server's personalized rows (Continue Listening, Recently Added, Discover, Listen Again, newest episodes).
-- Library: paged grid, sort by title, author, date added or length, server-side search, and a picker when you have more than one library.
+- Library: switch between **Books**, **Series**, **Authors** and **Playlists** at the top of the screen.
+  - Books: paged grid, sort by title, author, date added or length, server-side search, and a picker when you have more than one library.
+  - Series: each series with its first covers fanned out, its book count and how many you've finished.
+  - Authors: every author with their photo (or initials) and book count.
+  - Playlists: your Audiobookshelf playlists. A playlist's page has a Play button that starts the first unfinished item. Make and edit playlists in the web app.
+  - Podcast libraries show Podcasts and Playlists only.
 - Item page: cover, author, narrator, series, description, a chapter list you can tap to jump to, mark finished or unfinished, and podcast episode lists.
 - Player: per-chapter scrubber, time left in the book, ±skip, previous/next chapter, speed from 0.75× to 2×, sleep timer (minutes or end of chapter), and AirPlay/Bluetooth output picker.
 - Background audio, lock-screen and Control Center controls, headphone buttons, and recovery after phone-call interruptions.
@@ -33,11 +38,11 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 - Now Playing screen: skip buttons, a speed button, and a **Chapters** button that opens the chapter list.
 
 **Mac**
-- One window with a sidebar (Home, Library) and a player bar along the bottom: chapter scrubber, skip and chapter buttons, speed, sleep timer, chapters list and AirPlay output. Click the cover or title to open the full Now Playing sheet.
+- One window with a sidebar (Home, then Books, Series, Authors and Playlists) and a player bar along the bottom: chapter scrubber, skip and chapter buttons, speed, sleep timer, chapters list and AirPlay output. Click the cover or title to open the full Now Playing sheet.
 - Settings (⌘,) has the same options as on the iPhone. Downloaded Titles opens as a popover.
 - The account button at the bottom of the sidebar shows who's signed in. Click it for Change Password, Administration (opens its own window), Settings and Sign Out.
 - Right-click any title for the same shortcuts as a long-press on the iPhone.
-- Keyboard: Space plays and pauses (except while typing), ⌘← / ⌘→ skip, ⌥⌘← / ⌥⌘→ change chapter, ⌘1 / ⌘2 switch between Home and Library, ⌘[ goes back, ⌘L opens Now Playing. Everything is also in the **Controls** and **Go** menus. Media keys, AirPods and Control Center work too.
+- Keyboard: Space plays and pauses (except while typing), ⌘← / ⌘→ skip, ⌥⌘← / ⌥⌘→ change chapter, ⌘1 to ⌘5 switch between Home, Books, Series, Authors and Playlists, ⌘[ goes back, ⌘L opens Now Playing. Everything is also in the **Controls** and **Go** menus. Media keys, AirPods and Control Center work too.
 - Downloads, offline progress, rewind after pausing and the Siri/Shortcuts actions all work the same as on the iPhone. When you quit, the app saves your position first.
 - The Mac app has its own sign-in and its own downloads. Listening progress syncs through the server, so you can switch devices mid-book.
 

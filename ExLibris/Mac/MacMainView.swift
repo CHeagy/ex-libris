@@ -1,7 +1,14 @@
 #if os(macOS)
 import SwiftUI
 
-/// The Mac window: a sidebar with Home and Library, and the player along the bottom.
+/// A sidebar row: Home, or one way of browsing the library.
+enum SidebarItem: Hashable {
+    case home
+    case library(LibraryKind)
+}
+
+/// The Mac window: a sidebar with Home and the library's Books, Series, Authors and Playlists,
+/// and the player along the bottom.
 struct MacMainView: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayerManager.self) private var player
@@ -11,12 +18,24 @@ struct MacMainView: View {
         @Bindable var model = model
         @Bindable var router = router
         NavigationSplitView {
-            List(selection: Binding<AppTab?>(
-                get: { router.selectedTab },
-                set: { if let tab = $0 { router.selectedTab = tab } }
+            List(selection: Binding<SidebarItem?>(
+                get: { router.selectedTab == .library ? .library(router.libraryKind) : .home },
+                set: { item in
+                    switch item {
+                    case .home: router.selectedTab = .home
+                    case .library(let kind): router.showLibrary(kind)
+                    case nil: break
+                    }
+                }
             )) {
-                Label("Home", systemImage: "house").tag(AppTab.home)
-                Label("Library", systemImage: "books.vertical").tag(AppTab.library)
+                Label("Home", systemImage: "house").tag(SidebarItem.home)
+                Section("Library") {
+                    ForEach(LibraryKind.available(podcasts: model.selectedLibrary?.isPodcastLibrary == true)) { kind in
+                        Label(kind == .books && model.selectedLibrary?.isPodcastLibrary == true ? "Podcasts" : kind.title,
+                              systemImage: kind.icon)
+                            .tag(SidebarItem.library(kind))
+                    }
+                }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
             .safeAreaInset(edge: .bottom, spacing: 0) { MacAccountButton() }
@@ -182,8 +201,10 @@ struct NavigationCommands: Commands {
         CommandMenu("Go") {
             Button("Home") { Router.shared.selectedTab = .home }
                 .keyboardShortcut("1", modifiers: .command)
-            Button("Library") { Router.shared.selectedTab = .library }
-                .keyboardShortcut("2", modifiers: .command)
+            ForEach(Array(LibraryKind.allCases.enumerated()), id: \.element) { index, kind in
+                Button(kind.title) { Router.shared.showLibrary(kind) }
+                    .keyboardShortcut(KeyEquivalent(Character("\(index + 2)")), modifiers: .command)
+            }
             Divider()
             Button("Back") { Router.shared.pop() }
                 .keyboardShortcut("[", modifiers: .command)
