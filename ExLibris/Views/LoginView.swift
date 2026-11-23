@@ -20,7 +20,7 @@ struct LoginView: View {
                             .font(.system(size: 64))
                             .foregroundStyle(.tint)
                         Text("Ex Libris").font(.system(.largeTitle, design: .serif).bold())
-                        Text("Your Audiobookshelf library, in your pocket and in your car.")
+                        Text("Your Audiobookshelf library, in your pocket.")
                             .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity)
