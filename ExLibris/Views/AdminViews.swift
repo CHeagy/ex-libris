@@ -472,7 +472,11 @@ struct AdminSessionsView: View {
         .confirmationDialog(pendingDelete.count == 1 ? "Delete this listening session?" : "Delete \(pendingDelete.count) listening sessions?",
                             isPresented: Binding(get: { !pendingDelete.isEmpty }, set: { if !$0 { pendingDelete = [] } }),
                             titleVisibility: .visible) {
-            Button("Delete", role: .destructive) { Task { await delete(pendingDelete) } }
+            Button("Delete", role: .destructive) {
+                // Read the ids now: closing the dialog clears pendingDelete before the task runs.
+                let ids = pendingDelete
+                Task { await delete(ids) }
+            }
         } message: {
             Text("Their listening time is removed from stats. This can't be undone.")
         }
