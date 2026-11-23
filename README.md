@@ -1,6 +1,6 @@
 # Ex Libris: a personal iOS, CarPlay and Mac client for Audiobookshelf
 
-A native SwiftUI app for your self-hosted Audiobookshelf server (`http://shelf.lyfa.in`, server 2.38.0).
+A native SwiftUI app for a self-hosted Audiobookshelf server (tested with server 2.38).
 It streams books and podcast episodes, syncs progress both ways with the server, and has a full CarPlay interface. A native Mac app shares the same code.
 
 ## Features
@@ -80,7 +80,7 @@ Apple requires a special entitlement for CarPlay audio apps on real devices:
 Until then, the phone app, lock screen and Bluetooth controls all work in the car. Only the CarPlay screen UI needs the entitlement.
 
 ## Notes
-- **HTTP:** `shelf.lyfa.in` currently answers only on plain HTTP, so `Info.plist` allows insecure loads. If you put the server behind HTTPS (for example with Caddy or a Cloudflare tunnel), use `https://` in the app and remove `NSAllowsArbitraryLoads`.
+- **HTTP:** many self-hosted servers answer only on plain HTTP, so `Info.plist` allows insecure loads. The sign-in screen warns when a server address starts with `http://`.
 - **Streaming:** audio comes from the server's per-session stream (`/public/session/:id/track/:n`), so streams keep working after the 1-hour access token rotates. If the server restarts mid-listen, the app opens a new session at the same position.
 - **Version numbers:** the version (now 1.1) is `MARKETING_VERSION` in `project.yml`; raise it for each release. The build number is set automatically to the git commit count by `scripts/set-build-number.sh`, so every build is numbered. Settings shows both, for example "1.1 (7)".
 - **Project file:** `ExLibris.xcodeproj` is generated from `project.yml` by [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). If you add files outside Xcode, run `xcodegen generate`.

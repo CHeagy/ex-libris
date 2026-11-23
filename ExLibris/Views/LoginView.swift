@@ -2,7 +2,7 @@ import SwiftUI
 
 struct LoginView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage("lastServer") private var server = "http://shelf.lyfa.in"
+    @AppStorage("lastServer") private var server = "" // remembers the last server signed in to
     @State private var username = ""
     @State private var password = ""
     @State private var isWorking = false
@@ -29,7 +29,7 @@ struct LoginView: View {
                 }
 
                 Section("Server") {
-                    TextField("http://server.example.com", text: $server)
+                    TextField("Server address", text: $server, prompt: Text(verbatim: "https://server.example.com"))
                         #if os(iOS)
                         .textContentType(.URL)
                         .keyboardType(.URL)
