@@ -98,10 +98,10 @@
 		8D5A02C477963D83A7D67B2F /* ExLibrisApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExLibrisApp.swift; sourceTree = "<group>"; };
 		9B9BA430C92149FAC6C481C1 /* BrowseAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowseAPI.swift; sourceTree = "<group>"; };
 		A7994312063F38ABB6BA705E /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
-		A7BC625E7EB1C69ED48ADC85 /* ExLibris.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ExLibris.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7BC625E7EB1C69ED48ADC85 /* ExLibris.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ExLibris.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A8C64F4B586A187FAC2560FB /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		ACD13D24B3DAA97CC0B29FFB /* ListeningIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningIntents.swift; sourceTree = "<group>"; };
-		B22125C6757BBEF0D10CAF54 /* ExLibrisMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ExLibrisMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B22125C6757BBEF0D10CAF54 /* Ex Libris.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Ex Libris.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4C03FB44A1881C31425E154 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B83D4A7141676CA92076A208 /* AdminViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminViews.swift; sourceTree = "<group>"; };
 		BCE584C8969E6FBD940F4996 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
@@ -193,7 +193,7 @@
 			isa = PBXGroup;
 			children = (
 				A7BC625E7EB1C69ED48ADC85 /* ExLibris.app */,
-				B22125C6757BBEF0D10CAF54 /* ExLibrisMac.app */,
+				B22125C6757BBEF0D10CAF54 /* Ex Libris.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -282,7 +282,7 @@
 			packageProductDependencies = (
 			);
 			productName = ExLibrisMac;
-			productReference = B22125C6757BBEF0D10CAF54 /* ExLibrisMac.app */;
+			productReference = B22125C6757BBEF0D10CAF54 /* Ex Libris.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -295,7 +295,6 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					92E3938C6B31B3AB18EAF658 = {
-						DevelopmentTeam = 45A9XWT5JD;
 						ProvisioningStyle = Automatic;
 					};
 					E5B550ED799C2D98D91436D1 = {
@@ -480,13 +479,14 @@
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "ExLibris/ExLibris-CarPlay.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 45A9XWT5JD;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ExLibris/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = in.lyfa.shelf;
+				PRODUCT_BUNDLE_IDENTIFIER = in.lyfa.exlibris;
 				PRODUCT_NAME = ExLibris;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -502,13 +502,14 @@
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "ExLibris/ExLibris-CarPlay.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 45A9XWT5JD;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ExLibris/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = in.lyfa.shelf;
+				PRODUCT_BUNDLE_IDENTIFIER = in.lyfa.exlibris;
 				PRODUCT_NAME = ExLibris;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -589,6 +590,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIconMac;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ExLibrisMac/ExLibrisMac.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -598,7 +600,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = in.lyfa.exlibris.mac;
+				PRODUCT_BUNDLE_IDENTIFIER = in.lyfa.exlibris;
 				PRODUCT_MODULE_NAME = ExLibris;
 				PRODUCT_NAME = "Ex Libris";
 				SDKROOT = macosx;
@@ -611,6 +613,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIconMac;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ExLibrisMac/ExLibrisMac.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -620,7 +623,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = in.lyfa.exlibris.mac;
+				PRODUCT_BUNDLE_IDENTIFIER = in.lyfa.exlibris;
 				PRODUCT_MODULE_NAME = ExLibris;
 				PRODUCT_NAME = "Ex Libris";
 				SDKROOT = macosx;

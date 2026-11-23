@@ -33,7 +33,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: ExLibris
-        PRODUCT_BUNDLE_IDENTIFIER: in.lyfa.shelf
+        PRODUCT_BUNDLE_IDENTIFIER: in.lyfa.exlibris
         INFOPLIST_FILE: ExLibris/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1"
@@ -66,7 +66,9 @@ targets:
       base:
         PRODUCT_NAME: Ex Libris
         PRODUCT_MODULE_NAME: ExLibris
-        PRODUCT_BUNDLE_IDENTIFIER: in.lyfa.exlibris.mac
+        # Same bundle ID as the iPhone app, so both are one App Store Connect record
+        # (one SKU, and buying one gets both: Universal Purchase).
+        PRODUCT_BUNDLE_IDENTIFIER: in.lyfa.exlibris
         INFOPLIST_FILE: ExLibrisMac/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIconMac

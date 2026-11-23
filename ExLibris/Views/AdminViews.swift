@@ -135,7 +135,7 @@ struct AdminLibrariesView: View {
             started.insert(library.id)
             try? await Task.sleep(for: .seconds(8))
             started.remove(library.id)
-            NotificationCenter.default.post(name: .shelfProgressChanged, object: nil) // refreshes Home
+            NotificationCenter.default.post(name: .exLibrisProgressChanged, object: nil) // refreshes Home
         } catch {
             self.error = error.localizedDescription
         }

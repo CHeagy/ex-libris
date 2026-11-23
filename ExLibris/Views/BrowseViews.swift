@@ -243,7 +243,7 @@ struct PlaylistsGridView: View {
         }
         .refreshable { await load() }
         .task(id: model.selectedLibrary?.id) { await load() }
-        .onReceive(NotificationCenter.default.publisher(for: .shelfProgressChanged)) { _ in Task { await load() } }
+        .onReceive(NotificationCenter.default.publisher(for: .exLibrisProgressChanged)) { _ in Task { await load() } }
     }
 
     private func load() async {
@@ -310,7 +310,7 @@ struct PlaylistView: View {
         .navigationTitle(playlist?.name ?? "")
         .inlineTitle()
         .task { await load() }
-        .onReceive(NotificationCenter.default.publisher(for: .shelfProgressChanged)) { _ in Task { await load() } }
+        .onReceive(NotificationCenter.default.publisher(for: .exLibrisProgressChanged)) { _ in Task { await load() } }
     }
 
     private func load() async {

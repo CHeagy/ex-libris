@@ -3,7 +3,7 @@ import Security
 
 /// Minimal Keychain wrapper for storing auth tokens.
 enum Keychain {
-    private static let service = "in.lyfa.shelf"
+    private static let service = "in.lyfa.exlibris"
 
     static func get(_ key: String) -> String? {
         let query: [String: Any] = [

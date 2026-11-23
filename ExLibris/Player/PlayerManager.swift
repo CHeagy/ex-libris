@@ -182,7 +182,7 @@ final class PlayerManager {
         currentSeries = DownloadManager.shared.record(itemId: item.itemId, episodeId: item.episodeId)?.series ?? []
         loadTrack(containing: position, autoplay: true)
         updateNowPlaying()
-        NotificationCenter.default.post(name: .shelfPlayerSessionChanged, object: nil)
+        NotificationCenter.default.post(name: .exLibrisPlayerSessionChanged, object: nil)
         if artwork == nil {
             Task {
                 artwork = await ImageCache.shared.cover(itemId: item.itemId)
@@ -254,7 +254,7 @@ final class PlayerManager {
         #if os(macOS)
         MPNowPlayingInfoCenter.default().playbackState = .stopped
         #endif
-        NotificationCenter.default.post(name: .shelfPlayerSessionChanged, object: nil)
+        NotificationCenter.default.post(name: .exLibrisPlayerSessionChanged, object: nil)
 
         AppModel.shared.updateLocalProgress(itemId: item.itemId, episodeId: item.episodeId,
                                             currentTime: time, duration: item.duration, isFinished: markFinished)

@@ -3,7 +3,7 @@ import Network
 import Observation
 
 extension Notification.Name {
-    static let shelfNetworkRestored = Notification.Name("shelfNetworkRestored")
+    static let exLibrisNetworkRestored = Notification.Name("exLibrisNetworkRestored")
 }
 
 /// Tracks whether there's a connection, and whether it's cellular.
@@ -26,9 +26,9 @@ final class NetworkMonitor {
                 let restored = online && !self.isOnline
                 self.isOnline = online
                 self.isExpensive = expensive
-                if restored { NotificationCenter.default.post(name: .shelfNetworkRestored, object: nil) }
+                if restored { NotificationCenter.default.post(name: .exLibrisNetworkRestored, object: nil) }
             }
         }
-        monitor.start(queue: DispatchQueue(label: "in.lyfa.shelf.network"))
+        monitor.start(queue: DispatchQueue(label: "in.lyfa.exlibris.network"))
     }
 }

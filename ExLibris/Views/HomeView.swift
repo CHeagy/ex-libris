@@ -37,10 +37,10 @@ struct HomeView: View {
         .toolbar { LibraryPicker() }
         .refreshable { await load() }
         .task(id: model.selectedLibrary?.id) { await load() }
-        .onReceive(NotificationCenter.default.publisher(for: .shelfPlayerSessionChanged)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: .exLibrisPlayerSessionChanged)) { _ in
             Task { await load() }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .shelfProgressChanged)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: .exLibrisProgressChanged)) { _ in
             Task { await load() }
         }
     }

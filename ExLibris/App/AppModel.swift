@@ -2,10 +2,10 @@ import Foundation
 import Observation
 
 extension Notification.Name {
-    static let shelfAuthChanged = Notification.Name("shelfAuthChanged")
-    static let shelfLibrariesChanged = Notification.Name("shelfLibrariesChanged")
-    static let shelfPlayerSessionChanged = Notification.Name("shelfPlayerSessionChanged")
-    static let shelfProgressChanged = Notification.Name("shelfProgressChanged")
+    static let exLibrisAuthChanged = Notification.Name("exLibrisAuthChanged")
+    static let exLibrisLibrariesChanged = Notification.Name("exLibrisLibrariesChanged")
+    static let exLibrisPlayerSessionChanged = Notification.Name("exLibrisPlayerSessionChanged")
+    static let exLibrisProgressChanged = Notification.Name("exLibrisProgressChanged")
 }
 
 /// App-wide state: sign-in, libraries and listening progress. Shared by the phone UI and CarPlay.
@@ -64,7 +64,7 @@ final class AppModel {
         applyProgress(response.user.mediaProgress?.elements ?? [])
         if selectedLibraryId == nil, let id = response.userDefaultLibraryId { selectLibrary(id) }
         isSignedIn = true
-        NotificationCenter.default.post(name: .shelfAuthChanged, object: nil)
+        NotificationCenter.default.post(name: .exLibrisAuthChanged, object: nil)
         await loadLibraries()
     }
 
@@ -79,7 +79,7 @@ final class AppModel {
         accountType = nil
         libraries = []
         progressByKey = [:]
-        NotificationCenter.default.post(name: .shelfAuthChanged, object: nil)
+        NotificationCenter.default.post(name: .exLibrisAuthChanged, object: nil)
     }
 
     /// Loads everything needed after launch. Safe to call repeatedly.
@@ -96,7 +96,7 @@ final class AppModel {
         if selectedLibrary == nil || !libs.contains(where: { $0.id == selectedLibraryId }) {
             selectedLibraryId = libs.first?.id
         }
-        NotificationCenter.default.post(name: .shelfLibrariesChanged, object: nil)
+        NotificationCenter.default.post(name: .exLibrisLibrariesChanged, object: nil)
     }
 
     func selectLibrary(_ id: String) {
@@ -146,12 +146,12 @@ final class AppModel {
         LocalProgressStore.shared.remove(itemId: itemId, episodeId: episodeId)
         progressByKey[MediaProgress.key(itemId, episodeId)] = nil
         await refreshProgress()
-        NotificationCenter.default.post(name: .shelfProgressChanged, object: nil)
+        NotificationCenter.default.post(name: .exLibrisProgressChanged, object: nil)
     }
 
     func setFinished(itemId: String, episodeId: String?, finished: Bool) async throws {
         try await api.setFinished(itemId: itemId, episodeId: episodeId, finished: finished)
         await refreshProgress()
-        NotificationCenter.default.post(name: .shelfProgressChanged, object: nil)
+        NotificationCenter.default.post(name: .exLibrisProgressChanged, object: nil)
     }
 }

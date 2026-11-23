@@ -53,7 +53,7 @@ It streams books and podcast episodes, syncs progress both ways with the server,
    sudo xcode-select -s /Applications/Xcode.app
    ```
 2. Open `ExLibris.xcodeproj`.
-3. Select the **ExLibris** target, go to **Signing & Capabilities**, and choose your Team. If Xcode says the bundle ID is taken, change `in.lyfa.shelf` to something unique.
+3. The project signs with the paid developer team 45A9XWT5JD (set in `project.yml`). Both apps use the bundle ID `in.lyfa.exlibris`, so they are one App Store Connect record (SKU `EXLIBRIS`) with Universal Purchase.
 4. Choose an iPhone simulator and press **Run**. Sign in with your server address, username and password.
 
 ### Run the Mac app
@@ -61,7 +61,7 @@ Choose the **ExLibrisMac** scheme and **My Mac**, then press Run. From the comma
 ```bash
 xcodebuild -project ExLibris.xcodeproj -scheme ExLibrisMac -destination 'platform=macOS' -derivedDataPath build/mac build
 ```
-The app lands in `build/mac/Build/Products/Debug/Ex Libris.app`. Drag it into Applications to keep it. Unlike the iPhone app, a Mac build signed with a free Apple ID doesn't expire after 7 days. The app is sandboxed, so its downloads and cache stay in its own container.
+The app lands in `build/mac/Build/Products/Debug/Ex Libris.app`. Drag it into Applications to keep it. The app is sandboxed, so its downloads and cache stay in its own container.
 
 ### Test CarPlay in the simulator
 With the app running in the iOS Simulator, choose **I/O → External Displays → CarPlay**. Ex Libris appears on the CarPlay home screen.
@@ -69,8 +69,7 @@ Simulator builds always include the CarPlay entitlement (see `ExLibris/ExLibris-
 
 ### Put it on your iPhone
 Plug in the phone, select it as the run destination, and press Run.
-- With a **free Apple ID**, the app stops launching after 7 days and you have to re-run it from Xcode.
-- With a **paid Apple Developer account** ($99/year), the app lasts a year. You can also install it through TestFlight.
+Builds are signed with the paid developer account, so an installed build keeps working for a year (the free account's 7-day limit no longer applies). TestFlight is the other way to install it.
 
 ### CarPlay in your real car
 Apple requires a special entitlement for CarPlay audio apps on real devices:

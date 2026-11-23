@@ -46,19 +46,19 @@ final class CarPlayController: NSObject {
         configureNowPlaying()
 
         let center = NotificationCenter.default
-        observers.append(center.addObserver(forName: .shelfAuthChanged, object: nil, queue: .main) { [weak self] _ in
+        observers.append(center.addObserver(forName: .exLibrisAuthChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.showRoot() }
         })
-        observers.append(center.addObserver(forName: .shelfLibrariesChanged, object: nil, queue: .main) { [weak self] _ in
+        observers.append(center.addObserver(forName: .exLibrisLibrariesChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshAll() }
         })
-        observers.append(center.addObserver(forName: .shelfPlayerSessionChanged, object: nil, queue: .main) { [weak self] _ in
+        observers.append(center.addObserver(forName: .exLibrisPlayerSessionChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.updateNowPlayingButtons()
                 Task { await self?.refreshContinue() }
             }
         })
-        observers.append(center.addObserver(forName: .shelfDownloadsChanged, object: nil, queue: .main) { [weak self] _ in
+        observers.append(center.addObserver(forName: .exLibrisDownloadsChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { Task { await self?.refreshContinue() } }
         })
 

@@ -54,7 +54,7 @@ extension View {
     /// Start-up and reconnect work. Attach to the main window only.
     func appLifecycle() -> some View {
         task { await AppLifecycle.launched() }
-            .onReceive(NotificationCenter.default.publisher(for: .shelfNetworkRestored)) { _ in
+            .onReceive(NotificationCenter.default.publisher(for: .exLibrisNetworkRestored)) { _ in
                 Task { await AppLifecycle.networkRestored() }
             }
     }

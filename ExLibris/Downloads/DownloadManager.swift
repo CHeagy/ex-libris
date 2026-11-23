@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 extension Notification.Name {
-    static let shelfDownloadsChanged = Notification.Name("shelfDownloadsChanged")
+    static let exLibrisDownloadsChanged = Notification.Name("exLibrisDownloadsChanged")
 }
 
 /// A book or podcast episode saved on the phone for offline listening.
@@ -62,7 +62,7 @@ final class DownloadManager {
     @ObservationIgnored private var retries: [String: Int] = [:]
     @ObservationIgnored private let sessionDelegate = DownloadSessionDelegate()
     @ObservationIgnored private lazy var session: URLSession = {
-        let config = URLSessionConfiguration.background(withIdentifier: "in.lyfa.shelf.downloads")
+        let config = URLSessionConfiguration.background(withIdentifier: "in.lyfa.exlibris.downloads")
         config.isDiscretionary = false
         config.sessionSendsLaunchEvents = true
         config.httpMaximumConnectionsPerHost = 3
@@ -302,7 +302,7 @@ final class DownloadManager {
 
     private func save() {
         if let data = try? JSONEncoder().encode(records) { try? data.write(to: manifestURL, options: .atomic) }
-        NotificationCenter.default.post(name: .shelfDownloadsChanged, object: nil)
+        NotificationCenter.default.post(name: .exLibrisDownloadsChanged, object: nil)
     }
 
     private static func folderSize(_ url: URL) -> Int64 {
