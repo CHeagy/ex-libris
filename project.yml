@@ -42,11 +42,8 @@ targets:
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIconNamed AppIconDark AppIconAuto"
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
-        # The simulator always gets the CarPlay entitlement so you can test in the CarPlay simulator.
-        # On a real iPhone, switch this to ExLibris/ExLibris-CarPlay.entitlements once Apple grants
-        # your developer account the CarPlay Audio entitlement.
-        "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": ExLibris/ExLibris-CarPlay.entitlements
-        "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": ExLibris/ExLibris.entitlements
+        # Includes the CarPlay Audio entitlement, which Apple has granted to this App ID.
+        CODE_SIGN_ENTITLEMENTS: ExLibris/ExLibris.entitlements
 
   # Native Mac app. Shares everything except CarPlay; Mac-only UI lives in ExLibris/Mac.
   ExLibrisMac:

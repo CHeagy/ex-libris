@@ -69,19 +69,14 @@ The app lands in `build/mac/Build/Products/Debug/Ex Libris.app`. Drag it into Ap
 
 ### Test CarPlay in the simulator
 With the app running in the iOS Simulator, choose **I/O → External Displays → CarPlay**. Ex Libris appears on the CarPlay home screen.
-Simulator builds always include the CarPlay entitlement (see `ExLibris/ExLibris-CarPlay.entitlements`), so this works without Apple's approval.
 
 ### Put it on your iPhone
 Plug in the phone, select it as the run destination, and press Run.
 Builds are signed with the paid developer account, so an installed build keeps working for a year (the free account's 7-day limit no longer applies). TestFlight is the other way to install it.
 
 ### CarPlay in your real car
-Apple requires a special entitlement for CarPlay audio apps on real devices:
-1. Request it at <https://developer.apple.com/contact/carplay/>. Choose "Audio" as the category.
-2. Once Apple approves it, enable it for your App ID under Certificates, Identifiers & Profiles.
-3. In `project.yml`, change the `CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]` line to `ExLibris/ExLibris-CarPlay.entitlements`, then run `xcodegen generate`. You can also set **Code Signing Entitlements** for iOS device builds in Xcode directly.
-
-Until then, the phone app, lock screen and Bluetooth controls all work in the car. Only the CarPlay screen UI needs the entitlement.
+Apple has granted the CarPlay Audio entitlement, and every build (simulator, iPhone and TestFlight) includes it, so Ex Libris appears on the car's CarPlay screen.
+If Xcode reports that the provisioning profile doesn't include `com.apple.developer.carplay-audio`, turn on **CarPlay Audio App** for the `in.lyfa.exlibris` App ID under Certificates, Identifiers & Profiles → Identifiers → Additional Capabilities, then build again so Xcode fetches a new profile.
 
 ## Notes
 - **HTTP:** many self-hosted servers answer only on plain HTTP, so `Info.plist` allows insecure loads. The sign-in screen warns when a server address starts with `http://`.
