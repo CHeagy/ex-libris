@@ -80,11 +80,11 @@ final class DownloadManager {
     }()
 
     nonisolated static func folderURL(for key: String) -> URL {
-        baseURL.appendingPathComponent(key, isDirectory: true)
+        baseURL.appendingPathComponent(key.safeFileName, isDirectory: true)
     }
 
     nonisolated static func coverURL(itemId: String) -> URL {
-        baseURL.appendingPathComponent("covers", isDirectory: true).appendingPathComponent("\(itemId).jpg")
+        baseURL.appendingPathComponent("covers", isDirectory: true).appendingPathComponent("\(itemId.safeFileName).jpg")
     }
 
     private var manifestURL: URL { Self.baseURL.appendingPathComponent("downloads.json") }
@@ -158,7 +158,7 @@ final class DownloadManager {
 
         let tracks = audioTracks.enumerated().map { offset, t in
             DownloadRecord.Track(index: offset, startOffset: t.startOffset, duration: t.duration,
-                                 fileName: "track-\(offset + 1).\(t.fileExtension)", remotePath: t.contentUrl, done: false)
+                                 fileName: "track-\(offset + 1).\(t.fileExtension.safeFileName)", remotePath: t.contentUrl, done: false)
         }
         let record = DownloadRecord(key: key, itemId: itemId, episodeId: episodeId, title: title, author: item.author,
                                     podcastTitle: podcastTitle, duration: duration, chapters: chapters,
@@ -313,6 +313,17 @@ final class DownloadManager {
             total += Int64((try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
         }
         return total
+    }
+}
+
+extension String {
+    /// The string as a single, harmless file or folder name. IDs and file extensions come from the
+    /// server, so a "/" or ".." in one must not reach outside the app's own folders.
+    /// Audiobookshelf's IDs and the usual extensions pass through unchanged.
+    var safeFileName: String {
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
+        let cleaned = String(unicodeScalars.map { allowed.contains($0) ? Character($0) : "_" })
+        return cleaned.isEmpty ? "_" : cleaned
     }
 }
 

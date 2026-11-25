@@ -329,7 +329,7 @@ final class PlayerManager {
     }
 
     func seek(to time: Double) {
-        guard let item = current else { return }
+        guard let item = current, !item.tracks.isEmpty else { return }
         let t = min(max(0, time), max(0, item.duration - 1))
         let index = trackIndex(for: t)
         if index == trackIndex, player.currentItem != nil {

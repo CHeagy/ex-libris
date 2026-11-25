@@ -40,13 +40,18 @@ struct MacMainView: View {
             .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
             .safeAreaInset(edge: .bottom, spacing: 0) { MacAccountButton() }
         } detail: {
-            Group {
-                switch router.selectedTab {
-                case .library: NavigationStack(path: $router.libraryPath) { LibraryView() }
-                default: NavigationStack(path: $router.homePath) { HomeView() }
+            // The player bar sits below the page in a plain stack. (As a bottom safe-area inset on
+            // the navigation stack, macOS never drew it.)
+            VStack(spacing: 0) {
+                Group {
+                    switch router.selectedTab {
+                    case .library: NavigationStack(path: $router.libraryPath) { LibraryView() }
+                    default: NavigationStack(path: $router.homePath) { HomeView() }
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                MacPlayerBar()
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) { MacPlayerBar() }
         }
         .sheet(isPresented: $model.isNowPlayingPresented) { NowPlayingView() }
         .playerErrorAlert(player)

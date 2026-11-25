@@ -186,6 +186,8 @@ final class BookmarkStore {
             } catch {
                 break // offline or the server is down; try again later
             }
+            // Signing out while the request was in flight clears the queue.
+            guard !queue.isEmpty else { return }
             queue.removeFirst()
             server = Self.applying([change], to: server)
             save()

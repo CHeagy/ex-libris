@@ -29,7 +29,7 @@ final class ImageCache {
         if let image = memory.object(forKey: key as NSString) { return image }
         if let task = inFlight[key] { return await task.value }
 
-        let file = diskDir.appendingPathComponent("\(key).jpg")
+        let file = diskDir.appendingPathComponent("\(key.safeFileName).jpg")
         let task = Task<PlatformImage?, Never> { @MainActor in
             for url in [localFallback, file].compactMap({ $0 }) {
                 if let data = try? Data(contentsOf: url), let image = PlatformImage(data: data) { return image }
