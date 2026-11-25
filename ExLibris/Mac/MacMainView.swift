@@ -8,7 +8,7 @@ enum SidebarItem: Hashable {
 }
 
 /// The Mac window: a sidebar with Home and the library's Books, Series, Authors and Playlists,
-/// and the player along the bottom.
+/// and the player along the bottom of the whole window.
 struct MacMainView: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayerManager.self) private var player
@@ -17,41 +17,39 @@ struct MacMainView: View {
     var body: some View {
         @Bindable var model = model
         @Bindable var router = router
-        NavigationSplitView {
-            List(selection: Binding<SidebarItem?>(
-                get: { router.selectedTab == .library ? .library(router.libraryKind) : .home },
-                set: { item in
-                    switch item {
-                    case .home: router.selectedTab = .home
-                    case .library(let kind): router.showLibrary(kind)
-                    case nil: break
+        // The player bar sits below the split view, not inside its detail column: opening a page
+        // replaces the whole detail column on the Mac, which took a bar placed there with it.
+        VStack(spacing: 0) {
+            NavigationSplitView {
+                List(selection: Binding<SidebarItem?>(
+                    get: { router.selectedTab == .library ? .library(router.libraryKind) : .home },
+                    set: { item in
+                        switch item {
+                        case .home: router.selectedTab = .home
+                        case .library(let kind): router.showLibrary(kind)
+                        case nil: break
+                        }
+                    }
+                )) {
+                    Label("Home", systemImage: "house").tag(SidebarItem.home)
+                    Section("Library") {
+                        ForEach(LibraryKind.available(podcasts: model.selectedLibrary?.isPodcastLibrary == true)) { kind in
+                            Label(kind == .books && model.selectedLibrary?.isPodcastLibrary == true ? "Podcasts" : kind.title,
+                                  systemImage: kind.icon)
+                                .tag(SidebarItem.library(kind))
+                        }
                     }
                 }
-            )) {
-                Label("Home", systemImage: "house").tag(SidebarItem.home)
-                Section("Library") {
-                    ForEach(LibraryKind.available(podcasts: model.selectedLibrary?.isPodcastLibrary == true)) { kind in
-                        Label(kind == .books && model.selectedLibrary?.isPodcastLibrary == true ? "Podcasts" : kind.title,
-                              systemImage: kind.icon)
-                            .tag(SidebarItem.library(kind))
-                    }
+                .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
+                .safeAreaInset(edge: .bottom, spacing: 0) { MacAccountButton() }
+            } detail: {
+                switch router.selectedTab {
+                case .library: NavigationStack(path: $router.libraryPath) { LibraryView() }
+                default: NavigationStack(path: $router.homePath) { HomeView() }
                 }
             }
-            .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
-            .safeAreaInset(edge: .bottom, spacing: 0) { MacAccountButton() }
-        } detail: {
-            // The player bar sits below the page in a plain stack. (As a bottom safe-area inset on
-            // the navigation stack, macOS never drew it.)
-            VStack(spacing: 0) {
-                Group {
-                    switch router.selectedTab {
-                    case .library: NavigationStack(path: $router.libraryPath) { LibraryView() }
-                    default: NavigationStack(path: $router.homePath) { HomeView() }
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                MacPlayerBar()
-            }
+            .frame(minHeight: 0, maxHeight: .infinity)
+            MacPlayerBar()
         }
         .sheet(isPresented: $model.isNowPlayingPresented) { NowPlayingView() }
         .playerErrorAlert(player)
