@@ -28,6 +28,7 @@ enum AppLifecycle {
         await BookmarkStore.shared.flush()
         await AppModel.shared.bootstrap()
         await LocalProgressStore.shared.flushPending()
+        await AppModel.shared.warmOfflineCache()
     }
 
     static func didBecomeActive() async {
@@ -41,6 +42,7 @@ enum AppLifecycle {
         await LocalProgressStore.shared.flushPending()
         await AppModel.shared.bootstrap()
         await DownloadManager.shared.resumeIncomplete()
+        await AppModel.shared.warmOfflineCache()
     }
 }
 

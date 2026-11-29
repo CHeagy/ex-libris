@@ -1,6 +1,10 @@
 import AVFoundation
 import MediaPlayer
 import Observation
+import OSLog
+
+/// What the player sends to the server, for checking syncing (Console, subsystem in.lyfa.exlibris).
+let progressLog = Logger(subsystem: "in.lyfa.exlibris", category: "progress")
 
 enum SleepTimer: Equatable {
     case until(Date)
@@ -110,6 +114,13 @@ final class PlayerManager {
     @ObservationIgnored private var resumeAfterInterruption = false
     /// When playback last stopped, for rewind on resume.
     @ObservationIgnored private var pausedAt: Date?
+    /// True after you moved within the book (skip, scrub, chapter) and the server hasn't heard yet.
+    @ObservationIgnored private var movedSinceSync = false
+    /// When this device last played or moved the loaded item (milliseconds since 1970, like the
+    /// server's `lastUpdate`). Progress newer than this came from another device.
+    @ObservationIgnored private var lastActivity: Double = 0
+
+    private static var nowMillis: Double { Date().timeIntervalSince1970 * 1000 }
 
     private init() {
         let saved = UserDefaults.standard.float(forKey: "playbackRate")
@@ -163,11 +174,14 @@ final class PlayerManager {
             let item = NowPlayingItem(itemId: itemId, episodeId: episodeId, title: BookTitle.clean(session.displayTitle ?? ""),
                                       author: session.displayAuthor ?? "", duration: session.duration,
                                       chapters: session.chapters ?? [], tracks: streamingTracks(for: session), isLocal: false)
-            begin(item, at: startAt ?? rewound(session.currentTime, itemId: itemId, episodeId: episodeId))
+            let start = startAt ?? rewound(savedPosition(itemId: itemId, episodeId: episodeId, duration: session.duration,
+                                                         serverTime: session.currentTime),
+                                           itemId: itemId, episodeId: episodeId)
+            begin(item, at: start)
         } catch {
             errorMessage = NetworkMonitor.shared.isOnline
                 ? error.localizedDescription
-                : "You're offline, and this isn't downloaded. Downloaded books and episodes are in the Downloads tab."
+                : "You're offline, and this isn't downloaded. Your downloaded titles are on Home and play without a connection."
         }
     }
 
@@ -178,6 +192,8 @@ final class PlayerManager {
         currentTime = position
         recoveryAttempts = 0
         listenedSinceSync = 0
+        movedSinceSync = false
+        lastActivity = Self.nowMillis
         lastSync = Date()
         artwork = ImageCache.shared.cached(itemId: item.itemId)
         currentSeries = DownloadManager.shared.record(itemId: item.itemId, episodeId: item.episodeId)?.series ?? []
@@ -214,11 +230,13 @@ final class PlayerManager {
         return max(0, position - Self.rewindAmount(afterPause: pause))
     }
 
-    /// The newest known position: the server's (as of the last refresh) or the one saved on the phone.
-    private func savedPosition(itemId: String, episodeId: String?, duration: Double) -> Double {
-        let server = AppModel.shared.progress(itemId: itemId, episodeId: episodeId)
+    /// The newest known position: the server's (as of the last refresh) or the one saved on this device.
+    /// `serverTime` is the position a new playback session reported, used when there's no newer one.
+    private func savedPosition(itemId: String, episodeId: String?, duration: Double, serverTime: Double? = nil) -> Double {
+        let server = AppModel.shared.serverProgress(itemId: itemId, episodeId: episodeId)
         let local = LocalProgressStore.shared.entry(itemId: itemId, episodeId: episodeId)
         if let local, local.updatedAt > (server?.lastUpdate ?? 0) { return local.currentTime }
+        if let serverTime { return serverTime }
         if let server { return server.isFinished ? 0 : server.currentTime }
         return local?.currentTime ?? 0
     }
@@ -244,8 +262,12 @@ final class PlayerManager {
         player.replaceCurrentItem(with: nil)
         let time = markFinished ? item.duration : currentTime
         let listened = listenedSinceSync
+        // Only a device that played or moved has a position worth saving. Otherwise closing would
+        // overwrite newer progress from another device with this one's stale spot.
+        let changed = markFinished || listened >= 1 || movedSinceSync
         let session = serverSession
         listenedSinceSync = 0
+        movedSinceSync = false
         serverSession = nil
         current = nil
         currentSeries = []
@@ -257,21 +279,29 @@ final class PlayerManager {
         #endif
         NotificationCenter.default.post(name: .exLibrisPlayerSessionChanged, object: nil)
 
+        guard changed else {
+            progressLog.info("stop: nothing played or moved, closing without a position")
+            if let session { Task { try? await api.closeSessionWithoutProgress(session.id) } }
+            return
+        }
+
         AppModel.shared.updateLocalProgress(itemId: item.itemId, episodeId: item.episodeId,
                                             currentTime: time, duration: item.duration, isFinished: markFinished)
         let store = LocalProgressStore.shared
-        store.record(itemId: item.itemId, episodeId: item.episodeId, currentTime: time, duration: item.duration, pending: true)
+        store.record(itemId: item.itemId, episodeId: item.episodeId, currentTime: time, duration: item.duration,
+                     pending: true, addListening: listened)
+        let unsent = store.entry(itemId: item.itemId, episodeId: item.episodeId)?.unsentListening ?? 0
 
         Task {
             var saved = false
             if let session {
-                saved = (try? await api.closeSession(session.id, currentTime: time, timeListened: listened, duration: item.duration)) != nil
+                saved = (try? await api.closeSession(session.id, currentTime: time, timeListened: unsent, duration: item.duration)) != nil
             }
             if markFinished {
                 saved = (try? await api.setFinished(itemId: item.itemId, episodeId: item.episodeId, finished: true)) != nil
             }
             if saved {
-                store.record(itemId: item.itemId, episodeId: item.episodeId, currentTime: time, duration: item.duration, pending: false)
+                store.markSynced(itemId: item.itemId, episodeId: item.episodeId, listening: session == nil ? 0 : unsent)
             } else {
                 await store.flushPending()
             }
@@ -296,10 +326,13 @@ final class PlayerManager {
         updateNowPlaying()
     }
 
+    /// A pause from a media key, AirPods or the lock screen can reach a player that's already
+    /// paused, on a device you aren't using; that mustn't send its old position.
     func pause() {
+        let wasPlaying = isPlaying || player.rate > 0
         player.pause()
         updateNowPlaying()
-        Task { await sync() }
+        if wasPlaying { Task { await sync() } }
     }
 
     func togglePlayPause() { isPlaying ? pause() : resume() }
@@ -328,8 +361,15 @@ final class PlayerManager {
         }
     }
 
-    func seek(to time: Double) {
+    func seek(to time: Double) { seek(to: time, byUser: true) }
+
+    /// `byUser` is false when the app moves the player itself (to match another device's progress).
+    private func seek(to time: Double, byUser: Bool) {
         guard let item = current, !item.tracks.isEmpty else { return }
+        if byUser {
+            movedSinceSync = true
+            lastActivity = Self.nowMillis
+        }
         let t = min(max(0, time), max(0, item.duration - 1))
         let index = trackIndex(for: t)
         if index == trackIndex, player.currentItem != nil {
@@ -402,9 +442,9 @@ final class PlayerManager {
         let time = currentTime
         player.pause()
         if let old = serverSession {
-            // Hand the listening time to the session that's ending, then close it.
+            // Hand any listening to the session that's ending, then close it.
             await sync()
-            try? await api.closeSession(old.id, currentTime: time, timeListened: 0, duration: item.duration)
+            try? await api.closeSessionWithoutProgress(old.id)
             serverSession = nil
         }
         guard let session = try? await api.startPlayback(itemId: item.itemId, episodeId: item.episodeId),
@@ -511,35 +551,59 @@ final class PlayerManager {
 
     // MARK: - Progress sync
 
+    /// Sends this device's position and listening time to the server. Does nothing unless this device
+    /// played or moved since the last sync, so a paused or idle device never overwrites newer
+    /// progress made elsewhere. Without a connection, both wait on the device (see LocalProgressStore).
     func sync() async {
         guard let item = current, !isSyncing else { return }
+        let listened = listenedSinceSync
+        guard listened >= 1 || movedSinceSync else {
+            progressLog.info("sync skipped: nothing played or moved on this device")
+            return
+        }
         isSyncing = true
         defer { isSyncing = false }
-        let listened = listenedSinceSync
         let time = currentTime
         listenedSinceSync = 0
+        movedSinceSync = false
         lastSync = Date()
 
         let store = LocalProgressStore.shared
-        store.record(itemId: item.itemId, episodeId: item.episodeId, currentTime: time, duration: item.duration, pending: true)
+        store.record(itemId: item.itemId, episodeId: item.episodeId, currentTime: time, duration: item.duration,
+                     pending: true, addListening: listened)
         AppModel.shared.updateLocalProgress(itemId: item.itemId, episodeId: item.episodeId,
                                             currentTime: time, duration: item.duration)
 
         guard let session = serverSession else {
-            // Offline download: keep the time listened for when a session can be opened.
-            listenedSinceSync += listened
+            // A download playing offline: everything is saved on the device until a session opens.
             await attachServerSession()
             return
         }
+        // Includes listening saved while offline, so it reaches the stats too.
+        let unsent = store.entry(itemId: item.itemId, episodeId: item.episodeId)?.unsentListening ?? listened
         do {
-            try await api.syncSession(session.id, currentTime: time, timeListened: listened, duration: item.duration)
-            store.record(itemId: item.itemId, episodeId: item.episodeId, currentTime: time, duration: item.duration, pending: false)
+            try await api.syncSession(session.id, currentTime: time, timeListened: unsent, duration: item.duration)
+            store.markSynced(itemId: item.itemId, episodeId: item.episodeId, listening: unsent)
+            progressLog.info("synced \(time, privacy: .public)s, listened \(unsent, privacy: .public)s")
         } catch APIError.http(let code, _) where code == 404 {
-            listenedSinceSync += listened
             await recoverSession()
         } catch {
-            listenedSinceSync += listened // try again next time
+            // Offline: the position and listening time stay saved on the device for next time.
+            progressLog.info("sync failed, kept on device: \(time, privacy: .public)s (\(error.localizedDescription, privacy: .public))")
         }
+    }
+
+    /// Moves a paused player to newer progress from another device. Without this, a device you
+    /// left paused keeps its old spot, and the next time you press play there it starts from it.
+    func adoptNewerProgressFromServer() {
+        guard let item = current, !isPlaying, !isLoading, listenedSinceSync < 1, !movedSinceSync,
+              let server = AppModel.shared.progress(itemId: item.itemId, episodeId: item.episodeId),
+              let updated = server.lastUpdate, updated > lastActivity + 2000,
+              !server.isFinished, abs(server.currentTime - currentTime) > 5 else { return }
+        progressLog.info("adopting newer progress from another device: \(server.currentTime, privacy: .public)s")
+        seek(to: server.currentTime, byUser: false)
+        lastActivity = updated
+        pausedAt = nil // the listening happened elsewhere; don't rewind from here
     }
 
     private func tick() {
@@ -552,6 +616,7 @@ final class PlayerManager {
             let delta = now.timeIntervalSince(lastTick)
             if delta > 0, delta < 5 { listenedSinceSync += delta }
             recoveryAttempts = 0
+            lastActivity = now.timeIntervalSince1970 * 1000
         }
         lastTick = now
 

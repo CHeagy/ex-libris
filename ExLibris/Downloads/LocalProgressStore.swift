@@ -15,6 +15,9 @@ final class LocalProgressStore {
         var updatedAt: Double
         /// True when the server hasn't seen this position yet.
         var pending: Bool
+        /// Seconds listened that haven't reached the server's listening stats yet (offline, say).
+        /// Optional so entries saved by earlier versions still load.
+        var unsentListening: Double?
     }
 
     private var entries: [String: Entry]
@@ -32,10 +35,24 @@ final class LocalProgressStore {
         entries[MediaProgress.key(itemId, episodeId)]
     }
 
-    func record(itemId: String, episodeId: String?, currentTime: Double, duration: Double, pending: Bool) {
+    func record(itemId: String, episodeId: String?, currentTime: Double, duration: Double, pending: Bool,
+                addListening: Double = 0) {
         let key = MediaProgress.key(itemId, episodeId)
+        let unsent = (entries[key]?.unsentListening ?? 0) + addListening
         entries[key] = Entry(itemId: itemId, episodeId: episodeId, currentTime: currentTime, duration: duration,
-                             updatedAt: Date().timeIntervalSince1970 * 1000, pending: pending)
+                             updatedAt: Date().timeIntervalSince1970 * 1000, pending: pending,
+                             unsentListening: unsent > 0 ? unsent : nil)
+        save()
+    }
+
+    /// The server now has this position and the given listening time.
+    func markSynced(itemId: String, episodeId: String?, listening: Double) {
+        let key = MediaProgress.key(itemId, episodeId)
+        guard var entry = entries[key] else { return }
+        entry.pending = false
+        let left = (entry.unsentListening ?? 0) - listening
+        entry.unsentListening = left > 0.5 ? left : nil
+        entries[key] = entry
         save()
     }
 
@@ -57,7 +74,7 @@ final class LocalProgressStore {
 
         await AppModel.shared.refreshProgress()
         for (key, entry) in entries where entry.pending {
-            if let server = AppModel.shared.progress(itemId: entry.itemId, episodeId: entry.episodeId),
+            if let server = AppModel.shared.serverProgress(itemId: entry.itemId, episodeId: entry.episodeId),
                (server.lastUpdate ?? 0) > entry.updatedAt {
                 entries[key]?.pending = false
                 continue

@@ -11,14 +11,15 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 28) {
-                ForEach(shelves.filter { !$0.items.isEmpty }) { shelf in
-                    ShelfRow(shelf: shelf)
-                }
+                // Offline, what can actually play comes first; the saved shelves follow.
                 if !network.isOnline {
                     OfflineBanner(message: downloads.completed.isEmpty
                                   ? "Nothing is downloaded yet. Download titles to listen without a connection."
                                   : "Your downloaded titles are below and play without a connection.")
                     DownloadedShelf()
+                }
+                ForEach(shelves.filter { !$0.items.isEmpty }) { shelf in
+                    ShelfRow(shelf: shelf)
                 }
                 if shelves.allSatisfy({ $0.items.isEmpty }) && !isLoading && network.isOnline {
                     ContentUnavailableView(

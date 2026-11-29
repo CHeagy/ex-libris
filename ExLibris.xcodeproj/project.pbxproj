@@ -13,6 +13,7 @@
 		04CE149F8A553D67CF959628 /* DownloadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DF628249A19794C47441275 /* DownloadManager.swift */; };
 		056639C8A37506BEA90C9B9A /* BrowseViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58E506AACCD948347705E3D1 /* BrowseViews.swift */; };
 		0645E3340E3E4F1B7D1A7DD0 /* AdminViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B83D4A7141676CA92076A208 /* AdminViews.swift */; };
+		0899568069CC2D8B4F4738C0 /* ResponseCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F23A3195215A9F9C798F334B /* ResponseCache.swift */; };
 		1096204017707262156B977A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A63A1A0C80756C35035C5D2E /* PrivacyInfo.xcprivacy */; };
 		12595EFDED89618B2A42DEF6 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07C72F50BC70B75A8D47265A /* Models.swift */; };
 		14056D724346F5FC99B76804 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 292A5C65CA444DE365DF02DE /* CarPlaySceneDelegate.swift */; };
@@ -51,6 +52,7 @@
 		A1C4C29182A6821FCCEC3E1D /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7994312063F38ABB6BA705E /* LoginView.swift */; };
 		A3012EB6884EFE5A29585EB5 /* Platform.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9A12868C12D91DE1623E389 /* Platform.swift */; };
 		A45587DDB1DD26054705C8DF /* AdminViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B83D4A7141676CA92076A208 /* AdminViews.swift */; };
+		AF7A9301FCA4C1B8AFC4F346 /* ResponseCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F23A3195215A9F9C798F334B /* ResponseCache.swift */; };
 		B0B60570B2D6BAFA472F305D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEC7E0426350C634DEB083A4 /* AppDelegate.swift */; };
 		B1A908EF703DC8F7EF68A813 /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410CF2169818B51F2CCA8BF8 /* Router.swift */; };
 		B8BCB281C59BF1BC6A16CEAA /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C46DF69FA800B860E67BD2F /* LibraryView.swift */; };
@@ -126,6 +128,7 @@
 		E9C5D301F8E2A0918A993E8E /* Appearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Appearance.swift; sourceTree = "<group>"; };
 		EDB0EBE69308CF09DFEC89E3 /* ImageCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCache.swift; sourceTree = "<group>"; };
 		EEC7E0426350C634DEB083A4 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		F23A3195215A9F9C798F334B /* ResponseCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResponseCache.swift; sourceTree = "<group>"; };
 		F7F81AF7B89E0319F450C245 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		FB2DC75E3B74BA81E0B89A83 /* AccountViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountViews.swift; sourceTree = "<group>"; };
 		FE63C1968466341C5F1337BD /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
@@ -141,6 +144,7 @@
 				EDB0EBE69308CF09DFEC89E3 /* ImageCache.swift */,
 				A8C64F4B586A187FAC2560FB /* Keychain.swift */,
 				07C72F50BC70B75A8D47265A /* Models.swift */,
+				F23A3195215A9F9C798F334B /* ResponseCache.swift */,
 			);
 			path = API;
 			sourceTree = "<group>";
@@ -443,6 +447,7 @@
 				479B2179D628232B7883564D /* NowPlayingView.swift in Sources */,
 				909592EE00C9589B040BC704 /* Platform.swift in Sources */,
 				DA48B6A510067D693A9CC1E3 /* PlayerManager.swift in Sources */,
+				AF7A9301FCA4C1B8AFC4F346 /* ResponseCache.swift in Sources */,
 				B1A908EF703DC8F7EF68A813 /* Router.swift in Sources */,
 				20C6C59FDE3BF622D247C2CF /* SeriesView.swift in Sources */,
 				D28223E3AF0B56921088141D /* SettingsView.swift in Sources */,
@@ -486,6 +491,7 @@
 				C59886717F2D3DC0C00F4385 /* NowPlayingView.swift in Sources */,
 				A3012EB6884EFE5A29585EB5 /* Platform.swift in Sources */,
 				3FFD74541DFA672DE6FE6BE5 /* PlayerManager.swift in Sources */,
+				0899568069CC2D8B4F4738C0 /* ResponseCache.swift in Sources */,
 				5080289D8A3DEB9236612034 /* Router.swift in Sources */,
 				BB6AD4A8FED45E36C0EFCA71 /* SeriesView.swift in Sources */,
 				83E2D700228ACF0707ACAA7F /* SettingsView.swift in Sources */,

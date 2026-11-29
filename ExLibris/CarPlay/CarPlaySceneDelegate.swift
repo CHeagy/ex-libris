@@ -101,7 +101,9 @@ final class CarPlayController: NSObject {
 
     private func refreshContinue() async {
         guard AppModel.shared.isSignedIn else { return }
-        guard let items = try? await api.itemsInProgress() else {
+        // Offline (or on Wi-Fi that blocks the server), only downloads can play, so list those.
+        guard NetworkMonitor.shared.isOnline, let items = try? await api.itemsInProgress(),
+              NetworkMonitor.shared.isOnline else {
             // Offline: show what's downloaded, since that's all that can play.
             let rows = downloadRows()
             continueTemplate.emptyViewTitleVariants = ["You're offline"]

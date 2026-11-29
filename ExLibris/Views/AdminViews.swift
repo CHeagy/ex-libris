@@ -527,12 +527,21 @@ private struct SessionRow: View {
                 Text(session.displayTitle ?? "Unknown title").font(.body.weight(.medium)).lineLimit(1)
                 Text([session.user?.username, session.deviceDescription].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                if let start = session.startTime, let end = session.currentTime {
+                    // Where in the book it began and ended: shows a session that moved someone backwards.
+                    Text("\(start.clock) → \(end.clock)")
+                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                }
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {
                 Text((session.timeListening ?? 0).shortDuration.isEmpty ? "0m" : (session.timeListening ?? 0).shortDuration)
                     .font(.callout.monospacedDigit())
                 Text(relative(session.updatedDate)).font(.caption).foregroundStyle(.secondary)
+                if let date = session.updatedDate {
+                    Text(date, format: .dateTime.month(.abbreviated).day().hour().minute())
+                        .font(.caption).foregroundStyle(.tertiary)
+                }
             }
         }
         .padding(.vertical, 2)

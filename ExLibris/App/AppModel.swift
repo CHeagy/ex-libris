@@ -24,6 +24,7 @@ final class AppModel {
     var isNowPlayingPresented = false
 
     @ObservationIgnored private let api = APIClient.shared
+    @ObservationIgnored private var warmedLibraryId: String?
 
     private init() {
         isSignedIn = APIClient.shared.isSignedIn
@@ -81,6 +82,7 @@ final class AppModel {
         libraries = []
         progressByKey = [:]
         BookmarkStore.shared.reset()
+        ResponseCache.shared.removeAll()
         NotificationCenter.default.post(name: .exLibrisAuthChanged, object: nil)
     }
 
@@ -118,10 +120,42 @@ final class AppModel {
 
     private func applyProgress(_ list: [MediaProgress]) {
         progressByKey = Dictionary(list.map { ($0.key, $0) }, uniquingKeysWith: { a, b in (a.lastUpdate ?? 0) > (b.lastUpdate ?? 0) ? a : b })
+        PlayerManager.shared.adoptNewerProgressFromServer()
     }
 
-    func progress(itemId: String, episodeId: String? = nil) -> MediaProgress? {
+    /// The server's progress as of the last refresh, without this device's unsent changes.
+    func serverProgress(itemId: String, episodeId: String? = nil) -> MediaProgress? {
         progressByKey[MediaProgress.key(itemId, episodeId)]
+    }
+
+    /// The newest known progress: the server's, unless this device has a newer position it hasn't
+    /// sent yet (listening offline, say), so progress bars and "Resume" reflect it right away.
+    func progress(itemId: String, episodeId: String? = nil) -> MediaProgress? {
+        let server = progressByKey[MediaProgress.key(itemId, episodeId)]
+        guard let local = LocalProgressStore.shared.entry(itemId: itemId, episodeId: episodeId), local.pending,
+              local.updatedAt > (server?.lastUpdate ?? 0) else { return server }
+        var merged = MediaProgress(libraryItemId: itemId, episodeId: episodeId, duration: local.duration,
+                                   progress: local.duration > 0 ? min(1, local.currentTime / local.duration) : 0,
+                                   currentTime: local.currentTime, isFinished: false, lastUpdate: local.updatedAt)
+        merged.id = server?.id
+        return merged
+    }
+
+    /// While online, quietly saves the pages most likely to be wanted offline: the browse lists and
+    /// the books in progress or downloaded. Once per launch and library.
+    func warmOfflineCache() async {
+        guard isSignedIn, NetworkMonitor.shared.isOnline, let library = selectedLibrary,
+              warmedLibraryId != library.id else { return }
+        warmedLibraryId = library.id
+        _ = try? await api.allSeries(libraryId: library.id)
+        _ = try? await api.allAuthors(libraryId: library.id)
+        _ = try? await api.playlists(libraryId: library.id)
+        let inProgress = (try? await api.itemsInProgress())?.map(\.id) ?? []
+        let downloaded = DownloadManager.shared.completed.map(\.itemId)
+        for id in Array(NSOrderedSet(array: inProgress + downloaded)) as? [String] ?? [] {
+            guard NetworkMonitor.shared.isOnline else { break }
+            _ = try? await api.item(id)
+        }
     }
 
     /// Optimistically mirrors what the player just synced, so progress bars update without a refetch.

@@ -68,6 +68,8 @@ struct ListeningSession: Decodable, Identifiable, Hashable {
     let episodeId: String?
     /// Seconds listened in this session.
     let timeListening: Double?
+    /// Where in the book the session started and where it was last, in seconds.
+    let startTime: Double?
     let currentTime: Double?
     let duration: Double?
     /// Milliseconds since 1970.

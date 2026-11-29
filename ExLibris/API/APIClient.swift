@@ -179,6 +179,9 @@ final class APIClient {
     func data(_ method: String = "GET", _ path: String, query: [String: String] = [:], body: Encodable? = nil,
               headers: [String: String] = [:], timeout: TimeInterval? = nil) async throws -> Data {
         let url = try self.url(path, query: query)
+        let network = NetworkMonitor.shared
+        // While the server is known to be out of reach, give up sooner instead of waiting 30 seconds.
+        let timeout = timeout ?? (network.serverReachable ? nil : 8)
         func makeRequest() throws -> URLRequest {
             var req = URLRequest(url: url)
             req.httpMethod = method
@@ -192,19 +195,60 @@ final class APIClient {
             return req
         }
 
-        var (data, response) = try await session.data(for: try makeRequest())
+        func load() async throws -> (Data, URLResponse) {
+            #if DEBUG
+            if NetworkMonitor.simulateOffline { throw URLError(.notConnectedToInternet) }
+            #endif
+            do {
+                let result = try await session.data(for: try makeRequest())
+                network.noteServerAnswered()
+                return result
+            } catch {
+                if NetworkMonitor.isConnectivityError(error) { network.noteServerUnreachable() }
+                throw error
+            }
+        }
+
+        var (data, response) = try await load()
         noteRedirect(to: response.url)
         if (response as? HTTPURLResponse)?.statusCode == 401, refreshToken != nil {
             try await refresh()
-            (data, response) = try await session.data(for: try makeRequest())
+            (data, response) = try await load()
         }
         try Self.check(response, data)
         return data
     }
 
-    func get<T: Decodable>(_ path: String, query: [String: String] = [:], as: T.Type = T.self) async throws -> T {
-        let data = try await data("GET", path, query: query)
-        return try JSONDecoder().decode(T.self, from: data)
+    /// Reads from the server, keeping a copy on disk. When the server can't be reached, answers
+    /// from that copy instead, so pages the app has shown before still open offline.
+    /// Pass `cached: false` for answers that must be current (the account and its progress).
+    func get<T: Decodable>(_ path: String, query: [String: String] = [:], as: T.Type = T.self,
+                           cached: Bool = true) async throws -> T {
+        let key = ResponseCache.key(server: serverURL, path: path, query: query)
+        func fromCache() -> T? {
+            guard cached, let data = ResponseCache.shared.data(for: key) else { return nil }
+            return try? JSONDecoder().decode(T.self, from: data)
+        }
+        // No network at all: don't wait for a request to fail.
+        if !NetworkMonitor.shared.hasNetworkPath, let value = fromCache() { return value }
+        do {
+            let data = try await data("GET", path, query: query)
+            let value = try JSONDecoder().decode(T.self, from: data)
+            if cached { ResponseCache.shared.store(data, for: key) }
+            return value
+        } catch where NetworkMonitor.isConnectivityError(error) {
+            if let value = fromCache() { return value }
+            throw error
+        }
+    }
+
+    /// True when the server answers at all. Used to notice the connection coming back.
+    func ping() async -> Bool {
+        guard let url = try? url("ping") else { return false }
+        var req = URLRequest(url: url)
+        req.timeoutInterval = 8
+        guard let (_, response) = try? await session.data(for: req) else { return false }
+        return (response as? HTTPURLResponse).map { (200..<300).contains($0.statusCode) } ?? false
     }
 
     @discardableResult
@@ -320,6 +364,12 @@ final class APIClient {
 
     func closeSession(_ id: String, currentTime: Double, timeListened: Double, duration: Double) async throws {
         try await send("POST", "api/session/\(id)/close", body: SyncBody(currentTime: currentTime, timeListened: timeListened, duration: duration))
+    }
+
+    /// Closes a session without touching progress: for a device that didn't listen or move.
+    /// The server only saves progress when the close request carries a position.
+    func closeSessionWithoutProgress(_ id: String) async throws {
+        try await send("POST", "api/session/\(id)/close")
     }
 
     func setFinished(itemId: String, episodeId: String?, finished: Bool) async throws {
