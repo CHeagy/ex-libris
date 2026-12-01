@@ -76,20 +76,19 @@ struct SettingsView: View {
                 Picker("Skip back", selection: $skipBackward) {
                     ForEach(intervals, id: \.self) { Text("\(Int($0)) seconds").tag($0) }
                 }
-                Toggle("Rewind After Pausing", isOn: $rewindOnResume)
                 #if os(iOS)
                 Toggle("Chapter Progress on Lock Screen", isOn: $chapterProgressOnLockScreen)
                 #else
                 Toggle("Chapter Progress in Control Center", isOn: $chapterProgressOnLockScreen)
                 #endif
+                Toggle(isOn: $rewindOnResume) {
+                    HStack(spacing: 6) {
+                        Text("Rewind After Pausing")
+                        RewindInfoButton()
+                    }
+                }
             } header: {
                 Text("Playback")
-            } footer: {
-                #if os(iOS)
-                Text("Skip times also apply to the lock screen, headphones and CarPlay. Rewind After Pausing backs up 5–30 seconds depending on how long you were away. Chapter Progress makes the lock screen and CarPlay scrubber cover the current chapter instead of the whole book.")
-                #else
-                Text("Skip times also apply to the keyboard's media keys, headphones and Control Center. Rewind After Pausing backs up 5–30 seconds depending on how long you were away. Chapter Progress makes the Control Center scrubber cover the current chapter instead of the whole book.")
-                #endif
             }
 
             Section {
@@ -226,3 +225,74 @@ private struct FullWidthSegments<Option: Hashable>: NSViewRepresentable {
     }
 }
 #endif
+
+/// An (i) beside Rewind After Pausing that shows how far it backs up. Tap or click it; on the Mac,
+/// hovering shows it too.
+private struct RewindInfoButton: View {
+    @State private var isShown = false
+    @State private var shownByHover = false
+
+    var body: some View {
+        Button { isShown.toggle(); shownByHover = false } label: {
+            Image(systemName: "info.circle").foregroundStyle(.secondary)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel("How far it rewinds")
+        #if os(macOS)
+        .onHover { inside in
+            if inside, !isShown { isShown = true; shownByHover = true }
+            if !inside, shownByHover { isShown = false; shownByHover = false }
+        }
+        #endif
+        .popover(isPresented: $isShown, arrowEdge: .top) {
+            RewindTable()
+                .padding()
+                .presentationCompactAdaptation(.popover)
+        }
+    }
+}
+
+private struct RewindTable: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Rewind After Pausing").font(.headline)
+            Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 6) {
+                GridRow {
+                    Text("Paused for")
+                    Text("Rewinds").gridColumnAlignment(.trailing)
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                Divider().gridCellUnsizedAxes(.horizontal)
+                ForEach(Array(PlayerManager.rewindSteps.enumerated()), id: \.offset) { index, step in
+                    GridRow {
+                        Text(Self.pauseLabel(index))
+                        Text(step.rewind == 0 ? "None" : "\(Int(step.rewind)) sec")
+                            .monospacedDigit()
+                            .foregroundStyle(step.rewind == 0 ? .secondary : .primary)
+                    }
+                }
+            }
+            .font(.subheadline)
+            Text("Never goes back past the start of the chapter.")
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(width: 250, alignment: .leading)
+    }
+
+    private static func pauseLabel(_ index: Int) -> String {
+        let steps = PlayerManager.rewindSteps
+        let upper = steps[index].pausedUnder
+        guard upper.isFinite else { return "Over \(duration(steps[index - 1].pausedUnder))" }
+        guard index > 0 else { return "Under \(duration(upper))" }
+        return "\(duration(steps[index - 1].pausedUnder)) – \(duration(upper))"
+    }
+
+    /// 10 → "10 seconds", 600 → "10 minutes", 3600 → "1 hour".
+    private static func duration(_ seconds: TimeInterval) -> String {
+        let (value, unit): (Int, String) = seconds >= 3600 ? (Int(seconds / 3600), "hour")
+            : seconds >= 60 ? (Int(seconds / 60), "minute") : (Int(seconds), "second")
+        return "\(value) \(unit)\(value == 1 ? "" : "s")"
+    }
+}

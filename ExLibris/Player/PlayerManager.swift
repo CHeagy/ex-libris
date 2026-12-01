@@ -85,14 +85,17 @@ final class PlayerManager {
 
     /// How far to back up after a pause of the given length.
     static func rewindAmount(afterPause seconds: TimeInterval) -> Double {
-        switch seconds {
-        case ..<10: return 0          // a quick tap of pause: no rewind
-        case ..<60: return 5
-        case ..<600: return 10        // up to 10 minutes
-        case ..<3600: return 20       // up to an hour
-        default: return 30
-        }
+        rewindSteps.first { seconds < $0.pausedUnder }?.rewind ?? 0
     }
+
+    /// Rewind After Pausing: how far it backs up for each length of pause. Also shown in Settings.
+    static let rewindSteps: [(pausedUnder: TimeInterval, rewind: Double)] = [
+        (10, 0),                // a quick tap of pause: no rewind
+        (60, 5),
+        (600, 10),              // up to 10 minutes
+        (3600, 20),             // up to an hour
+        (.infinity, 30),
+    ]
 
     // MARK: Private
 
