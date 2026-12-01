@@ -9,19 +9,28 @@ struct HomeView: View {
     @State private var error: String?
 
     var body: some View {
+        let visible = shelves.filter { !$0.items.isEmpty }
+        let hasDownloads = !downloads.completed.isEmpty
+        let serverFailed = error != nil && visible.isEmpty
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 28) {
-                // Offline, what can actually play comes first; the saved shelves follow.
                 if !network.isOnline {
-                    OfflineBanner(message: downloads.completed.isEmpty
-                                  ? "Nothing is downloaded yet. Download titles to listen without a connection."
-                                  : "Your downloaded titles are below and play without a connection.")
+                    OfflineBanner(message: hasDownloads
+                                  ? "Your downloaded titles are below and play without a connection."
+                                  : "Nothing is downloaded yet. Download titles to listen without a connection.")
+                } else if serverFailed && hasDownloads {
+                    OfflineBanner(title: "Can't reach your server",
+                                  message: "Your downloaded titles are below and play without it.")
+                }
+                // Downloads come first whenever the server's shelves aren't here: offline, still
+                // connecting, or the server failing. They always play.
+                if !network.isOnline || visible.isEmpty {
                     DownloadedShelf()
                 }
-                ForEach(shelves.filter { !$0.items.isEmpty }) { shelf in
+                ForEach(visible) { shelf in
                     ShelfRow(shelf: shelf)
                 }
-                if shelves.allSatisfy({ $0.items.isEmpty }) && !isLoading && network.isOnline {
+                if visible.isEmpty && !hasDownloads && !isLoading && network.isOnline && model.selectedLibrary != nil {
                     ContentUnavailableView(
                         error == nil ? "Nothing here yet" : "Couldn't load your library",
                         systemImage: error == nil ? "books.vertical" : "wifi.exclamationmark",
@@ -32,7 +41,13 @@ struct HomeView: View {
             }
             .padding(.vertical)
         }
-        .overlay { if isLoading && shelves.isEmpty { ProgressView() } }
+        .overlay {
+            // Still connecting with nothing to show yet.
+            if visible.isEmpty && !hasDownloads && network.isOnline && error == nil
+                && (isLoading || model.selectedLibrary == nil) {
+                ProgressView()
+            }
+        }
         .navigationTitle(model.selectedLibrary?.name ?? "Home")
         .routeDestinations()
         .toolbar { LibraryPicker() }
@@ -44,10 +59,17 @@ struct HomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: .exLibrisProgressChanged)) { _ in
             Task { await load() }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .exLibrisNetworkRestored)) { _ in
+            Task { await load() }
+        }
     }
 
     private func load() async {
         guard let library = model.selectedLibrary else { return }
+        // Show the shelves from last time straight away; the server's answer replaces them.
+        if shelves.isEmpty, let saved = APIClient.shared.cachedPersonalized(libraryId: library.id) {
+            shelves = saved
+        }
         isLoading = true
         defer { isLoading = false }
         do {
@@ -103,13 +125,14 @@ struct LibraryPicker: View {
 
 /// Shown on screens that need the server when there's no connection.
 struct OfflineBanner: View {
+    var title = "You're offline"
     var message = "Downloaded titles still play. They're on Home."
 
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "wifi.slash").font(.title3)
             VStack(alignment: .leading, spacing: 2) {
-                Text("You're offline").font(.subheadline.weight(.semibold))
+                Text(title).font(.subheadline.weight(.semibold))
                 Text(message).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()

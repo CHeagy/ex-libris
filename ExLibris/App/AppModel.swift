@@ -31,6 +31,9 @@ final class AppModel {
         username = UserDefaults.standard.string(forKey: "username")
         accountType = UserDefaults.standard.string(forKey: "accountType")
         selectedLibraryId = UserDefaults.standard.string(forKey: "selectedLibraryId")
+        // Start from the libraries saved last time, so Home has something to show while a slow
+        // connection is still reaching the server.
+        if isSignedIn { libraries = APIClient.shared.cachedLibraries() ?? [] }
         APIClient.shared.onSignedOut = { [weak self] in self?.resetSignedOutState() }
     }
 

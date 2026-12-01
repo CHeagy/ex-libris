@@ -101,16 +101,33 @@ final class CarPlayController: NSObject {
 
     private func refreshContinue() async {
         guard AppModel.shared.isSignedIn else { return }
+        // While a slow connection is still reaching the server, show the list from last time
+        // (or the downloads) rather than an empty screen.
+        if continueTemplate.sections.isEmpty {
+            if let saved = api.cachedItemsInProgress(), !saved.isEmpty {
+                showContinue(saved)
+            } else {
+                showDownloadsInContinue()
+            }
+        }
         // Offline (or on Wi-Fi that blocks the server), only downloads can play, so list those.
         guard NetworkMonitor.shared.isOnline, let items = try? await api.itemsInProgress(),
               NetworkMonitor.shared.isOnline else {
-            // Offline: show what's downloaded, since that's all that can play.
-            let rows = downloadRows()
-            continueTemplate.emptyViewTitleVariants = ["You're offline"]
-            continueTemplate.emptyViewSubtitleVariants = ["Download titles on your iPhone to listen without a connection."]
-            continueTemplate.updateSections(rows.isEmpty ? [] : [CPListSection(items: rows, header: "Downloaded", sectionIndexTitle: nil)])
+            showDownloadsInContinue()
             return
         }
+        showContinue(items)
+    }
+
+    /// Offline: what's downloaded, since that's all that can play.
+    private func showDownloadsInContinue() {
+        let rows = downloadRows()
+        continueTemplate.emptyViewTitleVariants = ["You're offline"]
+        continueTemplate.emptyViewSubtitleVariants = ["Download titles on your iPhone to listen without a connection."]
+        continueTemplate.updateSections(rows.isEmpty ? [] : [CPListSection(items: rows, header: "Downloaded", sectionIndexTitle: nil)])
+    }
+
+    private func showContinue(_ items: [LibraryItem]) {
         continueTemplate.emptyViewTitleVariants = ["Nothing in progress"]
         continueTemplate.emptyViewSubtitleVariants = ["Books and episodes you've started will show up here."]
         let rows = items.prefix(maxItems).map { item -> CPListItem in

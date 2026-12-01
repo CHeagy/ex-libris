@@ -201,7 +201,12 @@ final class APIClient {
             #endif
             do {
                 let result = try await session.data(for: try makeRequest())
-                network.noteServerAnswered()
+                // A proxy in front of the server answering 502-504 means the server itself is down.
+                if let status = (result.1 as? HTTPURLResponse)?.statusCode, (502...504).contains(status) {
+                    network.noteServerUnreachable()
+                } else {
+                    network.noteServerAnswered()
+                }
                 return result
             } catch {
                 if NetworkMonitor.isConnectivityError(error) { network.noteServerUnreachable() }
@@ -225,10 +230,7 @@ final class APIClient {
     func get<T: Decodable>(_ path: String, query: [String: String] = [:], as: T.Type = T.self,
                            cached: Bool = true) async throws -> T {
         let key = ResponseCache.key(server: serverURL, path: path, query: query)
-        func fromCache() -> T? {
-            guard cached, let data = ResponseCache.shared.data(for: key) else { return nil }
-            return try? JSONDecoder().decode(T.self, from: data)
-        }
+        func fromCache() -> T? { cached ? cachedValue(path, query: query) : nil }
         // No network at all: don't wait for a request to fail.
         if !NetworkMonitor.shared.hasNetworkPath, let value = fromCache() { return value }
         do {
@@ -236,10 +238,24 @@ final class APIClient {
             let value = try JSONDecoder().decode(T.self, from: data)
             if cached { ResponseCache.shared.store(data, for: key) }
             return value
-        } catch where NetworkMonitor.isConnectivityError(error) {
+        } catch where NetworkMonitor.isConnectivityError(error) || Self.isServerDown(error) {
             if let value = fromCache() { return value }
             throw error
         }
+    }
+
+    /// The saved copy of a response, without asking the server. Lets screens show what they had
+    /// at once while a slow connection catches up.
+    func cachedValue<T: Decodable>(_ path: String, query: [String: String] = [:], as: T.Type = T.self) -> T? {
+        let key = ResponseCache.key(server: serverURL, path: path, query: query)
+        guard let data = ResponseCache.shared.data(for: key) else { return nil }
+        return try? JSONDecoder().decode(T.self, from: data)
+    }
+
+    /// The server (or the proxy in front of it) failing rather than refusing.
+    private static func isServerDown(_ error: Error) -> Bool {
+        if case APIError.http(let status, _) = error { return status >= 500 }
+        return false
     }
 
     /// True when the server answers at all. Used to notice the connection coming back.
@@ -284,6 +300,10 @@ final class APIClient {
         try await get("api/libraries", as: LibrariesResponse.self).libraries
     }
 
+    func cachedLibraries() -> [Library]? {
+        cachedValue("api/libraries", as: LibrariesResponse.self)?.libraries
+    }
+
     func items(libraryId: String, page: Int, limit: Int = 50, sort: String = "media.metadata.title", desc: Bool = false,
                filter: String? = nil) async throws -> LibraryItemsResponse {
         var query = ["limit": "\(limit)", "page": "\(page)", "sort": sort, "desc": desc ? "1" : "0", "minified": "1"]
@@ -307,8 +327,16 @@ final class APIClient {
         try await get("api/libraries/\(libraryId)/personalized", query: ["limit": "12"], as: LossyArray<HomeShelf>.self).elements
     }
 
+    func cachedPersonalized(libraryId: String) -> [HomeShelf]? {
+        cachedValue("api/libraries/\(libraryId)/personalized", query: ["limit": "12"], as: LossyArray<HomeShelf>.self)?.elements
+    }
+
     func itemsInProgress() async throws -> [LibraryItem] {
         try await get("api/me/items-in-progress", query: ["limit": "25"], as: ItemsInProgressResponse.self).libraryItems.elements
+    }
+
+    func cachedItemsInProgress() -> [LibraryItem]? {
+        cachedValue("api/me/items-in-progress", query: ["limit": "25"], as: ItemsInProgressResponse.self)?.libraryItems.elements
     }
 
     func search(libraryId: String, query: String) async throws -> [LibraryItem] {
