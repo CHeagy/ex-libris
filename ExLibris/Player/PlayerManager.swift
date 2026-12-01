@@ -113,6 +113,8 @@ final class PlayerManager {
     @ObservationIgnored private var lastSync = Date()
     @ObservationIgnored private var listenedSinceSync: Double = 0
     @ObservationIgnored private var isSyncing = false
+    /// A sync asked for while one was already being sent (a pause during the 15-second save, say).
+    @ObservationIgnored private var syncAgain = false
     @ObservationIgnored private var recoveryAttempts = 0
     @ObservationIgnored private var resumeAfterInterruption = false
     /// When playback last stopped, for rewind on resume.
@@ -230,7 +232,9 @@ final class PlayerManager {
         let lastSaved = max(serverUpdate, localUpdate)
         guard lastSaved > 0 else { return position }
         let pause = Date().timeIntervalSince1970 - lastSaved / 1000
-        return max(0, position - Self.rewindAmount(afterPause: pause))
+        let back = Self.rewindAmount(afterPause: pause)
+        progressLog.info("start \(pause, format: .fixed(precision: 1), privacy: .public)s after last save: rewind \(back, privacy: .public)s from \(position, format: .fixed(precision: 1), privacy: .public)")
+        return max(0, position - back)
     }
 
     /// The newest known position: the server's (as of the last refresh) or the one saved on this device.
@@ -318,9 +322,12 @@ final class PlayerManager {
         guard current != nil else { return }
         activateAudioSession()
         if let pausedAt, Self.rewindOnResume {
-            let back = Self.rewindAmount(afterPause: Date().timeIntervalSince(pausedAt))
+            let away = Date().timeIntervalSince(pausedAt)
+            let back = Self.rewindAmount(afterPause: away)
             self.pausedAt = nil
+            let from = currentTime
             if back > 0 { seek(to: max(currentChapterStartForRewind, currentTime - back)) }
+            progressLog.info("resume after \(away, format: .fixed(precision: 1), privacy: .public)s paused: rewind \(back, privacy: .public)s, \(from, format: .fixed(precision: 1), privacy: .public) -> \(self.currentTime, format: .fixed(precision: 1), privacy: .public)")
         }
         pausedAt = nil
         if player.currentItem == nil { loadTrack(containing: currentTime, autoplay: false) }
@@ -558,7 +565,20 @@ final class PlayerManager {
     /// played or moved since the last sync, so a paused or idle device never overwrites newer
     /// progress made elsewhere. Without a connection, both wait on the device (see LocalProgressStore).
     func sync() async {
-        guard let item = current, !isSyncing else { return }
+        guard !isSyncing else {
+            // Don't drop it: a pause must save the spot and time it happened, or a later cold
+            // start measures the pause from the previous save and rewinds after a short pause.
+            syncAgain = true
+            return
+        }
+        repeat {
+            syncAgain = false
+            await syncOnce()
+        } while syncAgain
+    }
+
+    private func syncOnce() async {
+        guard let item = current else { return }
         let listened = listenedSinceSync
         guard listened >= 1 || movedSinceSync else {
             progressLog.info("sync skipped: nothing played or moved on this device")
