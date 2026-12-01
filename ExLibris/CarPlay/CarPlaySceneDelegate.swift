@@ -1,6 +1,10 @@
 import CarPlay
 import UIKit
 
+extension Notification.Name {
+    static let exLibrisCarPlaySettingChanged = Notification.Name("exLibrisCarPlaySettingChanged")
+}
+
 /// Entry point for the CarPlay scene (wired up in Info.plist).
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     private var controller: CarPlayController?
@@ -50,6 +54,9 @@ final class CarPlayController: NSObject {
         observers.append(center.addObserver(forName: .exLibrisAuthChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.showRoot() }
         })
+        observers.append(center.addObserver(forName: .exLibrisCarPlaySettingChanged, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.showRoot() }
+        })
         observers.append(center.addObserver(forName: .exLibrisLibrariesChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshAll() }
         })
@@ -75,8 +82,19 @@ final class CarPlayController: NSObject {
 
     // MARK: Root
 
+    /// The CarPlay switch in Settings. The app still appears on the car's screen when it's off
+    /// (iOS decides that), but shows only a note saying it's turned off.
+    static var isEnabled: Bool {
+        UserDefaults.standard.object(forKey: "carPlayEnabled") as? Bool ?? true
+    }
+
     private func showRoot() {
-        if AppModel.shared.isSignedIn {
+        if !Self.isEnabled {
+            let off = CPListTemplate(title: "Ex Libris", sections: [])
+            off.emptyViewTitleVariants = ["CarPlay is turned off"]
+            off.emptyViewSubtitleVariants = ["Turn it on in Ex Libris Settings on your iPhone."]
+            interfaceController.setRootTemplate(off, animated: false, completion: nil)
+        } else if AppModel.shared.isSignedIn {
             interfaceController.setRootTemplate(tabBar, animated: false, completion: nil)
             Task {
                 // CarPlay can launch the app without the phone UI ever appearing.
@@ -92,6 +110,7 @@ final class CarPlayController: NSObject {
     }
 
     private func refreshAll() {
+        guard Self.isEnabled else { return }
         Task { await refreshContinue() }
         Task { await refreshRecent() }
         Task { await refreshLibrary() }

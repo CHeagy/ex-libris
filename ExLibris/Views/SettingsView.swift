@@ -9,6 +9,7 @@ struct SettingsView: View {
     @AppStorage("appearance") private var appearance: AppAppearance = .system
     @AppStorage("rewindOnResume") private var rewindOnResume = true
     @AppStorage("chapterProgressOnLockScreen") private var chapterProgressOnLockScreen = true
+    @AppStorage("carPlayEnabled") private var carPlayEnabled = true
     @State private var confirmSignOut = false
     @State private var showDownloads = false
     @State private var showChangePassword = false
@@ -131,9 +132,11 @@ struct SettingsView: View {
             }
 
             #if os(iOS)
-            Section("CarPlay") {
-                Label("Connect your iPhone to CarPlay and open Ex Libris from the car's screen. Continue Listening, recently added and your library are all there. With no signal, Continue shows your downloaded titles.", systemImage: "car")
-                    .font(.callout)
+            Section {
+                Toggle("CarPlay", isOn: $carPlayEnabled)
+                    .onChange(of: carPlayEnabled) {
+                        NotificationCenter.default.post(name: .exLibrisCarPlaySettingChanged, object: nil)
+                    }
             }
             #endif
 

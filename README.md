@@ -38,6 +38,7 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 - Tabs: **Continue** (everything in progress, across libraries; with no signal it lists your downloaded titles instead), **Recent** (newest additions per library), **Library** (alphabetical; podcasts open an episode list).
 - Rows show cover art, a progress ring and the item that's playing now.
 - Now Playing screen: skip buttons, a speed button, a **bookmark** button (it lights up for a moment to confirm), and a **Chapters** button that lists the book's bookmarks and chapters.
+- Settings → CarPlay turns it off. The app still shows on the car's screen (iOS decides that) but only says it's turned off.
 
 **Mac**
 - One window with a sidebar (Home, then Books, Series, Authors and Playlists) and a player bar along the bottom: chapter scrubber, skip and chapter buttons, speed, sleep timer, chapters list and AirPlay output. Click the cover or title to open the full Now Playing sheet.
