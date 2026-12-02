@@ -132,6 +132,9 @@ struct ItemMenuItems: View {
                     Label("View Series", systemImage: "books.vertical")
                 }
             }
+            if !isPodcast, model.isAdmin {
+                AddToCollectionMenu(bookId: itemId)
+            }
         }
 
         Section {

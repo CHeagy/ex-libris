@@ -1,6 +1,6 @@
 import Foundation
 
-// Browsing a library by series, author or playlist. Shapes follow Audiobookshelf 2.38.
+// Browsing a library by series, author, collection or playlist. Shapes follow Audiobookshelf 2.38.
 
 // MARK: - Models
 
@@ -53,11 +53,44 @@ struct Playlist: Decodable, Identifiable, Hashable {
     var entries: [Entry] { items?.elements ?? [] }
     var totalDuration: Double { entries.compactMap(\.duration).reduce(0, +) }
 
-    static func == (a: Playlist, b: Playlist) -> Bool { a.id == b.id }
+    // Compares contents too, so a reloaded playlist with a book added or removed redraws.
+    static func == (a: Playlist, b: Playlist) -> Bool {
+        a.id == b.id && a.name == b.name && a.description == b.description && a.entries.map(\.id) == b.entries.map(\.id)
+    }
     func hash(into h: inout Hasher) { h.combine(id) }
 }
 
 private struct PlaylistsPage: Decodable { let results: LossyArray<Playlist> }
+
+/// A list of books shared by everyone who can see the library, made by an admin (unlike playlists,
+/// which belong to one person). Books only: podcast libraries have none.
+struct BookCollection: Decodable, Identifiable, Hashable {
+    let id: String
+    let libraryId: String?
+    let name: String
+    let description: String?
+    let books: LossyArray<LibraryItem>?
+
+    var bookList: [LibraryItem] { books?.elements ?? [] }
+    var totalDuration: Double { bookList.compactMap(\.media.duration).reduce(0, +) }
+
+    // Compares contents too, so a reloaded collection with a book added or removed redraws.
+    static func == (a: BookCollection, b: BookCollection) -> Bool {
+        a.id == b.id && a.name == b.name && a.description == b.description && a.bookList.map(\.id) == b.bookList.map(\.id)
+    }
+    func hash(into h: inout Hasher) { h.combine(id) }
+}
+
+private struct CollectionsPage: Decodable { let results: LossyArray<BookCollection> }
+
+private struct NewCollectionBody: Encodable {
+    let libraryId: String
+    let name: String
+    let books: [String]
+}
+
+private struct BookIdBody: Encodable { let id: String }
+private struct NameBody: Encodable { let name: String }
 
 // MARK: - Endpoints
 
@@ -92,5 +125,46 @@ extension APIClient {
 
     func playlist(_ id: String) async throws -> Playlist {
         try await get("api/playlists/\(id)")
+    }
+
+    // MARK: Collections
+
+    func collections(libraryId: String) async throws -> [BookCollection] {
+        let page: CollectionsPage = try await get("api/libraries/\(libraryId)/collections")
+        return page.results.elements
+    }
+
+    func collection(_ id: String) async throws -> BookCollection {
+        try await get("api/collections/\(id)")
+    }
+
+    /// The server won't make an empty collection, so it starts with a book.
+    func createCollection(libraryId: String, name: String, firstBookId: String) async throws {
+        try await send("POST", "api/collections", body: NewCollectionBody(libraryId: libraryId, name: name, books: [firstBookId]))
+    }
+
+    func addToCollection(_ id: String, bookId: String) async throws {
+        try await send("POST", "api/collections/\(id)/book", body: BookIdBody(id: bookId))
+    }
+
+    func removeFromCollection(_ id: String, bookId: String) async throws {
+        try await send("DELETE", "api/collections/\(id)/book/\(bookId)")
+    }
+
+    func renameCollection(_ id: String, to name: String) async throws {
+        try await send("PATCH", "api/collections/\(id)", body: NameBody(name: name))
+    }
+
+    func deleteCollection(_ id: String) async throws {
+        try await send("DELETE", "api/collections/\(id)")
+    }
+
+    // MARK: All items
+
+    /// Every book or podcast in the library in one request (minified), for filtering on the device.
+    func allItems(libraryId: String, sort: String, desc: Bool) async throws -> [LibraryItem] {
+        let response: LibraryItemsResponse = try await get("api/libraries/\(libraryId)/items",
+            query: ["limit": "0", "sort": sort, "desc": desc ? "1" : "0", "minified": "1"])
+        return response.results.elements
     }
 }

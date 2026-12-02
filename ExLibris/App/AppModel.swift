@@ -85,6 +85,7 @@ final class AppModel {
         libraries = []
         progressByKey = [:]
         BookmarkStore.shared.reset()
+        CollectionsModel.shared.reset()
         ResponseCache.shared.removeAll()
         NotificationCenter.default.post(name: .exLibrisAuthChanged, object: nil)
     }
@@ -104,11 +105,13 @@ final class AppModel {
             selectedLibraryId = libs.first?.id
         }
         NotificationCenter.default.post(name: .exLibrisLibrariesChanged, object: nil)
+        Task { await CollectionsModel.shared.load() }
     }
 
     func selectLibrary(_ id: String) {
         selectedLibraryId = id
         UserDefaults.standard.set(id, forKey: "selectedLibraryId")
+        Task { await CollectionsModel.shared.load() }
     }
 
     // MARK: Progress

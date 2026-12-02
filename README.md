@@ -8,12 +8,13 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 **iPhone**
 - Sign in with username and password. Uses the server's JWT access and refresh tokens, stored in the Keychain and refreshed automatically.
 - Home: the server's personalized rows (Continue Listening, Recently Added, Discover, Listen Again, newest episodes).
-- Library: switch between **Books**, **Series**, **Authors** and **Playlists** at the top of the screen.
+- Library: switch between **Books**, **Series**, **Authors** and **Lists** at the top of the screen.
   - Books: paged grid, sort by title, author, date added or length, server-side search, and a picker when you have more than one library.
+  - Filter books by progress (in progress, not started, finished), genre or narrator from the filter button. Genres stored as one string ("Action & Adventure, Fantasy") are split into single genres. Tap a filter above the list to remove it.
   - Series: each series with its first covers fanned out, its book count and how many you've finished.
   - Authors: every author with their photo (or initials) and book count.
-  - Playlists: your Audiobookshelf playlists. A playlist's page has a Play button that starts the first unfinished item. Make and edit playlists in the web app.
-  - Podcast libraries show Podcasts and Playlists only.
+  - Lists: the library's **collections** (shared with everyone who can see the library) and your playlists. Each page has a Play button that starts the first unfinished item. Admins can start a collection, or add and remove books, from any book's menu with **Add to Collection**; rename or delete one from its page. Make and edit playlists in the web app.
+  - Podcast libraries show Podcasts and Lists only (podcasts can't be in collections).
 - Item page: cover, author, narrator, series, description, your bookmarks, a chapter list you can tap to jump to, mark finished or unfinished, and podcast episode lists.
 - Player: per-chapter scrubber, time left in the book, ±skip, previous/next chapter, speed from 0.75× to 2×, sleep timer (minutes or end of chapter), and AirPlay/Bluetooth output picker.
 - **Bookmarks:** tap the bookmark button on the Now Playing screen to save the moment. It's named after the chapter; tap Rename on the confirmation that pops up to give it a note. Press and hold the button, or tap the chapter name, to see the book's bookmarks next to its chapters. Tap one to jump there; swipe to rename or delete. Bookmarks are stored on your Audiobookshelf server, so they also show in the web app. Ones made offline are sent when you're back online. Podcast episodes can't have bookmarks, because the server stores them per book.
@@ -41,13 +42,13 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 - Settings → CarPlay turns it off. The app still shows on the car's screen (iOS decides that) but only says it's turned off.
 
 **Mac**
-- One window with a sidebar (Home, then Books, Series, Authors and Playlists) and a player bar along the bottom: chapter scrubber, skip and chapter buttons, speed, sleep timer, chapters list and AirPlay output. Click the cover or title to open the full Now Playing sheet.
+- One window with a sidebar (Home, then Books, Series, Authors and Lists) and a player bar along the bottom: chapter scrubber, skip and chapter buttons, speed, sleep timer, chapters list and AirPlay output. Click the cover or title to open the full Now Playing sheet.
 - Settings (⌘,) has the same options as on the iPhone. Downloaded Titles opens as a popover.
 - The account button at the bottom of the sidebar shows who's signed in. Click it for Change Password, Administration (opens its own window), Settings and Sign Out.
 - Right-click any title for the same shortcuts as a long-press on the iPhone.
 - Bookmarks: the bookmark button in the player bar adds one (⌘B or **Controls → Add Bookmark** too). Its menu and the chapters button open the list. Right-click a bookmark to rename or delete it.
 - App icon: Settings → App Icon changes the Dock icon while Ex Libris is open. macOS doesn't let apps change their icon in Finder, so that one stays Light.
-- Keyboard: Space plays and pauses (except while typing), ⌘B adds a bookmark, ⌘← / ⌘→ skip, ⌥⌘← / ⌥⌘→ change chapter, ⌘1 to ⌘5 switch between Home, Books, Series, Authors and Playlists, ⌘[ goes back, ⌘L opens Now Playing. Everything is also in the **Controls** and **Go** menus. Media keys, AirPods and Control Center work too.
+- Keyboard: Space plays and pauses (except while typing), ⌘B adds a bookmark, ⌘← / ⌘→ skip, ⌥⌘← / ⌥⌘→ change chapter, ⌘1 to ⌘5 switch between Home, Books, Series, Authors and Lists, ⌘[ goes back, ⌘L opens Now Playing. Everything is also in the **Controls** and **Go** menus. Media keys, AirPods and Control Center work too.
 - Downloads, offline progress, rewind after pausing and the Siri/Shortcuts actions all work the same as on the iPhone. When you quit, the app saves your position first.
 - The Mac app has its own sign-in and its own downloads. Listening progress syncs through the server, so you can switch devices mid-book.
 

@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Series, Authors and Playlists: the other ways to browse a library, next to Books.
+// Series, Authors and Lists (collections and playlists): the other ways to browse a library, next to Books.
 
 private let gridColumns = [GridItem(.adaptive(minimum: 150), spacing: 16)]
 
@@ -213,37 +213,69 @@ struct AuthorsGridView: View {
 
 // MARK: - Playlists
 
-struct PlaylistsGridView: View {
+/// Collections (shared, made by an admin) and the user's own playlists.
+struct ListsGridView: View {
     @Environment(AppModel.self) private var model
+    @Environment(CollectionsModel.self) private var collections
     let query: String
     @State private var state = BrowseState<Playlist>()
 
     var body: some View {
-        let shown = state.items.filter { matches($0.name, query) }
+        let shownCollections = collections.collections.filter { matches($0.name, query) }
+        let shownPlaylists = state.items.filter { matches($0.name, query) }
+        let both = !collections.collections.isEmpty && !state.items.isEmpty
         ScrollView {
-            LazyVGrid(columns: gridColumns, alignment: .leading, spacing: 20) {
-                ForEach(shown) { playlist in
-                    NavigationLink(value: Route.playlist(playlist.id)) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            PlaylistArtwork(itemIds: playlist.entries.map(\.libraryItemId))
-                                .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
-                            Text(playlist.name).font(.subheadline.weight(.semibold)).lineLimit(2)
-                            Text(playlist.entries.count == 1 ? "1 item" : "\(playlist.entries.count) items")
-                                .font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 24) {
+                if !shownCollections.isEmpty {
+                    section(both ? "Collections" : nil) {
+                        ForEach(shownCollections) { collection in
+                            card(route: .collection(collection.id), itemIds: collection.bookList.map(\.id),
+                                 name: collection.name, count: collection.bookList.count, noun: "book")
                         }
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                }
+                if !shownPlaylists.isEmpty {
+                    section(both ? "Playlists" : nil) {
+                        ForEach(shownPlaylists) { playlist in
+                            card(route: .playlist(playlist.id), itemIds: playlist.entries.map(\.libraryItemId),
+                                 name: playlist.name, count: playlist.entries.count, noun: "item")
+                        }
+                    }
                 }
             }
             .padding()
-            BrowseStatus(isEmpty: shown.isEmpty, isLoading: state.isLoading, loaded: state.loaded, error: state.error,
-                         query: query, emptyTitle: "No Playlists", emptyIcon: "music.note.list",
-                         emptyMessage: "Playlists you make in the Audiobookshelf web app show up here.")
+            BrowseStatus(isEmpty: shownCollections.isEmpty && shownPlaylists.isEmpty,
+                         isLoading: state.isLoading, loaded: state.loaded && collections.loaded, error: state.error,
+                         query: query, emptyTitle: "No Lists", emptyIcon: "list.bullet.rectangle",
+                         emptyMessage: collections.canEdit
+                            ? "Start a collection from any book's menu with Add to Collection. Playlists you make in the Audiobookshelf web app show up here too."
+                            : "Collections and the playlists you make in the Audiobookshelf web app show up here.")
         }
         .refreshable { await load() }
         .task(id: model.selectedLibrary?.id) { await load() }
         .onReceive(NotificationCenter.default.publisher(for: .exLibrisProgressChanged)) { _ in Task { await load() } }
+    }
+
+    @ViewBuilder
+    private func section<Content: View>(_ title: String?, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let title { Text(title).font(.title3.bold()) }
+            LazyVGrid(columns: gridColumns, alignment: .leading, spacing: 20) { content() }
+        }
+    }
+
+    private func card(route: Route, itemIds: [String], name: String, count: Int, noun: String) -> some View {
+        NavigationLink(value: route) {
+            VStack(alignment: .leading, spacing: 6) {
+                PlaylistArtwork(itemIds: itemIds)
+                    .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
+                Text(name).font(.subheadline.weight(.semibold)).lineLimit(2)
+                Text(count == 1 ? "1 \(noun)" : "\(count) \(noun)s")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func load() async {
@@ -252,8 +284,9 @@ struct PlaylistsGridView: View {
             state.items = cached
             state.loaded = true
         }
-        state.isLoading = state.items.isEmpty
+        state.isLoading = state.items.isEmpty && collections.collections.isEmpty
         defer { state.isLoading = false; state.loaded = true }
+        async let collectionsLoad: Void = collections.load()
         do {
             state.items = try await APIClient.shared.playlists(libraryId: library.id)
             BrowseCache.playlists[library.id] = state.items
@@ -261,6 +294,7 @@ struct PlaylistsGridView: View {
         } catch {
             if state.items.isEmpty { state.error = error.localizedDescription }
         }
+        await collectionsLoad
     }
 }
 
@@ -366,6 +400,129 @@ struct PlaylistView: View {
     }
 }
 
+/// A collection's books in order, with Play for the first one you haven't finished.
+struct CollectionView: View {
+    let collectionId: String
+    @Environment(AppModel.self) private var model
+    @Environment(PlayerManager.self) private var player
+    @Environment(CollectionsModel.self) private var collections
+    @Environment(Router.self) private var router
+    @State private var collection: BookCollection?
+    @State private var error: String?
+    @State private var renaming = false
+    @State private var newName = ""
+    @State private var confirmDelete = false
+
+    var body: some View {
+        Group {
+            if let collection {
+                content(collection)
+            } else if let error {
+                ContentUnavailableView("Couldn't load collection", systemImage: "list.bullet.rectangle", description: Text(error))
+            } else {
+                ProgressView()
+            }
+        }
+        .navigationTitle(collection?.name ?? "")
+        .inlineTitle()
+        .toolbar {
+            if collections.canEdit, collection != nil {
+                ToolbarItem(placement: .trailingBar) {
+                    Menu {
+                        Button {
+                            newName = collection?.name ?? ""
+                            renaming = true
+                        } label: { Label("Rename…", systemImage: "pencil") }
+                        Button(role: .destructive) { confirmDelete = true } label: {
+                            Label("Delete Collection…", systemImage: "trash")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                }
+            }
+        }
+        .alert("Rename Collection", isPresented: $renaming) {
+            TextField("Name", text: $newName)
+            Button("Cancel", role: .cancel) {}
+            Button("Rename") {
+                let name = newName
+                Task {
+                    await collections.rename(collectionId, to: name)
+                    await load()
+                }
+            }
+        }
+        .confirmationDialog("Delete \(collection?.name ?? "this collection")?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete Collection", role: .destructive) {
+                Task {
+                    await collections.delete(collectionId)
+                    router.pop()
+                }
+            }
+        } message: {
+            Text("The books stay in your library. This removes the collection for everyone.")
+        }
+        .task { await load() }
+        .onReceive(NotificationCenter.default.publisher(for: .exLibrisProgressChanged)) { _ in Task { await load() } }
+        .onChange(of: collections.collections) { Task { await load() } }
+    }
+
+    private func load() async {
+        do { collection = try await APIClient.shared.collection(collectionId) }
+        catch { if collection == nil { self.error = error.localizedDescription } }
+    }
+
+    private func content(_ collection: BookCollection) -> some View {
+        let books = collection.bookList
+        let next = books.first { model.progress(itemId: $0.id, episodeId: nil)?.isFinished != true }
+        return List {
+            Section {
+                VStack(spacing: 12) {
+                    PlaylistArtwork(itemIds: books.map(\.id), cornerRadius: 12)
+                        .frame(width: 180, height: 180)
+                        .shadow(color: .black.opacity(0.2), radius: 10, y: 4)
+                    Text(collection.name).font(.title2.bold()).multilineTextAlignment(.center)
+                    Text([books.count == 1 ? "1 book" : "\(books.count) books", collection.totalDuration.shortDuration]
+                        .filter { !$0.isEmpty }.joined(separator: " · "))
+                        .font(.subheadline).foregroundStyle(.secondary)
+                    if let description = collection.description, !description.isEmpty {
+                        Text(description).font(.callout).multilineTextAlignment(.center)
+                    }
+                    if let next {
+                        let started = (model.progress(itemId: next.id, episodeId: nil)?.currentTime ?? 0) > 0
+                        Button {
+                            Task { await player.play(itemId: next.id) }
+                        } label: {
+                            Label(started ? "Resume" : "Play", systemImage: "play.fill").frame(minWidth: 140)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .help("Plays \(next.title)")
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
+
+            Section {
+                ForEach(Array(books.enumerated()), id: \.element.id) { index, book in
+                    let entry = Playlist.Entry(libraryItemId: book.id, episodeId: nil, libraryItem: book, episode: nil)
+                    PlaylistEntryRow(entry: entry, number: index + 1, onRemove: collections.canEdit ? {
+                        Task {
+                            await collections.remove(bookId: book.id, from: collection.id)
+                            await load()
+                        }
+                    } : nil)
+                }
+            }
+        }
+        .groupedListStyle()
+    }
+}
+
 private struct PlaylistEntryRow: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayerManager.self) private var player
@@ -373,6 +530,8 @@ private struct PlaylistEntryRow: View {
     @Environment(Router.self) private var router
     let entry: Playlist.Entry
     let number: Int
+    /// Offered in the menu when set: "Remove from Collection".
+    var onRemove: (() -> Void)? = nil
 
     var body: some View {
         let progress = model.progress(itemId: entry.libraryItemId, episodeId: entry.episodeId)
@@ -420,6 +579,18 @@ private struct PlaylistEntryRow: View {
             ItemMenuItems(itemId: entry.libraryItemId, episodeId: entry.episodeId, isPodcast: entry.episodeId != nil,
                           inSeries: !(entry.libraryItem?.media.metadata.series?.items.isEmpty ?? true)
                               || !(entry.libraryItem?.media.metadata.seriesName ?? "").isEmpty)
+            if let onRemove {
+                Button(role: .destructive, action: onRemove) {
+                    Label("Remove from Collection", systemImage: "minus.circle")
+                }
+            }
+        }
+        .swipeActions {
+            if let onRemove {
+                Button(role: .destructive, action: onRemove) {
+                    Label("Remove", systemImage: "minus.circle")
+                }
+            }
         }
     }
 }

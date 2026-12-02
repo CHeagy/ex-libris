@@ -11,6 +11,7 @@ enum Route: Hashable {
     /// Series page for a book, resolved the same way as `authorsOf`.
     case seriesOf(itemId: String)
     case playlist(String)
+    case collection(String)
 }
 
 /// What the Library tab lists. On the iPhone it's the switcher at the top of Library;
@@ -25,7 +26,7 @@ enum LibraryKind: String, CaseIterable, Identifiable, Hashable {
         case .books: "Books"
         case .series: "Series"
         case .authors: "Authors"
-        case .playlists: "Playlists"
+        case .playlists: "Lists"
         }
     }
 
@@ -34,7 +35,7 @@ enum LibraryKind: String, CaseIterable, Identifiable, Hashable {
         case .books: "books.vertical"
         case .series: "square.stack"
         case .authors: "person.2"
-        case .playlists: "music.note.list"
+        case .playlists: "list.bullet.rectangle"
         }
     }
 
@@ -112,6 +113,7 @@ extension View {
             case .series(let id, let libraryId): SeriesView(seriesId: id, libraryId: libraryId)
             case .seriesOf(let itemId): SeriesOfItemView(itemId: itemId)
             case .playlist(let id): PlaylistView(playlistId: id)
+            case .collection(let id): CollectionView(collectionId: id)
             }
         }
     }
