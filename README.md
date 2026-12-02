@@ -83,7 +83,7 @@ If Xcode reports that the provisioning profile doesn't include `com.apple.develo
 ## Notes
 - **HTTP:** many self-hosted servers answer only on plain HTTP, so `Info.plist` allows insecure loads. The sign-in screen warns when a server address starts with `http://`.
 - **Streaming:** audio comes from the server's per-session stream (`/public/session/:id/track/:n`), so streams keep working after the 1-hour access token rotates. If the server restarts mid-listen, the app opens a new session at the same position.
-- **Version numbers:** the version (now 1.3) is `MARKETING_VERSION` in `project.yml`; raise it for each release. The build number is set automatically to the git commit count by `scripts/set-build-number.sh`, so every build is numbered. Settings shows both, for example "1.3 (42)".
+- **Version numbers:** the version (now 1.4) is `MARKETING_VERSION` in `project.yml`; raise it for each release. The build number is set automatically to the git commit count by `scripts/set-build-number.sh`, so every build is numbered. Settings shows both, for example "1.4 (42)".
 - **App icons:** the artwork is in `Design/AppIcons` (`light.png`, `named.png`, `dark.png`). After changing it, run `swift scripts/make-icons.swift` from the repository root. It rebuilds the iPhone icon sets (the default plus the alternates), the Mac icon at every size, and the pictures used by the icon picker.
 - **Project file:** `ExLibris.xcodeproj` is generated from `project.yml` by [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). If you add files outside Xcode, run `xcodegen generate`.
 
