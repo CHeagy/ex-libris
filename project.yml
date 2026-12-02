@@ -24,6 +24,10 @@ targets:
       - path: ExLibris
         excludes:
           - "**/*.entitlements"
+      # Now-playing data and widget buttons, shared with the widget extension.
+      - path: Shared
+    dependencies:
+      - target: ExLibrisWidgets
     postBuildScripts:
       - name: Set Build Number
         script: "\"$SRCROOT/scripts/set-build-number.sh\""
@@ -42,8 +46,43 @@ targets:
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIconNamed AppIconDark AppIconAuto"
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
-        # Includes the CarPlay Audio entitlement, which Apple has granted to this App ID.
+        # CarPlay Audio (granted by Apple for this App ID) and the App Group shared with the widgets.
         CODE_SIGN_ENTITLEMENTS: ExLibris/ExLibris.entitlements
+
+  # Home Screen and Lock Screen widgets, and the Live Activity (Lock Screen and Dynamic Island).
+  # Reads what's playing from the App Group; its buttons run in the app.
+  ExLibrisWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ExLibrisWidgets
+        excludes:
+          - "**/*.entitlements"
+      - path: Shared
+    info:
+      path: ExLibrisWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Ex Libris
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    postBuildScripts:
+      - name: Set Build Number
+        script: "\"$SRCROOT/scripts/set-build-number.sh\""
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
+    settings:
+      base:
+        PRODUCT_NAME: ExLibrisWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: in.lyfa.exlibris.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: ExLibrisWidgets/ExLibrisWidgets.entitlements
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) WIDGET_EXTENSION
+        SKIP_INSTALL: YES
 
   # Native Mac app. Shares everything except CarPlay; Mac-only UI lives in ExLibris/Mac.
   ExLibrisMac:

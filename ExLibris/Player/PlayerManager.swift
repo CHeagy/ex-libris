@@ -131,6 +131,12 @@ final class PlayerManager {
         observePlayer()
         observeAudioSession()
         configureRemoteCommands()
+        #if os(iOS)
+        WidgetBridge.shared.cleanUpAtLaunch()
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "WidgetDemo") { WidgetBridge.shared.showDemo() }
+        #endif
+        #endif
         NotificationCenter.default.addObserver(forName: .exLibrisDownloadsChanged, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { PlayerManager.shared.downloadsChanged() }
         }
@@ -280,6 +286,8 @@ final class PlayerManager {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         #if os(macOS)
         MPNowPlayingInfoCenter.default().playbackState = .stopped
+        #else
+        WidgetBridge.shared.clear()
         #endif
         NotificationCenter.default.post(name: .exLibrisPlayerSessionChanged, object: nil)
 
@@ -407,10 +415,12 @@ final class PlayerManager {
 
     func setSleepTimer(minutes: Int?) {
         sleepTimer = minutes.map { .until(Date().addingTimeInterval(Double($0) * 60)) }
+        updateNowPlaying() // the Live Activity shows the timer
     }
 
     func setSleepTimerEndOfChapter() {
         sleepTimer = currentChapter.map { .endOfChapter($0.end) }
+        updateNowPlaying()
     }
 
     // MARK: - Tracks
@@ -808,6 +818,8 @@ final class PlayerManager {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
         #if os(macOS)
         MPNowPlayingInfoCenter.default().playbackState = isPlaying ? .playing : .paused
+        #else
+        WidgetBridge.shared.update(player: self)
         #endif
     }
 

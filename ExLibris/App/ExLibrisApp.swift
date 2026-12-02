@@ -32,6 +32,9 @@ enum AppLifecycle {
     }
 
     static func didBecomeActive() async {
+        #if os(iOS)
+        WidgetBridge.shared.appBecameActive(player: PlayerManager.shared)
+        #endif
         await BookmarkStore.shared.flush()
         await LocalProgressStore.shared.flushPending()
         await AppModel.shared.refreshProgress()
