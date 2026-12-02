@@ -30,7 +30,7 @@ It streams books and podcast episodes, syncs progress both ways with the server,
   - **Users:** add users, change type, permissions or password, disable or delete accounts. Library and tag restrictions stay in the web app.
   - **Listening Sessions:** every user's sessions, newest first, filterable by user. Delete stray ones; this removes their time from stats but leaves book progress alone.
   - **Backups:** back up now, see and delete backups. Restore and download them from the web app.
-- **Rewind after pausing:** when you resume, playback backs up 5–30 seconds depending on how long you were away (nothing after a pause shorter than 10 seconds). It stops at the start of the current chapter. You can turn it off in Settings → Playback.
+- **Rewind after pausing:** after a pause of an hour or more, playback backs up 15 seconds when you resume (shorter pauses carry on from the same spot). It stops at the start of the current chapter. You can turn it off in Settings → Playback.
 - **Chapter progress on the lock screen and in CarPlay:** the scrubber covers the current chapter instead of the whole book, so it's usable on long books. You can switch back in Settings → Playback.
 - **Siri and Shortcuts:** "Resume my book in Ex Libris", "Continue listening in Ex Libris", or "Play ‹book› in Ex Libris". Siri knows the names of books you have in progress and books you've downloaded. Playback starts without opening the app. For hands-free use in the car, add a Shortcuts automation: **When CarPlay connects → Resume Listening**.
 

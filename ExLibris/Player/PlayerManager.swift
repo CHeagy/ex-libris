@@ -90,11 +90,8 @@ final class PlayerManager {
 
     /// Rewind After Pausing: how far it backs up for each length of pause. Also shown in Settings.
     static let rewindSteps: [(pausedUnder: TimeInterval, rewind: Double)] = [
-        (10, 0),                // a quick tap of pause: no rewind
-        (60, 5),
-        (600, 10),              // up to 10 minutes
-        (3600, 20),             // up to an hour
-        (.infinity, 30),
+        (3600, 0),              // under an hour: carry on from the same spot
+        (.infinity, 15),
     ]
 
     // MARK: Private
