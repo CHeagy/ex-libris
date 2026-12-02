@@ -25,6 +25,7 @@ struct SettingsView: View {
                 LabeledContent("Server", value: model.serverDisplay)
                 LabeledContent("User", value: model.accountSummary)
                 #if os(iOS)
+                NavigationLink("Listening Stats") { StatsView() }
                 Button("Change Password") { showChangePassword = true }
                 if model.isAdmin {
                     NavigationLink("Administration") { AdminHomeView() }

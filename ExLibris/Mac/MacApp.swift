@@ -28,6 +28,13 @@ struct ExLibrisMacApp: App {
         }
         .defaultSize(width: 900, height: 620)
 
+        Window("Listening Stats", id: "stats") {
+            NavigationStack { StatsView() }
+                .appEnvironment()
+                .frame(minWidth: 480, minHeight: 520)
+        }
+        .defaultSize(width: 640, height: 720)
+
         Settings {
             NavigationStack { SettingsView() }
                 .appEnvironment()

@@ -70,6 +70,10 @@ private struct AccountPanel: View {
             Divider().padding(.horizontal, 8)
 
             VStack(spacing: 2) {
+                PanelRow("Listening Stats", systemImage: "chart.bar") {
+                    close()
+                    openWindow(id: "stats")
+                }
                 PanelRow("Change Password…", systemImage: "key", action: changePassword)
                 if model.isAdmin {
                     PanelRow("Administration…", systemImage: "wrench.and.screwdriver") {
