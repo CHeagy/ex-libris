@@ -77,7 +77,9 @@ final class NetworkMonitor {
                 guard let self, !Task.isCancelled, self.hasNetworkPath, !self.serverReachable else { break }
                 if await APIClient.shared.ping() { self.noteServerAnswered() }
             }
-            self?.probe = nil
+            // A cancelled probe was already let go by `noteServerAnswered`, and a newer one may have
+            // started since: clearing `probe` here would let a third start alongside it.
+            if !Task.isCancelled { self?.probe = nil }
         }
     }
 

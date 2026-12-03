@@ -12,10 +12,13 @@ final class ResponseCache {
 
     private init() {
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        directory = caches.appendingPathComponent("responses-2", isDirectory: true)
-        // Version 1.4 (30) and earlier also saved the account and admin answers, which carry API
-        // tokens. Drop that whole folder rather than picking through it.
-        try? FileManager.default.removeItem(at: caches.appendingPathComponent("responses", isDirectory: true))
+        directory = caches.appendingPathComponent("responses-3", isDirectory: true)
+        // Earlier folders: "responses" (1.4 (30) and before) also saved the account and admin
+        // answers, which carry API tokens; "responses-2" (1.4 (31)) named files in a way that no
+        // longer matches, so nothing in it would be read again.
+        for old in ["responses", "responses-2"] {
+            try? FileManager.default.removeItem(at: caches.appendingPathComponent(old, isDirectory: true))
+        }
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
@@ -32,10 +35,13 @@ final class ResponseCache {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
-    /// One file per server and request: the server, path and sorted query, hashed.
+    /// One file per server and request: the server's whole address (so two servers on one host,
+    /// under different paths, stay apart), the path and the sorted query, hashed.
     static func key(server: URL?, path: String, query: [String: String]) -> String {
         let q = query.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: "&")
-        return "\(server?.host ?? "")\(server?.port.map { ":\($0)" } ?? "")/\(path)?\(q)"
+        var base = server?.absoluteString ?? ""
+        while base.hasSuffix("/") { base.removeLast() }
+        return "\(base)/\(path)?\(q)"
     }
 
     private func file(for key: String) -> URL {
