@@ -1,7 +1,7 @@
-# Ex Libris: a personal iOS, CarPlay and Mac client for Audiobookshelf
+# Ex Libris: a personal iOS, CarPlay, Apple Watch and Mac client for Audiobookshelf
 
 A native SwiftUI app for a self-hosted Audiobookshelf server (tested with server 2.38).
-It streams books and podcast episodes, syncs progress both ways with the server, and has a full CarPlay interface. A native Mac app shares the same code.
+It streams books and podcast episodes, syncs progress both ways with the server, and has a full CarPlay interface. An Apple Watch app works as a remote for the iPhone, and a native Mac app shares the same code.
 
 ## Features
 
@@ -43,6 +43,13 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 - Now Playing screen: skip buttons, a speed button, a **bookmark** button (it lights up for a moment to confirm), and a **Chapters** button that lists the book's bookmarks and chapters.
 - Settings → CarPlay turns it off. The app still shows on the car's screen (iOS decides that) but only says it's turned off.
 
+**Apple Watch**
+- Ex Libris on the Watch is a remote for the iPhone app. The audio plays on the phone (or wherever the phone sends it: AirPods, the car, AirPlay), so the Watch needs the iPhone nearby with Bluetooth on. Ex Libris doesn't have to be open on the phone: the Watch starts it.
+- Now Playing: the cover, title and chapter, a progress bar for the chapter with time played and time left, the sleep timer countdown, and skip back, play/pause and skip forward (using the skip lengths from Settings → Playback).
+- Along the bottom: **Chapters** (tap one to jump there), **Bookmark** (named after the chapter, as on the phone; not for podcast episodes), and **…** for speed, the sleep timer, and previous or next chapter.
+- **Continue Listening** (the books button at the top, or the first screen when nothing is playing): everything in progress, or the downloads when the phone is offline, like CarPlay's Continue tab. Tap one to play it on the iPhone.
+- **Complications** for the watch face and the Smart Stack: circular and corner (progress around a headphones symbol), rectangular (title, time left and a progress bar) and inline. They show the book playing on the iPhone and how much is left.
+
 **Mac**
 - One window with a sidebar (Home, then Books, Series, Authors and Lists) and a player bar along the bottom: chapter scrubber, skip and chapter buttons, speed, sleep timer, chapters list and AirPlay output. Click the cover or title to open the full Now Playing sheet.
 - Settings (⌘,) has the same options as on the iPhone. Downloaded Titles opens as a popover.
@@ -74,6 +81,12 @@ The app lands in `build/mac/Build/Products/Debug/Ex Libris.app`. Drag it into Ap
 ### Test CarPlay in the simulator
 With the app running in the iOS Simulator, choose **I/O → External Displays → CarPlay**. Ex Libris appears on the CarPlay home screen.
 
+### Run the Watch app
+The Watch app is built from `project.yml` like everything else, so run `xcodegen generate` after pulling it in.
+- **Simulator:** choose the **ExLibrisWatch** scheme and a Watch simulator paired with an iPhone simulator. Run the iPhone app (scheme **ExLibris**) on that iPhone first and sign in, then run the Watch app.
+- **Your Watch:** run the **ExLibris** scheme on your iPhone; the Watch app comes with it. If it doesn't appear on the Watch, open the Watch app on the iPhone, find Ex Libris under Available Apps and tap Install.
+- **Signing:** the Watch app is `in.lyfa.exlibris.watchkitapp` and its complications `in.lyfa.exlibris.watchkitapp.widgets`. Automatic signing registers both App IDs. They use the App Group `group.in.lyfa.exlibris` (on the Watch it's the Watch's own container), so if Xcode reports a missing App Group, turn on App Groups for those two App IDs under Certificates, Identifiers & Profiles and tick that group.
+
 ### Put it on your iPhone
 Plug in the phone, select it as the run destination, and press Run.
 Builds are signed with the paid developer account, so an installed build keeps working for a year (the free account's 7-day limit no longer applies). TestFlight is the other way to install it.
@@ -86,7 +99,7 @@ If Xcode reports that the provisioning profile doesn't include `com.apple.develo
 - **HTTP:** many self-hosted servers answer only on plain HTTP, so `Info.plist` allows insecure loads. The sign-in screen warns when a server address starts with `http://`.
 - **Streaming:** audio comes from the server's per-session stream (`/public/session/:id/track/:n`), so streams keep working after the 1-hour access token rotates. If the server restarts mid-listen, the app opens a new session at the same position.
 - **Version numbers:** the version (now 1.4) is `MARKETING_VERSION` in `project.yml`; raise it for each release. The build number is set automatically to the git commit count by `scripts/set-build-number.sh`, so every build is numbered. Settings shows both, for example "1.4 (42)".
-- **App icons:** the artwork is in `Design/AppIcons` (`light.png`, `named.png`, `dark.png`). After changing it, run `swift scripts/make-icons.swift` from the repository root. It rebuilds the iPhone icon sets (the default plus the alternates), the Mac icon at every size, and the pictures used by the icon picker.
+- **App icons:** the artwork is in `Design/AppIcons` (`light.png`, `named.png`, `dark.png`). After changing it, run `swift scripts/make-icons.swift` from the repository root. It rebuilds the iPhone icon sets (the default plus the alternates), the Mac icon at every size, the Watch icon (the artwork a little smaller, so the round mask doesn't clip the headphones), and the pictures used by the icon picker.
 - **Project file:** `ExLibris.xcodeproj` is generated from `project.yml` by [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). If you add files outside Xcode, run `xcodegen generate`.
 
 ## Code map
@@ -100,6 +113,10 @@ If Xcode reports that the provisioning profile doesn't include `com.apple.develo
 | `ExLibris/App/AppIcon.swift` | App icon choices and the picker in Settings |
 | `ExLibris/Player/PlayerManager.swift` | AVPlayer, multi-file books, Now Playing info, remote commands, sync, sleep timer |
 | `ExLibris/CarPlay/CarPlaySceneDelegate.swift` | CarPlay scene and templates |
+| `ExLibris/Watch/WatchBridge.swift` | The iPhone's end of the Watch remote: sends the player's state, carries out the Watch's requests |
+| `WatchShared/WatchProtocol.swift` | What the iPhone and Watch apps send each other (shared by both) |
+| `ExLibrisWatch/*` | Watch app: Now Playing, chapters, speed and sleep timer, Continue Listening |
+| `ExLibrisWatchWidgets/*` | Watch-face complications |
 | `ExLibris/Views/*` | SwiftUI screens (shared by iPhone and Mac) |
 | `ExLibris/Mac/*` | Mac app entry point, window layout, player bar and menu commands |
 | `ExLibris/App/Platform.swift` | Small iPhone/Mac differences (images, toolbar placements, device name) |

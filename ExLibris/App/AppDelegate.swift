@@ -6,6 +6,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         _ = DownloadManager.shared // reconnect to background downloads early
         _ = NetworkMonitor.shared
+        // Before any Watch message arrives: one can launch the app in the background.
+        WatchBridge.shared.activate()
         return true
     }
 

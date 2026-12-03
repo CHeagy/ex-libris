@@ -288,6 +288,7 @@ final class PlayerManager {
         MPNowPlayingInfoCenter.default().playbackState = .stopped
         #else
         WidgetBridge.shared.clear()
+        WatchBridge.shared.clear()
         #endif
         NotificationCenter.default.post(name: .exLibrisPlayerSessionChanged, object: nil)
 
@@ -820,6 +821,7 @@ final class PlayerManager {
         MPNowPlayingInfoCenter.default().playbackState = isPlaying ? .playing : .paused
         #else
         WidgetBridge.shared.update(player: self)
+        WatchBridge.shared.update(player: self)
         #endif
     }
 

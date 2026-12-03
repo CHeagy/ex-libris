@@ -1,9 +1,12 @@
+#if os(iOS)
 import ActivityKit
+#endif
 import Foundation
 
 // Shared by the iPhone app and its widget extension (ExLibrisWidgets): what's playing, written by
 // the app into the App Group so the Home Screen widget, the Lock Screen widget and the Live
-// Activity can show it.
+// Activity can show it. The Watch app and its complications use it the same way, with the
+// Watch's own App Group container (filled from what the phone sends over WatchConnectivity).
 
 enum WidgetKinds {
     static let nowPlaying = "NowPlaying"
@@ -69,6 +72,7 @@ struct NowPlayingSnapshot: Codable, Equatable {
     }
 }
 
+#if os(iOS)
 /// The Live Activity on the Lock Screen and in the Dynamic Island while a book plays.
 struct ListeningActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
@@ -88,6 +92,7 @@ struct ListeningActivityAttributes: ActivityAttributes {
     var title: String
     var author: String
 }
+#endif
 
 extension Double {
     /// "3h 12m", "12m", "<1m".

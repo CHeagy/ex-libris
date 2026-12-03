@@ -247,11 +247,14 @@ extension PlayerManager {
 
 /// Sleep timer choices, shared by the Now Playing screen, the Mac player bar and the Controls menu.
 struct SleepTimerItems: View {
+    /// Also offered on the Apple Watch.
+    static let minutes = [5, 10, 15, 30, 45, 60]
+
     @Environment(PlayerManager.self) private var player
 
     var body: some View {
         Button("Off") { player.setSleepTimer(minutes: nil) }
-        ForEach([5, 10, 15, 30, 45, 60], id: \.self) { m in
+        ForEach(Self.minutes, id: \.self) { m in
             Button("\(m) minutes") { player.setSleepTimer(minutes: m) }
         }
         if player.currentChapter != nil {
