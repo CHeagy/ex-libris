@@ -302,9 +302,14 @@ final class PlayerManager {
         let store = LocalProgressStore.shared
         store.record(itemId: item.itemId, episodeId: item.episodeId, currentTime: time, duration: item.duration,
                      pending: true, addListening: listened)
-        let unsent = store.entry(itemId: item.itemId, episodeId: item.episodeId)?.unsentListening ?? 0
 
         Task {
+            // A sync already on its way (the pause just before stopping, say) is sending some of
+            // this listening. Wait for it, so the close only carries what it didn't send and the
+            // server's stats don't count that time twice.
+            var waits = 0
+            while isSyncing, waits < 150 { try? await Task.sleep(for: .milliseconds(100)); waits += 1 }
+            let unsent = store.entry(itemId: item.itemId, episodeId: item.episodeId)?.unsentListening ?? 0
             var saved = false
             if let session {
                 saved = (try? await api.closeSession(session.id, currentTime: time, timeListened: unsent, duration: item.duration)) != nil

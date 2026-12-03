@@ -112,13 +112,16 @@ private struct BackupsResponse: Decodable { let backups: [ServerBackup] }
 // MARK: - Endpoints
 
 extension APIClient {
+    // Admin answers are never cached on disk: the user list carries other accounts' API tokens,
+    // and sessions carry devices and IP addresses.
+
     /// Starts a scan for new and changed files. The server answers at once and scans in the background.
     func scanLibrary(_ id: String, force: Bool = false) async throws {
         _ = try await data("POST", "api/libraries/\(id)/scan", query: force ? ["force": "1"] : [:])
     }
 
     func users() async throws -> [AdminUser] {
-        let response: UsersResponse = try await get("api/users")
+        let response: UsersResponse = try await get("api/users", cached: false)
         return response.users
     }
 
@@ -145,7 +148,7 @@ extension APIClient {
     func listeningSessions(page: Int, userId: String? = nil, perPage: Int = 50) async throws -> SessionsPage {
         var query = ["page": "\(page)", "itemsPerPage": "\(perPage)", "sort": "updatedAt", "desc": "1"]
         if let userId { query["user"] = userId }
-        return try await get("api/sessions", query: query)
+        return try await get("api/sessions", query: query, cached: false)
     }
 
     func deleteSessions(_ ids: [String]) async throws {
@@ -153,7 +156,7 @@ extension APIClient {
     }
 
     func backups() async throws -> [ServerBackup] {
-        let response: BackupsResponse = try await get("api/backups")
+        let response: BackupsResponse = try await get("api/backups", cached: false)
         return response.backups
     }
 

@@ -11,8 +11,11 @@ final class ResponseCache {
     private let directory: URL
 
     private init() {
-        directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("responses", isDirectory: true)
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        directory = caches.appendingPathComponent("responses-2", isDirectory: true)
+        // Version 1.4 (30) and earlier also saved the account and admin answers, which carry API
+        // tokens. Drop that whole folder rather than picking through it.
+        try? FileManager.default.removeItem(at: caches.appendingPathComponent("responses", isDirectory: true))
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 

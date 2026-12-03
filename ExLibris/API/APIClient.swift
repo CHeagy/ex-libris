@@ -282,7 +282,8 @@ final class APIClient {
 
     // MARK: Endpoints
 
-    func me() async throws -> User { try await get("api/me") }
+    /// Never cached: the server includes the account's API token in this answer, and progress must be current.
+    func me() async throws -> User { try await get("api/me", cached: false) }
 
     /// Changes the signed-in user's password. The server signs out every other device on this
     /// account, and hands this one fresh tokens because it sends its refresh token.
