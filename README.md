@@ -78,6 +78,10 @@ With the app running in the iOS Simulator, choose **I/O → External Displays �
 Plug in the phone, select it as the run destination, and press Run.
 Builds are signed with the paid developer account, so an installed build keeps working for a year (the free account's 7-day limit no longer applies). TestFlight is the other way to install it.
 
+### Release to TestFlight
+On the Mac, from the repository root, run `scripts/release.sh`. It archives the iPhone and Mac apps and uploads both to TestFlight. `--ios` or `--mac` releases just one, and `--dry-run` archives without uploading.
+It needs an App Store Connect API key. Put the `.p8` file in `~/.appstoreconnect/private_keys/` and set `ASC_KEY_ID` and `ASC_ISSUER_ID` in your shell profile (`scripts/release.sh --help` explains them). Each release needs a new commit, because the build number is the commit count. The script refuses to run with uncommitted changes, or if App Store Connect already has that build number.
+
 ### CarPlay in your real car
 Apple has granted the CarPlay Audio entitlement, and every build (simulator, iPhone and TestFlight) includes it, so Ex Libris appears on the car's CarPlay screen.
 If Xcode reports that the provisioning profile doesn't include `com.apple.developer.carplay-audio`, turn on **CarPlay Audio App** for the `in.lyfa.exlibris` App ID under Certificates, Identifiers & Profiles → Identifiers → Additional Capabilities, then build again so Xcode fetches a new profile.
