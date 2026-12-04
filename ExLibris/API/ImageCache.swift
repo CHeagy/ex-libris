@@ -1,5 +1,10 @@
 import SwiftUI
 
+extension Notification.Name {
+    /// A book's details or cover were edited; `object` is its item ID.
+    static let exLibrisItemChanged = Notification.Name("exLibrisItemChanged")
+}
+
 /// Loads and caches cover art and author photos (the image endpoints need the auth header, so AsyncImage won't do).
 @MainActor
 final class ImageCache {
@@ -14,6 +19,20 @@ final class ImageCache {
     }()
 
     func cached(itemId: String) -> PlatformImage? { memory.object(forKey: itemId as NSString) }
+
+    /// After a book's cover was changed: fetches the new one and replaces every saved copy, including
+    /// a download's own (so it shows offline too). Keeps the old copies if the new one can't be fetched.
+    func refreshCover(itemId: String) async {
+        guard let data = try? await APIClient.shared.data("GET", "api/items/\(itemId)/cover",
+                                                          query: ["width": "600", "format": "jpeg"]),
+              let image = PlatformImage(data: data) else { return }
+        try? data.write(to: diskDir.appendingPathComponent("\(itemId.safeFileName).jpg"), options: .atomic)
+        let downloaded = DownloadManager.coverURL(itemId: itemId)
+        if FileManager.default.fileExists(atPath: downloaded.path) {
+            try? data.write(to: downloaded, options: .atomic)
+        }
+        memory.setObject(image, forKey: itemId as NSString)
+    }
 
     func cover(itemId: String) async -> PlatformImage? {
         // Downloaded items keep their cover with the download, which iOS never purges.
@@ -66,6 +85,10 @@ struct CoverView: View {
             .task(id: itemId) {
                 image = ImageCache.shared.cached(itemId: itemId)
                 if image == nil { image = await ImageCache.shared.cover(itemId: itemId) }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .exLibrisItemChanged)) { note in
+                guard note.object as? String == itemId else { return }
+                image = ImageCache.shared.cached(itemId: itemId) ?? image
             }
     }
 }

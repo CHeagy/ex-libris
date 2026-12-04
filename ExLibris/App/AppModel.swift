@@ -18,6 +18,9 @@ final class AppModel {
     private(set) var username: String?
     /// "root", "admin", "user" or "guest".
     private(set) var accountType: String?
+    /// The account's "update" and "upload" permissions (admins have both).
+    private(set) var mayUpdate = UserDefaults.standard.bool(forKey: "mayUpdate")
+    private(set) var mayUpload = UserDefaults.standard.bool(forKey: "mayUpload")
     private(set) var libraries: [Library] = []
     private(set) var selectedLibraryId: String?
     private(set) var progressByKey: [String: MediaProgress] = [:]
@@ -45,6 +48,10 @@ final class AppModel {
 
     /// Admin and root accounts can scan libraries and manage users, sessions and backups.
     var isAdmin: Bool { accountType == "admin" || accountType == "root" }
+    /// May edit a book's details (the server checks too).
+    var canEditItems: Bool { isAdmin || mayUpdate }
+    /// May change a book's cover, which the server counts as uploading.
+    var canChangeCovers: Bool { isAdmin || mayUpload }
 
     /// "Claire (Admin)"
     var accountSummary: String {
@@ -58,6 +65,10 @@ final class AppModel {
         UserDefaults.standard.set(user.username, forKey: "username")
         accountType = user.type
         UserDefaults.standard.set(user.type, forKey: "accountType")
+        mayUpdate = user.permissions?.update == true
+        UserDefaults.standard.set(mayUpdate, forKey: "mayUpdate")
+        mayUpload = user.permissions?.upload == true
+        UserDefaults.standard.set(mayUpload, forKey: "mayUpload")
     }
 
     // MARK: Session
@@ -82,6 +93,8 @@ final class AppModel {
     private func resetSignedOutState() {
         isSignedIn = false
         accountType = nil
+        mayUpdate = false
+        mayUpload = false
         libraries = []
         progressByKey = [:]
         BookmarkStore.shared.reset()

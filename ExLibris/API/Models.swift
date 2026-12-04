@@ -19,6 +19,14 @@ struct User: Decodable {
     let refreshToken: String?
     /// Legacy, non-expiring API token (older servers).
     let token: String?
+    let permissions: Permissions?
+
+    struct Permissions: Decodable {
+        /// May edit books' details.
+        let update: Bool?
+        /// May upload, which includes setting a book's cover.
+        let upload: Bool?
+    }
 }
 
 // MARK: - Libraries
@@ -116,6 +124,25 @@ struct Media: Decodable {
     let tracks: [AudioTrack]?
     let numTracks: Int?
     let numEpisodes: Int?
+    let tags: [String]?
+    /// The book's EPUB or PDF (expanded items).
+    let ebookFile: EbookFile?
+    /// "epub", "pdf"... on minified items, which don't carry `ebookFile`.
+    let ebookFormat: String?
+
+    /// The ebook's format, from whichever of the two the item carries.
+    var ebookKind: String? { (ebookFile?.ebookFormat ?? ebookFormat)?.lowercased() }
+    var hasAudio: Bool { (numTracks ?? tracks?.count ?? 0) > 0 || (duration ?? 0) > 0 }
+}
+
+struct EbookFile: Decodable, Hashable {
+    struct FileMetadata: Decodable, Hashable {
+        let filename: String?
+        let size: Double?
+    }
+    let ino: String?
+    let ebookFormat: String?
+    let metadata: FileMetadata?
 }
 
 struct Metadata: Decodable {
@@ -129,10 +156,35 @@ struct Metadata: Decodable {
     let description: String?
     let genres: [String]?
     let abridged: Bool?
+    let explicit: Bool?
+    /// Expanded items only (minified ones have `narratorName`).
+    let narrators: [String]?
+    /// A string, though some servers send a number.
+    let publishedYear: FlexibleString?
+    let publisher: String?
+    let isbn: String?
+    let asin: String?
+    let language: String?
     /// Only on expanded items (minified items just have `authorName`).
     let authors: LossyArray<AuthorRef>?
     /// An array on expanded items, a single object on series-filtered lists, absent otherwise.
     let series: SeriesList?
+}
+
+/// A value servers send either as text or as a number ("2021" or 2021).
+struct FlexibleString: Decodable, Hashable {
+    let value: String
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let text = try? container.decode(String.self) {
+            value = text
+        } else if let number = try? container.decode(Double.self) {
+            value = number == number.rounded() ? String(Int(number)) : String(number)
+        } else {
+            throw DecodingError.typeMismatch(String.self, .init(codingPath: decoder.codingPath, debugDescription: "Not text or a number"))
+        }
+    }
 }
 
 struct SeriesRef: Codable, Identifiable, Hashable {

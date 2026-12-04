@@ -11,6 +11,7 @@ struct ItemDetailView: View {
     @State private var error: String?
     @State private var showFullDescription = false
     @State private var renaming: Bookmark?
+    @State private var editing = false
 
     var body: some View {
         Group {
@@ -33,7 +34,20 @@ struct ItemDetailView: View {
             }
         }
         .inlineTitle()
+        .toolbar {
+            if let item, !item.isPodcast, model.canEditItems {
+                ToolbarItem(placement: .trailingBar) {
+                    Button("Edit") { editing = true }
+                }
+            }
+        }
+        .sheet(isPresented: $editing) {
+            if let item { EditItemView(item: item) }
+        }
         .task { await load() }
+        .onReceive(NotificationCenter.default.publisher(for: .exLibrisItemChanged)) { note in
+            if note.object as? String == itemId { Task { await load() } }
+        }
     }
 
     private func load() async {
