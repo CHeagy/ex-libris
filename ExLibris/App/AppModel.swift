@@ -18,9 +18,10 @@ final class AppModel {
     private(set) var username: String?
     /// "root", "admin", "user" or "guest".
     private(set) var accountType: String?
-    /// The account's "update" and "upload" permissions (admins have both).
+    /// The account's "update", "upload" and "delete" permissions (admins have them unless turned off).
     private(set) var mayUpdate = UserDefaults.standard.bool(forKey: "mayUpdate")
     private(set) var mayUpload = UserDefaults.standard.bool(forKey: "mayUpload")
+    private(set) var mayDelete = UserDefaults.standard.bool(forKey: "mayDelete")
     private(set) var libraries: [Library] = []
     private(set) var selectedLibraryId: String?
     private(set) var progressByKey: [String: MediaProgress] = [:]
@@ -71,6 +72,8 @@ final class AppModel {
         UserDefaults.standard.set(mayUpdate, forKey: "mayUpdate")
         mayUpload = user.permissions?.upload == true
         UserDefaults.standard.set(mayUpload, forKey: "mayUpload")
+        mayDelete = user.permissions?.delete == true
+        UserDefaults.standard.set(mayDelete, forKey: "mayDelete")
     }
 
     // MARK: Session
@@ -97,6 +100,7 @@ final class AppModel {
         accountType = nil
         mayUpdate = false
         mayUpload = false
+        mayDelete = false
         libraries = []
         progressByKey = [:]
         BookmarkStore.shared.reset()

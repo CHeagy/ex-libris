@@ -164,6 +164,7 @@ struct ItemDetailView: View {
 
                     if let format = item.media.ebookKind, EbookStore.readableFormats.contains(format) {
                         ReadButton(item: item, format: format, prominent: !item.media.hasAudio)
+                        if !item.media.hasAudio { EbookDownloadButton(itemId: item.id) }
                     }
 
                     Button(progress?.isFinished == true ? "Mark as Not Finished" : "Mark as Finished") {
@@ -240,7 +241,6 @@ private struct EpisodeRow: View {
     }
 }
 
-/// "Series Name #3" lines that open the series page.
 /// Opens the book's EPUB or PDF, with how far you've read.
 private struct ReadButton: View {
     @Environment(AppModel.self) private var model
@@ -272,6 +272,7 @@ private struct ReadButton: View {
     }
 }
 
+/// "Series Name #3" lines that open the series page.
 private struct SeriesLinks: View {
     @Environment(Router.self) private var router
     let item: LibraryItem

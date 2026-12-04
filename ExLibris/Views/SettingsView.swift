@@ -98,14 +98,14 @@ struct SettingsView: View {
                 NavigationLink {
                     DownloadsView()
                 } label: {
-                    LabeledContent("Downloaded Titles", value: "\(downloads.completed.count)")
+                    LabeledContent("Downloaded Titles", value: "\(downloads.completed.count + EbookStore.shared.saved.count)")
                 }
                 #else
                 // On the Mac the list opens as a popover beside the row instead of replacing Settings.
                 Button { showDownloads.toggle() } label: {
                     LabeledContent("Downloaded Titles") {
                         HStack(spacing: 4) {
-                            Text("\(downloads.completed.count)")
+                            Text("\(downloads.completed.count + EbookStore.shared.saved.count)")
                             Image(systemName: "chevron.right").font(.caption.weight(.semibold))
                         }
                         .foregroundStyle(.secondary)
@@ -122,8 +122,8 @@ struct SettingsView: View {
                     get: { downloads.allowCellular },
                     set: { downloads.allowCellular = $0 }
                 ))
-                LabeledContent("Storage Used", value: ByteCountFormatter.string(fromByteCount: downloads.totalBytes, countStyle: .file))
-                if !downloads.records.isEmpty {
+                LabeledContent("Storage Used", value: ByteCountFormatter.string(fromByteCount: downloads.totalBytes + EbookStore.shared.totalBytes, countStyle: .file))
+                if !downloads.records.isEmpty || !EbookStore.shared.saved.isEmpty {
                     Button("Remove All Downloads", role: .destructive) { confirmRemoveAll = true }
                 }
             } header: {
@@ -152,8 +152,13 @@ struct SettingsView: View {
         .onChange(of: skipForward) { PlayerManager.shared.updateSkipIntervals() }
         .onChange(of: skipBackward) { PlayerManager.shared.updateSkipIntervals() }
         .onChange(of: chapterProgressOnLockScreen) { PlayerManager.shared.refreshNowPlayingInfo() }
-        .confirmationDialog("Remove all \(downloads.records.count) downloads from this \(Device.kind)?", isPresented: $confirmRemoveAll, titleVisibility: .visible) {
-            Button("Remove All Downloads", role: .destructive) { Task { await downloads.removeAll() } }
+        .confirmationDialog("Remove all \(downloads.records.count + EbookStore.shared.saved.count) downloads from this \(Device.kind)?", isPresented: $confirmRemoveAll, titleVisibility: .visible) {
+            Button("Remove All Downloads", role: .destructive) {
+                Task {
+                    await downloads.removeAll()
+                    EbookStore.shared.removeAllBooks()
+                }
+            }
         }
         .sheet(isPresented: $showChangePassword) { ChangePasswordView() }
         .confirmationDialog("Sign out of \(model.serverDisplay)?", isPresented: $confirmSignOut, titleVisibility: .visible) {

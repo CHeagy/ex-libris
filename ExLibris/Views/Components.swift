@@ -25,8 +25,10 @@ struct ItemCard: View {
                     }
                 }
                 .overlay(alignment: .topTrailing) {
-                    // A checkmark means the title is downloaded and plays without a connection.
-                    if downloads.isDownloaded(itemId: item.id, episodeId: episode?.id) {
+                    // A checkmark means the title is downloaded and plays (or, for a book with no
+                    // audio, reads) without a connection.
+                    if downloads.isDownloaded(itemId: item.id, episodeId: episode?.id)
+                        || (!item.isPodcast && !item.media.hasAudio && EbookStore.shared.isSaved(itemId: item.id)) {
                         Image(systemName: "checkmark.circle.fill")
                             .symbolRenderingMode(.palette)
                             .foregroundStyle(.white, Color.accentColor)
@@ -147,7 +149,7 @@ struct ItemMenuItems: View {
             if canAddToPlaylist {
                 AddToPlaylistMenu(item: PlaylistItemRef(libraryItemId: itemId, episodeId: episodeId))
             }
-            if !isPodcast, model.isAdmin {
+            if !isPodcast, model.mayUpdate {
                 AddToCollectionMenu(bookId: itemId)
             }
         }
@@ -170,6 +172,22 @@ struct ItemMenuItems: View {
                         catch { player.errorMessage = "Couldn't start the download: \(error.localizedDescription)" }
                     }
                 } label: { Label("Download", systemImage: "arrow.down.circle") }
+            }
+
+            if let ebookFormat, EbookStore.readableFormats.contains(ebookFormat), !isPodcast {
+                let ebooks = EbookStore.shared
+                if ebooks.isSaved(itemId: itemId) {
+                    Button(role: .destructive) { ebooks.remove(itemId: itemId) } label: {
+                        Label(hasAudio ? "Remove E-book Download" : "Remove Download", systemImage: "trash")
+                    }
+                } else if !ebooks.saving.contains(itemId) {
+                    Button {
+                        Task {
+                            do { try await ebooks.download(itemId: itemId) }
+                            catch { player.errorMessage = "Couldn't download the e-book: \(error.localizedDescription)" }
+                        }
+                    } label: { Label(hasAudio ? "Download E-book" : "Download", systemImage: "arrow.down.circle") }
+                }
             }
 
             if !(isPodcast && episodeId == nil) {
@@ -392,5 +410,57 @@ struct ProgressRing: View {
                 .stroke(.tint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
+    }
+}
+
+/// Download for a book that's only an ebook: saves it on the device to read offline, or removes it.
+/// (Opening a book saves it too.)
+struct EbookDownloadButton: View {
+    let itemId: String
+    @State private var confirmRemove = false
+    @State private var errorText: String?
+
+    var body: some View {
+        let ebooks = EbookStore.shared
+        let entry = ebooks.saved[itemId]
+        Button {
+            if entry != nil {
+                confirmRemove = true
+            } else {
+                Task {
+                    do { try await ebooks.download(itemId: itemId) }
+                    catch { errorText = error.localizedDescription }
+                }
+            }
+        } label: {
+            Group {
+                if let entry {
+                    Label("Downloaded · \(ByteCountFormatter.string(fromByteCount: entry.bytes, countStyle: .file))",
+                          systemImage: "checkmark.circle.fill")
+                } else if ebooks.saving.contains(itemId) {
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text("Downloading…")
+                    }
+                } else {
+                    Label("Download for Offline", systemImage: "arrow.down.circle")
+                }
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(.tint)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(ebooks.saving.contains(itemId))
+        .confirmationDialog("Remove this book from your \(Device.kind)?", isPresented: $confirmRemove, titleVisibility: .visible) {
+            Button("Remove Download", role: .destructive) { ebooks.remove(itemId: itemId) }
+        } message: {
+            Text("Your place in it is kept.")
+        }
+        .alert("Couldn't download", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(errorText ?? "") }
     }
 }

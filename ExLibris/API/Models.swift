@@ -26,6 +26,8 @@ struct User: Decodable {
         let update: Bool?
         /// May upload, which includes setting a book's cover.
         let upload: Bool?
+        /// May delete, which includes deleting collections.
+        let delete: Bool?
     }
 }
 

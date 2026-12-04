@@ -15,7 +15,8 @@ struct EbookReaderView: View {
     @AppStorage("readerTheme") private var theme = "auto"
     @AppStorage("readerFontSize") private var fontSize = 100.0
 
-    @State private var item: LibraryItem?
+    @State private var title = ""
+    @State private var author: String?
     @State private var file: URL?
     @State private var error: String?
     @State private var showControls = true
@@ -74,13 +75,13 @@ struct EbookReaderView: View {
 
     @ViewBuilder
     private var reader: some View {
-        if let file, let item {
+        if let file {
             if isPDF {
                 PDFReader(url: file, startPage: startPage, onPage: { page, count in
                     pageLabel = "Page \(page) of \(count)"
                     let fraction = count > 1 ? Double(page - 1) / Double(count) : 0
                     progress = fraction
-                    EbookStore.shared.save(itemId: item.id, location: String(page), progress: fraction)
+                    EbookStore.shared.save(itemId: itemId, location: String(page), progress: fraction)
                 }, onTap: toggleControls)
             } else {
                 EpubReader(
@@ -167,7 +168,7 @@ struct EbookReaderView: View {
         case "openLink":
             if let href = message["href"] as? String, let url = URL(string: href) { openURL(url) }
         case "error":
-            if item != nil, error == nil { error = message["message"] as? String }
+            if file != nil, error == nil { error = message["message"] as? String }
         default:
             break
         }
@@ -181,8 +182,8 @@ struct EbookReaderView: View {
                 .keyboardShortcut(.cancelAction)
             Spacer(minLength: 0)
             VStack(spacing: 1) {
-                Text(item?.title ?? "").font(.subheadline.weight(.semibold)).lineLimit(1)
-                if let author = item?.author { Text(author).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                if let author { Text(author).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
             }
             Spacer(minLength: 0)
             if !isPDF {
@@ -264,24 +265,26 @@ struct EbookReaderView: View {
     // MARK: Loading
 
     private func load() async {
-        do {
-            let loaded = try await APIClient.shared.item(itemId)
-            item = loaded
-            if let saved = EbookStore.shared.savedFile(for: loaded), !NetworkMonitor.shared.isOnline {
-                file = saved
-            } else {
-                do {
-                    file = try await EbookStore.shared.file(for: loaded)
-                } catch {
-                    // Offline or the server didn't answer: an older copy is better than nothing.
-                    guard let saved = EbookStore.shared.savedFile(for: loaded) else { throw error }
-                    file = saved
-                }
-            }
-            progress = EbookStore.shared.progress(itemId: itemId)
-        } catch {
-            self.error = error.localizedDescription
+        let store = EbookStore.shared
+        if let entry = store.saved[itemId] {
+            title = entry.title
+            author = entry.author
         }
+        // Offline, a saved copy opens at once, without waiting on the server.
+        if !NetworkMonitor.shared.isOnline, let saved = store.savedFile(itemId: itemId) {
+            file = saved
+        } else {
+            do {
+                let loaded = try await APIClient.shared.item(itemId)
+                title = loaded.title
+                author = loaded.author
+                file = try await store.file(for: loaded)
+            } catch {
+                // Offline or the server didn't answer: an older copy is better than nothing.
+                if let saved = store.savedFile(itemId: itemId) { file = saved } else { self.error = error.localizedDescription }
+            }
+        }
+        progress = store.progress(itemId: itemId)
     }
 }
 

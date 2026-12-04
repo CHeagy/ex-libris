@@ -189,7 +189,8 @@ final class DownloadManager {
         records[key] = nil
         progress[key] = nil
         trackFractions[key] = nil
-        if !records.values.contains(where: { $0.itemId == record.itemId }) {
+        if !records.values.contains(where: { $0.itemId == record.itemId }),
+           !EbookStore.shared.isSaved(itemId: record.itemId) { // a saved ebook shares the cover
             try? FileManager.default.removeItem(at: Self.coverURL(itemId: record.itemId))
         }
         save()

@@ -474,7 +474,9 @@ struct PlaylistView: View {
     }
 }
 
-/// A collection's books in order, with Play for the first one you haven't finished.
+/// A collection's books in order, with Play for the first one you haven't finished. With the
+/// "update" permission: edit its name and description, drag to reorder (on the iPhone, after tapping
+/// Edit) and take books out; with "delete", delete it.
 struct CollectionView: View {
     let collectionId: String
     @Environment(AppModel.self) private var model
@@ -482,9 +484,10 @@ struct CollectionView: View {
     @Environment(CollectionsModel.self) private var collections
     @Environment(Router.self) private var router
     @State private var collection: BookCollection?
+    /// The books as shown: moved at once when you drag, before the server confirms.
+    @State private var books: [LibraryItem] = []
     @State private var error: String?
-    @State private var renaming = false
-    @State private var newName = ""
+    @State private var editingDetails = false
     @State private var confirmDelete = false
 
     var body: some View {
@@ -500,15 +503,23 @@ struct CollectionView: View {
         .navigationTitle(collection?.name ?? "")
         .inlineTitle()
         .toolbar {
-            if collections.canEdit, collection != nil {
+            if collection != nil, collections.canEdit || collections.canDelete {
+                #if os(iOS)
+                if collections.canEdit, books.count > 1 {
+                    ToolbarItem(placement: .trailingBar) { EditButton() }
+                }
+                #endif
                 ToolbarItem(placement: .trailingBar) {
                     Menu {
-                        Button {
-                            newName = collection?.name ?? ""
-                            renaming = true
-                        } label: { Label("Rename…", systemImage: "pencil") }
-                        Button(role: .destructive) { confirmDelete = true } label: {
-                            Label("Delete Collection…", systemImage: "trash")
+                        if collections.canEdit {
+                            Button { editingDetails = true } label: {
+                                Label("Edit Details…", systemImage: "pencil")
+                            }
+                        }
+                        if collections.canDelete {
+                            Button(role: .destructive) { confirmDelete = true } label: {
+                                Label("Delete Collection…", systemImage: "trash")
+                            }
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
@@ -516,14 +527,13 @@ struct CollectionView: View {
                 }
             }
         }
-        .alert("Rename Collection", isPresented: $renaming) {
-            TextField("Name", text: $newName)
-            Button("Cancel", role: .cancel) {}
-            Button("Rename") {
-                let name = newName
-                Task {
-                    await collections.rename(collectionId, to: name)
-                    await load()
+        .sheet(isPresented: $editingDetails) {
+            if let collection {
+                CollectionDetailsSheet(name: collection.name, description: collection.description ?? "") { name, description in
+                    Task {
+                        await collections.update(collectionId, name: name, description: description)
+                        await load()
+                    }
                 }
             }
         }
@@ -543,13 +553,35 @@ struct CollectionView: View {
     }
 
     private func load() async {
-        do { collection = try await APIClient.shared.collection(collectionId) }
-        catch { if collection == nil { self.error = error.localizedDescription } }
+        do {
+            let loaded = try await APIClient.shared.collection(collectionId)
+            collection = loaded
+            books = loaded.bookList
+        } catch {
+            if collection == nil { self.error = error.localizedDescription }
+        }
+    }
+
+    private func remove(_ book: LibraryItem) {
+        books.removeAll { $0.id == book.id }
+        Task {
+            await collections.remove(bookId: book.id, from: collectionId)
+            await load()
+        }
+    }
+
+    private func move(from source: IndexSet, to destination: Int) {
+        books.move(fromOffsets: source, toOffset: destination)
+        let order = books.map(\.id)
+        Task {
+            await collections.reorder(collectionId, bookIds: order)
+            await load()
+        }
     }
 
     private func content(_ collection: BookCollection) -> some View {
-        let books = collection.bookList
         let next = books.first { model.progress(itemId: $0.id, episodeId: nil)?.isFinished != true }
+        let duration = books.compactMap(\.media.duration).reduce(0, +)
         return List {
             Section {
                 VStack(spacing: 12) {
@@ -557,7 +589,7 @@ struct CollectionView: View {
                         .frame(width: 180, height: 180)
                         .shadow(color: .black.opacity(0.2), radius: 10, y: 4)
                     Text(collection.name).font(.title2.bold()).multilineTextAlignment(.center)
-                    Text([books.count == 1 ? "1 book" : "\(books.count) books", collection.totalDuration.shortDuration]
+                    Text([books.count == 1 ? "1 book" : "\(books.count) books", duration.shortDuration]
                         .filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.subheadline).foregroundStyle(.secondary)
                     if let description = collection.description, !description.isEmpty {
@@ -584,16 +616,54 @@ struct CollectionView: View {
             Section {
                 ForEach(Array(books.enumerated()), id: \.element.id) { index, book in
                     let entry = Playlist.Entry(libraryItemId: book.id, episodeId: nil, libraryItem: book, episode: nil)
-                    PlaylistEntryRow(entry: entry, number: index + 1, onRemove: collections.canEdit ? {
-                        Task {
-                            await collections.remove(bookId: book.id, from: collection.id)
-                            await load()
-                        }
-                    } : nil)
+                    PlaylistEntryRow(entry: entry, number: index + 1,
+                                     onRemove: collections.canEdit ? { remove(book) } : nil)
                 }
+                .onMove(perform: collections.canEdit ? move : nil)
             }
         }
         .groupedListStyle()
+    }
+}
+
+/// A collection's name and description.
+private struct CollectionDetailsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State var name: String
+    @State var description: String
+    let onSave: (String, String) -> Void
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Name", text: $name)
+                Section("Description") {
+                    TextField("Description", text: $description, axis: .vertical)
+                        .lineLimit(3...10)
+                        .labelsHidden()
+                }
+            }
+            #if os(macOS)
+            .formStyle(.grouped)
+            #endif
+            .navigationTitle("Edit Collection")
+            .inlineTitle()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        onSave(name, description)
+                        dismiss()
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+        #if os(macOS)
+        .frame(minWidth: 420, minHeight: 300)
+        #endif
     }
 }
 

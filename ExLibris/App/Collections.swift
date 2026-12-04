@@ -3,7 +3,9 @@ import Observation
 import SwiftUI
 
 /// The selected library's collections, shared by the Lists screen and the "Add to Collection" menu.
-/// Making and changing collections needs an admin account (the server checks too).
+/// Making and changing collections needs the account's "update" permission, and deleting one its
+/// "delete" permission, as the server checks.
+/// Unlike a playlist, a collection stays when its last book is taken out.
 @MainActor
 @Observable
 final class CollectionsModel {
@@ -17,7 +19,8 @@ final class CollectionsModel {
 
     @ObservationIgnored private var libraryId: String?
 
-    var canEdit: Bool { AppModel.shared.isAdmin }
+    var canEdit: Bool { AppModel.shared.mayUpdate }
+    var canDelete: Bool { AppModel.shared.mayDelete }
 
     func load() async {
         let model = AppModel.shared
@@ -74,11 +77,22 @@ final class CollectionsModel {
         await load()
     }
 
-    func rename(_ id: String, to name: String) async {
+    func update(_ id: String, name: String, description: String) async {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return }
-        do { try await APIClient.shared.renameCollection(id, to: name) }
-        catch { PlayerManager.shared.errorMessage = "Couldn't rename the collection: \(error.localizedDescription)" }
+        do {
+            try await APIClient.shared.updateCollection(id, name: name,
+                                                        description: description.trimmingCharacters(in: .whitespacesAndNewlines))
+        } catch {
+            PlayerManager.shared.errorMessage = "Couldn't change the collection: \(error.localizedDescription)"
+        }
+        await load()
+    }
+
+    /// `bookIds` is the whole collection in its new order.
+    func reorder(_ id: String, bookIds: [String]) async {
+        do { try await APIClient.shared.reorderCollection(id, bookIds: bookIds) }
+        catch { PlayerManager.shared.errorMessage = "Couldn't reorder the collection: \(error.localizedDescription)" }
         await load()
     }
 
@@ -123,6 +137,7 @@ struct AddToCollectionMenu: View {
         } label: {
             Label("Add to Collection", systemImage: "rectangle.stack.badge.plus")
         }
+        .task { if !collections.loaded { await collections.load() } }
     }
 }
 

@@ -10,17 +10,17 @@ struct HomeView: View {
 
     var body: some View {
         let visible = shelves.filter { !$0.items.isEmpty }
-        let hasDownloads = !downloads.completed.isEmpty
+        let hasDownloads = !downloads.completed.isEmpty || !EbookStore.shared.saved.isEmpty
         let serverFailed = error != nil && visible.isEmpty
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 28) {
                 if !network.isOnline {
                     OfflineBanner(message: hasDownloads
-                                  ? "Your downloaded titles are below and play without a connection."
-                                  : "Nothing is downloaded yet. Download titles to listen without a connection.")
+                                  ? "Your downloaded titles are below and work without a connection."
+                                  : "Nothing is downloaded yet. Download titles to listen or read without a connection.")
                 } else if serverFailed && hasDownloads {
                     OfflineBanner(title: "Can't reach your server",
-                                  message: "Your downloaded titles are below and play without it.")
+                                  message: "Your downloaded titles are below and work without it.")
                 }
                 // Downloads come first whenever the server's shelves aren't here: offline, still
                 // connecting, or the server failing. They always play.
@@ -143,13 +143,16 @@ struct OfflineBanner: View {
     }
 }
 
-/// Downloaded titles as a Home row, so they're one tap away with no connection.
+/// Downloaded titles and saved e-books as a Home row, so they're one tap away with no connection.
 private struct DownloadedShelf: View {
     @Environment(DownloadManager.self) private var downloads
     @Environment(PlayerManager.self) private var player
+    @Environment(AppModel.self) private var model
 
     var body: some View {
-        if !downloads.completed.isEmpty {
+        // A book saved both ways is shown once, as the audio download.
+        let ebooks = EbookStore.shared.savedList.filter { !downloads.hasAnyDownload(itemId: $0.itemId) }
+        if !downloads.completed.isEmpty || !ebooks.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Downloaded").font(.title3.bold()).padding(.horizontal)
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -176,6 +179,28 @@ private struct DownloadedShelf: View {
                             .contextMenu {
                                 ItemMenuItems(itemId: record.itemId, episodeId: record.episodeId,
                                               isPodcast: record.episodeId != nil, inSeries: !(record.series?.isEmpty ?? true))
+                            }
+                        }
+                        ForEach(ebooks) { book in
+                            Button {
+                                model.readingItemId = book.itemId
+                            } label: {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    CoverView(itemId: book.itemId)
+                                        .overlay(alignment: .topTrailing) {
+                                            Image(systemName: "checkmark.circle.fill")
+                                                .symbolRenderingMode(.palette)
+                                                .foregroundStyle(.white, Color.accentColor)
+                                                .font(.title3).padding(6)
+                                        }
+                                    Text(book.title.isEmpty ? "E-book" : book.title).font(.subheadline.weight(.semibold)).lineLimit(2)
+                                    Text(book.author ?? " ").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .frame(width: 140)
+                            .contextMenu {
+                                ItemMenuItems(itemId: book.itemId, isPodcast: false, ebookFormat: book.format, hasAudio: book.hasAudio ?? false)
                             }
                         }
                     }

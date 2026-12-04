@@ -109,6 +109,8 @@ private struct PlaylistOrderBody: Encodable { let items: [PlaylistItemRef] }
 
 private struct BookIdBody: Encodable { let id: String }
 private struct NameBody: Encodable { let name: String }
+private struct CollectionDetailsBody: Encodable { let name: String; let description: String }
+private struct CollectionOrderBody: Encodable { let books: [String] }
 
 // MARK: - Endpoints
 
@@ -198,8 +200,14 @@ extension APIClient {
         try await send("DELETE", "api/collections/\(id)/book/\(bookId)")
     }
 
-    func renameCollection(_ id: String, to name: String) async throws {
-        try await send("PATCH", "api/collections/\(id)", body: NameBody(name: name))
+    /// An empty description clears it.
+    func updateCollection(_ id: String, name: String, description: String) async throws {
+        try await send("PATCH", "api/collections/\(id)", body: CollectionDetailsBody(name: name, description: description))
+    }
+
+    /// `bookIds` is every book in the collection, in the new order.
+    func reorderCollection(_ id: String, bookIds: [String]) async throws {
+        try await send("PATCH", "api/collections/\(id)", body: CollectionOrderBody(books: bookIds))
     }
 
     func deleteCollection(_ id: String) async throws {
