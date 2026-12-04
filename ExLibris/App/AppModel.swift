@@ -86,6 +86,7 @@ final class AppModel {
         progressByKey = [:]
         BookmarkStore.shared.reset()
         CollectionsModel.shared.reset()
+        PlaylistsModel.shared.reset()
         ResponseCache.shared.removeAll()
         NotificationCenter.default.post(name: .exLibrisAuthChanged, object: nil)
     }
@@ -106,12 +107,14 @@ final class AppModel {
         }
         NotificationCenter.default.post(name: .exLibrisLibrariesChanged, object: nil)
         Task { await CollectionsModel.shared.load() }
+        Task { await PlaylistsModel.shared.load() }
     }
 
     func selectLibrary(_ id: String) {
         selectedLibraryId = id
         UserDefaults.standard.set(id, forKey: "selectedLibraryId")
         Task { await CollectionsModel.shared.load() }
+        Task { await PlaylistsModel.shared.load() }
     }
 
     // MARK: Progress
@@ -194,6 +197,27 @@ final class AppModel {
 
     func setFinished(itemId: String, episodeId: String?, finished: Bool) async throws {
         try await api.setFinished(itemId: itemId, episodeId: episodeId, finished: finished)
+        await refreshProgress()
+        NotificationCenter.default.post(name: .exLibrisProgressChanged, object: nil)
+    }
+
+    /// Whether Continue Listening (on Home, in CarPlay and for Siri) should leave this out.
+    func isHiddenFromContinueListening(itemId: String, episodeId: String?) -> Bool {
+        serverProgress(itemId: itemId, episodeId: episodeId)?.hideFromContinueListening == true
+    }
+
+    /// The server's items-in-progress list, without the ones hidden from Continue Listening (the
+    /// server leaves them in that list; only Home's row skips them).
+    func continueListening(_ items: [LibraryItem]) -> [LibraryItem] {
+        items.filter { !isHiddenFromContinueListening(itemId: $0.id, episodeId: $0.recentEpisode?.id) }
+    }
+
+    /// Takes a started book or episode off Continue Listening without touching its progress.
+    /// Listening to it again brings it back (the server does that when the position changes).
+    func hideFromContinueListening(itemId: String, episodeId: String?) async throws {
+        await refreshProgress()
+        guard let id = serverProgress(itemId: itemId, episodeId: episodeId)?.id else { return }
+        try await api.hideFromContinueListening(progressId: id)
         await refreshProgress()
         NotificationCenter.default.post(name: .exLibrisProgressChanged, object: nil)
     }

@@ -145,7 +145,7 @@ struct BookQuery: EntityStringQuery {
     /// What Siri listens for by name: books in progress and books on the phone.
     @MainActor
     func suggestedEntities() async throws -> [BookEntity] {
-        var books = ((try? await APIClient.shared.itemsInProgress()) ?? [])
+        var books = AppModel.shared.continueListening((try? await APIClient.shared.itemsInProgress()) ?? [])
             .filter { !$0.isPodcast }
             .map(BookEntity.init)
         for record in DownloadManager.shared.completed where record.episodeId == nil && !books.contains(where: { $0.id == record.itemId }) {

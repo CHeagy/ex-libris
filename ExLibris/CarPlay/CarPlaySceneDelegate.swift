@@ -69,6 +69,10 @@ final class CarPlayController: NSObject {
         observers.append(center.addObserver(forName: .exLibrisDownloadsChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { Task { await self?.refreshContinue() } }
         })
+        // Finished, reset or hidden from Continue Listening on the phone.
+        observers.append(center.addObserver(forName: .exLibrisProgressChanged, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { Task { await self?.refreshContinue() } }
+        })
         observers.append(center.addObserver(forName: .exLibrisBookmarksChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.updateNowPlayingButtons() }
         })
@@ -149,7 +153,7 @@ final class CarPlayController: NSObject {
     private func showContinue(_ items: [LibraryItem]) {
         continueTemplate.emptyViewTitleVariants = ["Nothing in progress"]
         continueTemplate.emptyViewSubtitleVariants = ["Books and episodes you've started will show up here."]
-        let rows = items.prefix(maxItems).map { item -> CPListItem in
+        let rows = AppModel.shared.continueListening(items).prefix(maxItems).map { item -> CPListItem in
             if let episode = item.recentEpisode {
                 return listItem(for: item, episode: episode)
             }

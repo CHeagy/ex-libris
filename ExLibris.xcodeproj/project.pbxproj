@@ -12,6 +12,7 @@
 		04BB73900BDCB3A67CDF0A7C /* AccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB2DC75E3B74BA81E0B89A83 /* AccountViews.swift */; };
 		04CE149F8A553D67CF959628 /* DownloadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DF628249A19794C47441275 /* DownloadManager.swift */; };
 		056639C8A37506BEA90C9B9A /* BrowseViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58E506AACCD948347705E3D1 /* BrowseViews.swift */; };
+		05B056AFCB7AB2017AFEAC76 /* Playlists.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E329FB8157BF653BAB5BE8B /* Playlists.swift */; };
 		0645E3340E3E4F1B7D1A7DD0 /* AdminViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B83D4A7141676CA92076A208 /* AdminViews.swift */; };
 		0899568069CC2D8B4F4738C0 /* ResponseCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F23A3195215A9F9C798F334B /* ResponseCache.swift */; };
 		1096204017707262156B977A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A63A1A0C80756C35035C5D2E /* PrivacyInfo.xcprivacy */; };
@@ -37,6 +38,7 @@
 		479B2179D628232B7883564D /* NowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE63C1968466341C5F1337BD /* NowPlayingView.swift */; };
 		4CB66FC0FD93B1B34A84ABC7 /* ListeningIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD13D24B3DAA97CC0B29FFB /* ListeningIntents.swift */; };
 		5080289D8A3DEB9236612034 /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410CF2169818B51F2CCA8BF8 /* Router.swift */; };
+		53E5590365DE026AC0F1EDAE /* Playlists.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E329FB8157BF653BAB5BE8B /* Playlists.swift */; };
 		5C9564A960FC50F12B4B1050 /* Bookmarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A33DD5C5F02CDD23207DE50 /* Bookmarks.swift */; };
 		5CAD4B4B3EB8661F8873DF9E /* ImageCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB0EBE69308CF09DFEC89E3 /* ImageCache.swift */; };
 		61DBA2B10C9D93D825E2AAA6 /* DownloadsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8223DF17353FDAA8C0E09FF3 /* DownloadsView.swift */; };
@@ -147,6 +149,7 @@
 		72EFFF664DD9A026A50C78D0 /* MacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacApp.swift; sourceTree = "<group>"; };
 		7B52A4DBD4AA6D8B8CCC7C1F /* SeriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeriesView.swift; sourceTree = "<group>"; };
 		7D551AA700BC2D07BE72B344 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		7E329FB8157BF653BAB5BE8B /* Playlists.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playlists.swift; sourceTree = "<group>"; };
 		8223DF17353FDAA8C0E09FF3 /* DownloadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsView.swift; sourceTree = "<group>"; };
 		83AC2D6B4D675FD7C681D2A8 /* Collections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Collections.swift; sourceTree = "<group>"; };
 		85083727EF12409F11549BDF /* AppIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIcon.swift; sourceTree = "<group>"; };
@@ -238,6 +241,7 @@
 				8D5A02C477963D83A7D67B2F /* ExLibrisApp.swift */,
 				BCE584C8969E6FBD940F4996 /* NetworkMonitor.swift */,
 				E9A12868C12D91DE1623E389 /* Platform.swift */,
+				7E329FB8157BF653BAB5BE8B /* Playlists.swift */,
 				410CF2169818B51F2CCA8BF8 /* Router.swift */,
 			);
 			path = App;
@@ -589,6 +593,7 @@
 				909592EE00C9589B040BC704 /* Platform.swift in Sources */,
 				CE76CEAF6E4F75AD0DC1EFCF /* PlaybackIntents.swift in Sources */,
 				DA48B6A510067D693A9CC1E3 /* PlayerManager.swift in Sources */,
+				53E5590365DE026AC0F1EDAE /* Playlists.swift in Sources */,
 				AF7A9301FCA4C1B8AFC4F346 /* ResponseCache.swift in Sources */,
 				B1A908EF703DC8F7EF68A813 /* Router.swift in Sources */,
 				20C6C59FDE3BF622D247C2CF /* SeriesView.swift in Sources */,
@@ -636,6 +641,7 @@
 				C59886717F2D3DC0C00F4385 /* NowPlayingView.swift in Sources */,
 				A3012EB6884EFE5A29585EB5 /* Platform.swift in Sources */,
 				3FFD74541DFA672DE6FE6BE5 /* PlayerManager.swift in Sources */,
+				05B056AFCB7AB2017AFEAC76 /* Playlists.swift in Sources */,
 				0899568069CC2D8B4F4738C0 /* ResponseCache.swift in Sources */,
 				5080289D8A3DEB9236612034 /* Router.swift in Sources */,
 				BB6AD4A8FED45E36C0EFCA71 /* SeriesView.swift in Sources */,

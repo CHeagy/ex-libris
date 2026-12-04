@@ -59,6 +59,7 @@ extension View {
             .environment(Router.shared)
             .environment(BookmarkStore.shared)
             .environment(CollectionsModel.shared)
+            .environment(PlaylistsModel.shared)
     }
 
     /// Start-up and reconnect work. Attach to the main window only.
@@ -119,6 +120,7 @@ struct MainTabView: View {
         }
         .playerErrorAlert(player)
         .newCollectionPrompt()
+        .newPlaylistPrompt()
     }
 }
 #endif

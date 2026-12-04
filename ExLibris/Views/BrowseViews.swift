@@ -18,7 +18,6 @@ private struct BrowseState<Element> {
 private enum BrowseCache {
     static var series: [String: [SeriesSummary]] = [:]
     static var authors: [String: [AuthorSummary]] = [:]
-    static var playlists: [String: [Playlist]] = [:]
 }
 
 private func matches(_ name: String, _ query: String) -> Bool {
@@ -217,13 +216,14 @@ struct AuthorsGridView: View {
 struct ListsGridView: View {
     @Environment(AppModel.self) private var model
     @Environment(CollectionsModel.self) private var collections
+    @Environment(PlaylistsModel.self) private var playlists
     let query: String
-    @State private var state = BrowseState<Playlist>()
 
     var body: some View {
         let shownCollections = collections.collections.filter { matches($0.name, query) }
-        let shownPlaylists = state.items.filter { matches($0.name, query) }
-        let both = !collections.collections.isEmpty && !state.items.isEmpty
+        let shownPlaylists = playlists.playlists.filter { matches($0.name, query) }
+        let both = !collections.collections.isEmpty && !playlists.playlists.isEmpty
+        let loaded = playlists.loaded && collections.loaded
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 if !shownCollections.isEmpty {
@@ -245,11 +245,9 @@ struct ListsGridView: View {
             }
             .padding()
             BrowseStatus(isEmpty: shownCollections.isEmpty && shownPlaylists.isEmpty,
-                         isLoading: state.isLoading, loaded: state.loaded && collections.loaded, error: state.error,
+                         isLoading: !loaded, loaded: loaded, error: playlists.error,
                          query: query, emptyTitle: "No Lists", emptyIcon: "list.bullet.rectangle",
-                         emptyMessage: collections.canEdit
-                            ? "Start a collection from any book's menu with Add to Collection. Playlists you make in the Audiobookshelf web app show up here too."
-                            : "Collections and the playlists you make in the Audiobookshelf web app show up here.")
+                         emptyMessage: emptyMessage)
         }
         .refreshable { await load() }
         .task(id: model.selectedLibrary?.id) { await load() }
@@ -278,22 +276,18 @@ struct ListsGridView: View {
         .buttonStyle(.plain)
     }
 
+    private var emptyMessage: String {
+        if model.selectedLibrary?.isPodcastLibrary == true {
+            return "Start a playlist from any episode's menu with Add to Playlist."
+        }
+        return collections.canEdit
+            ? "Start a playlist or a collection from any book's menu with Add to Playlist or Add to Collection."
+            : "Start a playlist from any book's menu with Add to Playlist. Collections shared with you show up here too."
+    }
+
     private func load() async {
-        guard let library = model.selectedLibrary else { return }
-        if state.items.isEmpty, let cached = BrowseCache.playlists[library.id] {
-            state.items = cached
-            state.loaded = true
-        }
-        state.isLoading = state.items.isEmpty && collections.collections.isEmpty
-        defer { state.isLoading = false; state.loaded = true }
         async let collectionsLoad: Void = collections.load()
-        do {
-            state.items = try await APIClient.shared.playlists(libraryId: library.id)
-            BrowseCache.playlists[library.id] = state.items
-            state.error = nil
-        } catch {
-            if state.items.isEmpty { state.error = error.localizedDescription }
-        }
+        await playlists.load()
         await collectionsLoad
     }
 }
@@ -324,12 +318,21 @@ struct PlaylistArtwork: View {
 }
 
 /// One playlist: its artwork, a Play button for the next unfinished item, and the items in order.
+/// Rename or delete it from the toolbar; swipe or use the menu to take items out; drag to reorder
+/// (on the iPhone, after tapping Edit).
 struct PlaylistView: View {
     let playlistId: String
     @Environment(AppModel.self) private var model
     @Environment(PlayerManager.self) private var player
+    @Environment(PlaylistsModel.self) private var playlists
+    @Environment(Router.self) private var router
     @State private var playlist: Playlist?
+    /// The items as shown: moved at once when you drag, before the server confirms.
+    @State private var entries: [Playlist.Entry] = []
     @State private var error: String?
+    @State private var renaming = false
+    @State private var newName = ""
+    @State private var confirmDelete = false
 
     var body: some View {
         Group {
@@ -343,29 +346,97 @@ struct PlaylistView: View {
         }
         .navigationTitle(playlist?.name ?? "")
         .inlineTitle()
+        .toolbar {
+            if playlist != nil {
+                #if os(iOS)
+                if entries.count > 1 {
+                    ToolbarItem(placement: .trailingBar) { EditButton() }
+                }
+                #endif
+                ToolbarItem(placement: .trailingBar) {
+                    Menu {
+                        Button {
+                            newName = playlist?.name ?? ""
+                            renaming = true
+                        } label: { Label("Rename…", systemImage: "pencil") }
+                        Button(role: .destructive) { confirmDelete = true } label: {
+                            Label("Delete Playlist…", systemImage: "trash")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                }
+            }
+        }
+        .alert("Rename Playlist", isPresented: $renaming) {
+            TextField("Name", text: $newName)
+            Button("Cancel", role: .cancel) {}
+            Button("Rename") {
+                let name = newName
+                Task {
+                    await playlists.rename(playlistId, to: name)
+                    await load()
+                }
+            }
+        }
+        .confirmationDialog("Delete \(playlist?.name ?? "this playlist")?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete Playlist", role: .destructive) {
+                Task {
+                    await playlists.delete(playlistId)
+                    router.pop()
+                }
+            }
+        } message: {
+            Text("The books and episodes stay in your library, with their progress.")
+        }
         .task { await load() }
         .onReceive(NotificationCenter.default.publisher(for: .exLibrisProgressChanged)) { _ in Task { await load() } }
+        .onChange(of: playlists.playlists) { Task { await load() } }
     }
 
     private func load() async {
-        do { playlist = try await APIClient.shared.playlist(playlistId) }
-        catch { if playlist == nil { self.error = error.localizedDescription } }
+        do {
+            let loaded = try await APIClient.shared.playlist(playlistId)
+            playlist = loaded
+            entries = loaded.entries
+        } catch {
+            if playlist == nil { self.error = error.localizedDescription }
+        }
+    }
+
+    private func remove(_ entry: Playlist.Entry) {
+        let wasLast = entries.count == 1
+        entries.removeAll { $0.id == entry.id }
+        Task {
+            await playlists.remove(entry.ref, from: playlistId)
+            // The server deletes a playlist when its last item goes.
+            if wasLast { router.pop() } else { await load() }
+        }
+    }
+
+    private func move(from source: IndexSet, to destination: Int) {
+        entries.move(fromOffsets: source, toOffset: destination)
+        let order = entries.map(\.ref)
+        Task {
+            await playlists.reorder(playlistId, items: order)
+            await load()
+        }
     }
 
     /// The first item that isn't finished, so Play picks up where you are in the list.
     private func nextUp(_ playlist: Playlist) -> Playlist.Entry? {
-        playlist.entries.first { model.progress(itemId: $0.libraryItemId, episodeId: $0.episodeId)?.isFinished != true }
+        entries.first { model.progress(itemId: $0.libraryItemId, episodeId: $0.episodeId)?.isFinished != true }
     }
 
     private func content(_ playlist: Playlist) -> some View {
         List {
             Section {
                 VStack(spacing: 12) {
-                    PlaylistArtwork(itemIds: playlist.entries.map(\.libraryItemId), cornerRadius: 12)
+                    PlaylistArtwork(itemIds: entries.map(\.libraryItemId), cornerRadius: 12)
                         .frame(width: 180, height: 180)
                         .shadow(color: .black.opacity(0.2), radius: 10, y: 4)
                     Text(playlist.name).font(.title2.bold()).multilineTextAlignment(.center)
-                    Text([playlist.entries.count == 1 ? "1 item" : "\(playlist.entries.count) items",
+                    Text([entries.count == 1 ? "1 item" : "\(entries.count) items",
                           playlist.totalDuration.shortDuration].filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.subheadline).foregroundStyle(.secondary)
                     if let description = playlist.description, !description.isEmpty {
@@ -391,9 +462,12 @@ struct PlaylistView: View {
             }
 
             Section {
-                ForEach(Array(playlist.entries.enumerated()), id: \.element.id) { index, entry in
-                    PlaylistEntryRow(entry: entry, number: index + 1)
+                ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                    PlaylistEntryRow(entry: entry, number: index + 1, removeLabel: "Remove from Playlist") {
+                        remove(entry)
+                    }
                 }
+                .onMove(perform: move)
             }
         }
         .groupedListStyle()
@@ -530,7 +604,9 @@ private struct PlaylistEntryRow: View {
     @Environment(Router.self) private var router
     let entry: Playlist.Entry
     let number: Int
-    /// Offered in the menu when set: "Remove from Collection".
+    /// What the menu calls `onRemove`.
+    var removeLabel = "Remove from Collection"
+    /// Offered in the menu and as a swipe when set.
     var onRemove: (() -> Void)? = nil
 
     var body: some View {
@@ -581,7 +657,7 @@ private struct PlaylistEntryRow: View {
                               || !(entry.libraryItem?.media.metadata.seriesName ?? "").isEmpty)
             if let onRemove {
                 Button(role: .destructive, action: onRemove) {
-                    Label("Remove from Collection", systemImage: "minus.circle")
+                    Label(removeLabel, systemImage: "minus.circle")
                 }
             }
         }

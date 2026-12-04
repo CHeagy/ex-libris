@@ -212,6 +212,8 @@ struct MediaProgress: Decodable {
     let currentTime: Double
     let isFinished: Bool
     let lastUpdate: Double?
+    /// Taken off Continue Listening with "Hide from Continue Listening". Nil for progress made locally.
+    var hideFromContinueListening: Bool? = nil
 
     var key: String { MediaProgress.key(libraryItemId, episodeId) }
     static func key(_ itemId: String, _ episodeId: String?) -> String {

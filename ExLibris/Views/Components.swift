@@ -132,6 +132,9 @@ struct ItemMenuItems: View {
                     Label("View Series", systemImage: "books.vertical")
                 }
             }
+            if canAddToPlaylist {
+                AddToPlaylistMenu(item: PlaylistItemRef(libraryItemId: itemId, episodeId: episodeId))
+            }
             if !isPodcast, model.isAdmin {
                 AddToCollectionMenu(bookId: itemId)
             }
@@ -165,6 +168,17 @@ struct ItemMenuItems: View {
                     Label(finished ? "Mark as Not Finished" : "Mark as Finished",
                           systemImage: finished ? "arrow.uturn.backward.circle" : "checkmark.circle")
                 }
+                if let progress, !progress.isFinished, progress.currentTime > 0, !isCurrent,
+                   !model.isHiddenFromContinueListening(itemId: itemId, episodeId: episodeId) {
+                    Button {
+                        Task {
+                            do { try await model.hideFromContinueListening(itemId: itemId, episodeId: episodeId) }
+                            catch { player.errorMessage = "Couldn't hide it from Continue Listening: \(error.localizedDescription)" }
+                        }
+                    } label: {
+                        Label("Hide from Continue Listening", systemImage: "eye.slash")
+                    }
+                }
                 if progress != nil && !isCurrent {
                     Button(role: .destructive) {
                         Task { try? await model.resetProgress(itemId: itemId, episodeId: episodeId) }
@@ -174,6 +188,12 @@ struct ItemMenuItems: View {
                 }
             }
         }
+    }
+
+    /// Playlists hold books in a book library and episodes in a podcast library, not whole podcasts.
+    private var canAddToPlaylist: Bool {
+        guard let library = model.selectedLibrary else { return false }
+        return library.isPodcastLibrary ? (isPodcast && episodeId != nil) : !isPodcast
     }
 
     private func navigate(_ route: Route) {

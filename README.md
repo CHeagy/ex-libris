@@ -13,7 +13,8 @@ It streams books and podcast episodes, syncs progress both ways with the server,
   - Filter books by progress (in progress, not started, finished), genre or narrator from the filter button. Genres stored as one string ("Action & Adventure, Fantasy") are split into single genres. Tap a filter above the list to remove it.
   - Series: each series with its first covers fanned out, its book count and how many you've finished.
   - Authors: every author with their photo (or initials) and book count.
-  - Lists: the library's **collections** (shared with everyone who can see the library) and your playlists. Each page has a Play button that starts the first unfinished item. Admins can start a collection, or add and remove books, from any book's menu with **Add to Collection**; rename or delete one from its page. Make and edit playlists in the web app.
+  - Lists: the library's **collections** (shared with everyone who can see the library) and your playlists. Each page has a Play button that starts the first unfinished item. Admins can start a collection, or add and remove books, from any book's menu with **Add to Collection**; rename or delete one from its page.
+  - Playlists are your own. Start one, or add and remove items, from any book's or episode's menu with **Add to Playlist** (choose a playlist again to take the item out). On a playlist's page, swipe an item to remove it, drag to reorder (on the iPhone, tap Edit first), and rename or delete the playlist from the … menu. Removing the last item deletes the playlist, as on the server. In podcast libraries, playlists hold episodes.
   - Podcast libraries show Podcasts and Lists only (podcasts can't be in collections).
 - Item page: cover, author, narrator, series, description, your bookmarks, a chapter list you can tap to jump to, mark finished or unfinished, and podcast episode lists.
 - Player: per-chapter scrubber, time left in the book, ±skip, previous/next chapter, speed from 0.75× to 2×, sleep timer (minutes or end of chapter), and AirPlay/Bluetooth output picker.
@@ -22,7 +23,7 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 - Background audio, lock-screen and Control Center controls, headphone buttons, and recovery after phone-call interruptions.
 - Progress syncs to the server every 15 s while playing, plus on pause, on backgrounding and when playback stops. Listening time shows up in your Audiobookshelf stats.
 - **Offline downloads:** download books or podcast episodes from the item page or a long-press menu. Downloaded titles get a checkmark on their cover. Manage them under Settings → Downloads → Downloaded Titles. When you're offline, Home shows a Downloaded row. Downloads keep going when the app is closed and wait for Wi-Fi unless you allow cellular (Settings → Downloads). Downloaded items always play from the phone. With no connection, progress is saved on the phone and sent to the server once you're back online, unless the server already has a newer position from another device.
-- **Shortcuts:** long-press any book, episode, download or the mini player to Play, View Book, View Author, View Series, Download or Remove, Mark as Finished, or Reset Progress. The Now Playing screen has the same options in its "…" menu, and tapping the title or author there opens their page.
+- **Shortcuts:** long-press any book, episode, download or the mini player to Play, View Book, View Author, View Series, Add to Playlist, Download or Remove, Mark as Finished, Hide from Continue Listening, or Reset Progress. Hiding takes a started book off Continue Listening on Home, in CarPlay and for Siri without touching its progress; it comes back once you listen to it again. The Now Playing screen has the same options in its "…" menu, and tapping the title or author there opens their page.
 - **Author and series pages:** an author's photo, bio and books, and a series' books in reading order. On a book's page, tap the author or series name to open them.
 - **Appearance:** System, Light or Dark (Settings → Appearance).
 - **Account:** change your password under Settings → Account. Other devices signed in to your account have to sign in again afterwards.
@@ -101,6 +102,7 @@ If Xcode reports that the provisioning profile doesn't include `com.apple.develo
 | `ExLibris/API/ImageCache.swift` | Authenticated cover loading with memory and disk cache |
 | `ExLibris/App/AppModel.swift` | Sign-in state, libraries, progress (shared by phone and CarPlay) |
 | `ExLibris/App/Bookmarks.swift` | Bookmarks: server calls, and changes kept on the device until they're sent |
+| `ExLibris/App/Playlists.swift` | Your playlists in the selected library, the Add to Playlist menu and the New Playlist prompt |
 | `ExLibris/App/AppIcon.swift` | App icon choices and the picker in Settings |
 | `ExLibris/Player/PlayerManager.swift` | AVPlayer, multi-file books, Now Playing info, remote commands, sync, sleep timer |
 | `ExLibris/CarPlay/CarPlaySceneDelegate.swift` | CarPlay scene and templates |

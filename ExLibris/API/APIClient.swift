@@ -324,6 +324,13 @@ final class APIClient {
         try await send("DELETE", "api/me/progress/\(id)")
     }
 
+    /// Takes a book or episode off Continue Listening and keeps its progress. The server shows it
+    /// again by itself once its position changes (you listen to it again).
+    /// It's a GET on the server; its answer is the account (with its API token), so it isn't cached.
+    func hideFromContinueListening(progressId: String) async throws {
+        _ = try await data("GET", "api/me/progress/\(progressId)/remove-from-continue-listening")
+    }
+
     func personalized(libraryId: String) async throws -> [HomeShelf] {
         try await get("api/libraries/\(libraryId)/personalized", query: ["limit": "12"], as: LossyArray<HomeShelf>.self).elements
     }

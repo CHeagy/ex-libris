@@ -54,6 +54,7 @@ struct MacMainView: View {
         .sheet(isPresented: $model.isNowPlayingPresented) { NowPlayingView() }
         .playerErrorAlert(player)
         .newCollectionPrompt()
+        .newPlaylistPrompt()
     }
 }
 

@@ -89,6 +89,24 @@ private struct NewCollectionBody: Encodable {
     let books: [String]
 }
 
+/// A book, or an episode of a podcast, as playlists name them.
+struct PlaylistItemRef: Encodable, Hashable {
+    let libraryItemId: String
+    let episodeId: String?
+}
+
+extension Playlist.Entry {
+    var ref: PlaylistItemRef { PlaylistItemRef(libraryItemId: libraryItemId, episodeId: episodeId) }
+}
+
+private struct NewPlaylistBody: Encodable {
+    let libraryId: String
+    let name: String
+    let items: [PlaylistItemRef]
+}
+
+private struct PlaylistOrderBody: Encodable { let items: [PlaylistItemRef] }
+
 private struct BookIdBody: Encodable { let id: String }
 private struct NameBody: Encodable { let name: String }
 
@@ -125,6 +143,35 @@ extension APIClient {
 
     func playlist(_ id: String) async throws -> Playlist {
         try await get("api/playlists/\(id)")
+    }
+
+    /// Playlists hold books in a book library and episodes in a podcast library, never whole podcasts.
+    func createPlaylist(libraryId: String, name: String, first: PlaylistItemRef) async throws {
+        try await send("POST", "api/playlists", body: NewPlaylistBody(libraryId: libraryId, name: name, items: [first]))
+    }
+
+    func addToPlaylist(_ id: String, _ item: PlaylistItemRef) async throws {
+        try await send("POST", "api/playlists/\(id)/item", body: item)
+    }
+
+    /// The server deletes a playlist when its last item is taken out.
+    func removeFromPlaylist(_ id: String, _ item: PlaylistItemRef) async throws {
+        let path = item.episodeId.map { "api/playlists/\(id)/item/\(item.libraryItemId)/\($0)" }
+            ?? "api/playlists/\(id)/item/\(item.libraryItemId)"
+        try await send("DELETE", path)
+    }
+
+    func renamePlaylist(_ id: String, to name: String) async throws {
+        try await send("PATCH", "api/playlists/\(id)", body: NameBody(name: name))
+    }
+
+    /// `items` must be every item in the playlist, in the new order.
+    func reorderPlaylist(_ id: String, items: [PlaylistItemRef]) async throws {
+        try await send("PATCH", "api/playlists/\(id)", body: PlaylistOrderBody(items: items))
+    }
+
+    func deletePlaylist(_ id: String) async throws {
+        try await send("DELETE", "api/playlists/\(id)")
     }
 
     // MARK: Collections
