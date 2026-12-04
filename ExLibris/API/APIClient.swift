@@ -371,6 +371,13 @@ final class APIClient {
         ))
     }
 
+    /// Saves your place in a book's ebook. Leaves the audio position alone.
+    func updateEbookProgress(itemId: String, location: String, progress: Double) async throws {
+        struct Body: Encodable { let ebookLocation: String; let ebookProgress: Double }
+        try await send("PATCH", "api/me/progress/\(itemId)",
+                       body: Body(ebookLocation: location, ebookProgress: min(1, max(0, progress))))
+    }
+
     func coverURL(itemId: String, width: Int = 600) throws -> URL {
         try url("api/items/\(itemId)/cover", query: ["width": "\(width)", "format": "jpeg"])
     }

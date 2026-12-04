@@ -266,6 +266,9 @@ struct MediaProgress: Decodable {
     let lastUpdate: Double?
     /// Taken off Continue Listening with "Hide from Continue Listening". Nil for progress made locally.
     var hideFromContinueListening: Bool? = nil
+    /// Where you are in the book's EPUB (a CFI) or PDF (a page number), and how far through it.
+    var ebookLocation: String? = nil
+    var ebookProgress: Double? = nil
 
     var key: String { MediaProgress.key(libraryItemId, episodeId) }
     static func key(_ itemId: String, _ episodeId: String?) -> String {

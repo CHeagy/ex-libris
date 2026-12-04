@@ -44,6 +44,7 @@ enum AppLifecycle {
         await BookmarkStore.shared.flush()
         await LocalProgressStore.shared.flushPending()
         await AppModel.shared.bootstrap()
+        await EbookStore.shared.flushPending()
         await DownloadManager.shared.resumeIncomplete()
         await AppModel.shared.warmOfflineCache()
     }
@@ -117,6 +118,10 @@ struct MainTabView: View {
         }
         .sheet(isPresented: $model.isNowPlayingPresented) {
             NowPlayingView()
+        }
+        .fullScreenCover(isPresented: Binding(get: { model.readingItemId != nil },
+                                              set: { if !$0 { model.readingItemId = nil } })) {
+            if let id = model.readingItemId { EbookReaderView(itemId: id).appEnvironment() }
         }
         .playerErrorAlert(player)
         .newCollectionPrompt()

@@ -19,8 +19,9 @@ struct ItemCard: View {
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(.regularMaterial, in: Capsule())
                             .padding(6)
-                    } else if let progress, progress.progress > 0 {
-                        ProgressBar(value: progress.progress).padding(6)
+                    } else if let progress, max(progress.progress, progress.ebookProgress ?? 0) > 0 {
+                        // A book you're reading rather than listening to shows how far you've read.
+                        ProgressBar(value: max(progress.progress, progress.ebookProgress ?? 0)).padding(6)
                     }
                 }
                 .overlay(alignment: .topTrailing) {
@@ -81,7 +82,8 @@ struct ItemLink: View {
         .buttonStyle(.plain)
         .contextMenu {
             ItemMenuItems(itemId: item.id, episodeId: item.recentEpisode?.id, isPodcast: item.isPodcast,
-                          inSeries: !(item.media.metadata.seriesName ?? "").isEmpty || !(item.media.metadata.series?.items.isEmpty ?? true))
+                          inSeries: !(item.media.metadata.seriesName ?? "").isEmpty || !(item.media.metadata.series?.items.isEmpty ?? true),
+                          ebookFormat: item.media.ebookKind, hasAudio: item.isPodcast || item.media.hasAudio)
         }
     }
 }
@@ -100,13 +102,23 @@ struct ItemMenuItems: View {
     var inSeries = false
     /// In the Now Playing sheet: close it before navigating, and skip the Play button.
     var fromPlayer = false
+    /// The book's ebook format, when known, for "Read".
+    var ebookFormat: String? = nil
+    /// False for a book that's only an ebook: no Play or Download.
+    var hasAudio = true
 
     var body: some View {
         let isCurrent = player.isCurrent(itemId: itemId, episodeId: episodeId)
         let progress = model.progress(itemId: itemId, episodeId: episodeId)
         let download = downloads.record(itemId: itemId, episodeId: episodeId)
 
-        if !fromPlayer {
+        if let ebookFormat, EbookStore.readableFormats.contains(ebookFormat), !isPodcast {
+            Button { model.readingItemId = itemId } label: {
+                Label("Read \(ebookFormat.uppercased())", systemImage: "book")
+            }
+        }
+
+        if !fromPlayer && hasAudio {
             Button {
                 if isCurrent { player.togglePlayPause() } else { Task { await player.play(itemId: itemId, episodeId: episodeId) } }
             } label: {
@@ -141,8 +153,8 @@ struct ItemMenuItems: View {
         }
 
         Section {
-            if isPodcast && episodeId == nil {
-                EmptyView() // whole shows aren't downloadable; episodes are
+            if (isPodcast && episodeId == nil) || !hasAudio {
+                EmptyView() // whole shows aren't downloadable (episodes are), nor are ebook-only books
             } else if let download, download.isComplete {
                 Button(role: .destructive) {
                     Task { await downloads.cancelOrRemove(itemId: itemId, episodeId: episodeId) }

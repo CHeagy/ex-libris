@@ -138,26 +138,32 @@ struct ItemDetailView: View {
 
             if !item.isPodcast {
                 VStack(spacing: 8) {
-                    Button {
-                        if player.isCurrent(itemId: item.id) {
-                            player.togglePlayPause()
-                        } else {
-                            Task { await player.play(itemId: item.id) }
+                    if item.media.hasAudio {
+                        Button {
+                            if player.isCurrent(itemId: item.id) {
+                                player.togglePlayPause()
+                            } else {
+                                Task { await player.play(itemId: item.id) }
+                            }
+                        } label: {
+                            Label(playLabel(item, progress), systemImage: player.isCurrent(itemId: item.id) && player.isPlaying ? "pause.fill" : "play.fill")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
                         }
-                    } label: {
-                        Label(playLabel(item, progress), systemImage: player.isCurrent(itemId: item.id) && player.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
+                        .buttonStyle(.borderedProminent)
+
+                        DownloadButton(itemId: item.id)
+
+                        if let progress, progress.progress > 0, !progress.isFinished, let duration = item.media.duration {
+                            ProgressView(value: progress.progress)
+                            Text("\(max(0, duration - progress.currentTime).shortDuration) left")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                     }
-                    .buttonStyle(.borderedProminent)
 
-                    DownloadButton(itemId: item.id)
-
-                    if let progress, progress.progress > 0, !progress.isFinished, let duration = item.media.duration {
-                        ProgressView(value: progress.progress)
-                        Text("\(max(0, duration - progress.currentTime).shortDuration) left")
-                            .font(.caption).foregroundStyle(.secondary)
+                    if let format = item.media.ebookKind, EbookStore.readableFormats.contains(format) {
+                        ReadButton(item: item, format: format, prominent: !item.media.hasAudio)
                     }
 
                     Button(progress?.isFinished == true ? "Mark as Not Finished" : "Mark as Finished") {
@@ -235,6 +241,37 @@ private struct EpisodeRow: View {
 }
 
 /// "Series Name #3" lines that open the series page.
+/// Opens the book's EPUB or PDF, with how far you've read.
+private struct ReadButton: View {
+    @Environment(AppModel.self) private var model
+    let item: LibraryItem
+    let format: String
+    let prominent: Bool
+
+    var body: some View {
+        let read = EbookStore.shared.progress(itemId: item.id) ?? 0
+        let button = Button {
+            model.readingItemId = item.id
+        } label: {
+            Label(read > 0 ? "Continue Reading" : "Read \(format.uppercased())", systemImage: "book")
+                .font(prominent ? .headline : .subheadline.weight(.medium))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, prominent ? 6 : 4)
+        }
+        VStack(spacing: 6) {
+            if prominent {
+                button.buttonStyle(.borderedProminent)
+            } else {
+                button.buttonStyle(.bordered)
+            }
+            if read > 0 {
+                Text("\(read.formatted(.percent.precision(.fractionLength(0)))) read")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
 private struct SeriesLinks: View {
     @Environment(Router.self) private var router
     let item: LibraryItem

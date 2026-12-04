@@ -52,6 +52,10 @@ struct MacMainView: View {
             MacPlayerBar()
         }
         .sheet(isPresented: $model.isNowPlayingPresented) { NowPlayingView() }
+        .sheet(isPresented: Binding(get: { model.readingItemId != nil },
+                                    set: { if !$0 { model.readingItemId = nil } })) {
+            if let id = model.readingItemId { EbookReaderView(itemId: id).appEnvironment() }
+        }
         .playerErrorAlert(player)
         .newCollectionPrompt()
         .newPlaylistPrompt()

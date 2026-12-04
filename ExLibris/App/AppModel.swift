@@ -25,6 +25,8 @@ final class AppModel {
     private(set) var selectedLibraryId: String?
     private(set) var progressByKey: [String: MediaProgress] = [:]
     var isNowPlayingPresented = false
+    /// The book whose ebook is open in the reader.
+    var readingItemId: String?
 
     @ObservationIgnored private let api = APIClient.shared
     @ObservationIgnored private var warmedLibraryId: String?
@@ -101,6 +103,8 @@ final class AppModel {
         CollectionsModel.shared.reset()
         PlaylistsModel.shared.reset()
         ResponseCache.shared.removeAll()
+        EbookStore.shared.removeAll()
+        readingItemId = nil
         NotificationCenter.default.post(name: .exLibrisAuthChanged, object: nil)
     }
 

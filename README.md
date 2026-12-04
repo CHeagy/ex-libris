@@ -23,8 +23,10 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 - Background audio, lock-screen and Control Center controls, headphone buttons, and recovery after phone-call interruptions.
 - Progress syncs to the server every 15 s while playing, plus on pause, on backgrounding and when playback stops. Listening time shows up in your Audiobookshelf stats.
 - **Offline downloads:** download books or podcast episodes from the item page or a long-press menu. Downloaded titles get a checkmark on their cover. Manage them under Settings → Downloads → Downloaded Titles. When you're offline, Home shows a Downloaded row. Downloads keep going when the app is closed and wait for Wi-Fi unless you allow cellular (Settings → Downloads). Downloaded items always play from the phone. With no connection, progress is saved on the phone and sent to the server once you're back online, unless the server already has a newer position from another device.
-- **Shortcuts:** long-press any book, episode, download or the mini player to Play, View Book, View Author, View Series, Add to Playlist, Download or Remove, Mark as Finished, Hide from Continue Listening, or Reset Progress. Hiding takes a started book off Continue Listening on Home, in CarPlay and for Siri without touching its progress; it comes back once you listen to it again. The Now Playing screen has the same options in its "…" menu, and tapping the title or author there opens their page.
+- **Shortcuts:** long-press any book, episode, download or the mini player to Play (or Read, for e-books), View Book, View Author, View Series, Add to Playlist, Download or Remove, Mark as Finished, Hide from Continue Listening, or Reset Progress. Hiding takes a started book off Continue Listening on Home, in CarPlay and for Siri without touching its progress; it comes back once you listen to it again. The Now Playing screen has the same options in its "…" menu, and tapping the title or author there opens their page.
 - **Author and series pages:** an author's photo, bio and books, and a series' books in reading order. On a book's page, tap the author or series name to open them.
+- **E-books (EPUB and PDF):** books with an e-book file get a Read button on their page (it's the main button for books with no audio). EPUBs open in a paginated reader: swipe or tap the edges to turn pages, tap the middle for the controls, the contents list and the appearance settings (Automatic, Light, Sepia or Dark, and the text size). On the Mac, the arrow keys turn pages too. PDFs open in a scrolling page view. The file is saved on the device the first time it's opened, so it can be read offline afterwards. Your place is synced with the server, so it matches the Audiobookshelf web reader, and covers show how far you've read.
+- **Editing books** (accounts allowed to update items): tap Edit on a book's page to change its title, subtitle, authors, narrators, series and number, genres, tags, year, publisher, description, ISBN, ASIN, language, and the explicit and abridged flags. Match looks the book up with a metadata provider (Audible, Google Books, Open Library…) and fills in what you choose to keep. Change Cover searches providers for covers or takes a picture's web address (accounts allowed to upload).
 - **Appearance:** System, Light or Dark (Settings → Appearance).
 - **Account:** change your password under Settings → Account. Other devices signed in to your account have to sign in again afterwards.
 - **Administration** (admin and root accounts, Settings → Account → Administration):
@@ -99,6 +101,7 @@ If Xcode reports that the provisioning profile doesn't include `com.apple.develo
 |---|---|
 | `ExLibris/API/APIClient.swift` | REST calls, login and token refresh |
 | `ExLibris/API/Models.swift` | Codable models (tolerant of odd items) |
+| `ExLibris/API/EditAPI.swift` | Book editing, Match and cover search calls |
 | `ExLibris/API/ImageCache.swift` | Authenticated cover loading with memory and disk cache |
 | `ExLibris/App/AppModel.swift` | Sign-in state, libraries, progress (shared by phone and CarPlay) |
 | `ExLibris/App/Bookmarks.swift` | Bookmarks: server calls, and changes kept on the device until they're sent |
@@ -106,6 +109,8 @@ If Xcode reports that the provisioning profile doesn't include `com.apple.develo
 | `ExLibris/App/AppIcon.swift` | App icon choices and the picker in Settings |
 | `ExLibris/Player/PlayerManager.swift` | AVPlayer, multi-file books, Now Playing info, remote commands, sync, sleep timer |
 | `ExLibris/CarPlay/CarPlaySceneDelegate.swift` | CarPlay scene and templates |
-| `ExLibris/Views/*` | SwiftUI screens (shared by iPhone and Mac) |
+| `ExLibris/Views/*` | SwiftUI screens (shared by iPhone and Mac); `EditItemView.swift` is the book editor |
+| `ExLibris/Reader/*` | E-book reading: `EbookStore.swift` saves files and syncs your place, `EbookReaderView.swift` shows EPUBs and PDFs |
+| `ExLibris/Reader/Web/*` | The EPUB reader page, with [epub.js](https://github.com/futurepress/epub.js) 0.3.93 (BSD 2-clause) and [JSZip](https://github.com/Stuk/jszip) 3.10.2 (MIT); their licenses are alongside |
 | `ExLibris/Mac/*` | Mac app entry point, window layout, player bar and menu commands |
 | `ExLibris/App/Platform.swift` | Small iPhone/Mac differences (images, toolbar placements, device name) |
