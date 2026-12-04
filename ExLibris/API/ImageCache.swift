@@ -3,6 +3,8 @@ import SwiftUI
 extension Notification.Name {
     /// A book's details or cover were edited; `object` is its item ID.
     static let exLibrisItemChanged = Notification.Name("exLibrisItemChanged")
+    /// A book's cover was fetched again after a change elsewhere; `object` is its item ID.
+    static let exLibrisCoverChanged = Notification.Name("exLibrisCoverChanged")
 }
 
 /// Loads and caches cover art and author photos (the image endpoints need the auth header, so AsyncImage won't do).
@@ -32,6 +34,14 @@ final class ImageCache {
             try? data.write(to: downloaded, options: .atomic)
         }
         memory.setObject(image, forKey: itemId as NSString)
+    }
+
+    /// A book changed on the server (perhaps its cover). If its cover has been shown since launch,
+    /// fetch it again so it's current where it's on screen.
+    func refreshCoverIfShown(itemId: String) async {
+        guard memory.object(forKey: itemId as NSString) != nil else { return }
+        await refreshCover(itemId: itemId)
+        NotificationCenter.default.post(name: .exLibrisCoverChanged, object: itemId)
     }
 
     func cover(itemId: String) async -> PlatformImage? {
@@ -87,6 +97,10 @@ struct CoverView: View {
                 if image == nil { image = await ImageCache.shared.cover(itemId: itemId) }
             }
             .onReceive(NotificationCenter.default.publisher(for: .exLibrisItemChanged)) { note in
+                guard note.object as? String == itemId else { return }
+                image = ImageCache.shared.cached(itemId: itemId) ?? image
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .exLibrisCoverChanged)) { note in
                 guard note.object as? String == itemId else { return }
                 image = ImageCache.shared.cached(itemId: itemId) ?? image
             }

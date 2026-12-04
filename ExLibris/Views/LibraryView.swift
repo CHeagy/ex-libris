@@ -191,6 +191,8 @@ struct BooksGrid: View {
         }
         .task(id: query) { await search() }
         .refreshable { await reload() }
+        // Books added or removed on the server (the live connection says so).
+        .onReceive(NotificationCenter.default.publisher(for: .exLibrisLibraryChanged)) { _ in Task { await reload() } }
         .task(id: "\(model.selectedLibrary?.id ?? "")-\(sort.rawValue)") { await reload() }
     }
 

@@ -100,6 +100,8 @@ final class PlayerManager {
     @ObservationIgnored private let player = AVPlayer()
     /// The server's playback session, used for syncing. Downloads can play without one while offline.
     @ObservationIgnored private var serverSession: PlaybackSession?
+    /// The server's ID for this device's playback session, to tell its own syncs from others'.
+    var serverSessionId: String? { serverSession?.id }
     @ObservationIgnored private var isAttachingSession = false
     @ObservationIgnored private var isSwitchingToStream = false
     @ObservationIgnored private var trackIndex = 0

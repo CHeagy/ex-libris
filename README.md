@@ -22,6 +22,7 @@ It streams books and podcast episodes, syncs progress both ways with the server,
 - **App icon:** Light (the default), With Name, Dark, or Automatic, which follows the Home Screen's light or dark mode on iOS 18 and later (Settings → App Icon).
 - Background audio, lock-screen and Control Center controls, headphone buttons, and recovery after phone-call interruptions.
 - Progress syncs to the server every 15 s while playing, plus on pause, on backgrounding and when playback stops. Listening time shows up in your Audiobookshelf stats.
+- **Live updates:** while the app is open it keeps the server's live connection (the one the web app uses), so changes made elsewhere show up without refreshing: listening and reading progress from your other devices (a paused book here moves to where you got to), bookmarks, edited or new books and covers, collections, playlists and libraries. It reconnects by itself after losing the connection and catches up on what it missed.
 - **Offline downloads:** download books or podcast episodes from the item page or a long-press menu. Downloaded titles get a checkmark on their cover. Manage them under Settings → Downloads → Downloaded Titles. When you're offline, Home shows a Downloaded row. Downloads keep going when the app is closed and wait for Wi-Fi unless you allow cellular (Settings → Downloads). Downloaded items always play from the phone. With no connection, progress is saved on the phone and sent to the server once you're back online, unless the server already has a newer position from another device.
 - **Shortcuts:** long-press any book, episode, download or the mini player to Play (or Read, for e-books), View Book, View Author, View Series, Add to Playlist, Download or Remove, Mark as Finished, Hide from Continue Listening, or Reset Progress. Hiding takes a started book off Continue Listening on Home, in CarPlay and for Siri without touching its progress; it comes back once you listen to it again. The Now Playing screen has the same options in its "…" menu, and tapping the title or author there opens their page.
 - **Author and series pages:** an author's photo, bio and books, and a series' books in reading order. On a book's page, tap the author or series name to open them.
@@ -105,6 +106,7 @@ If Xcode reports that the provisioning profile doesn't include `com.apple.develo
 | `ExLibris/API/ImageCache.swift` | Authenticated cover loading with memory and disk cache |
 | `ExLibris/App/AppModel.swift` | Sign-in state, libraries, progress (shared by phone and CarPlay) |
 | `ExLibris/App/Bookmarks.swift` | Bookmarks: server calls, and changes kept on the device until they're sent |
+| `ExLibris/App/LiveUpdates.swift` | The server's live connection (Socket.IO over a WebSocket) and what each event refreshes |
 | `ExLibris/App/Playlists.swift` | Your playlists in the selected library, the Add to Playlist menu and the New Playlist prompt |
 | `ExLibris/App/AppIcon.swift` | App icon choices and the picker in Settings |
 | `ExLibris/Player/PlayerManager.swift` | AVPlayer, multi-file books, Now Playing info, remote commands, sync, sleep timer |

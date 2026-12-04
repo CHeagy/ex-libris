@@ -22,6 +22,7 @@
 		1AEFBE0B1A320BCC6CC30657 /* epub.min.js in Resources */ = {isa = PBXBuildFile; fileRef = D050223BB8FC3813C3499561 /* epub.min.js */; };
 		1B19DC7114EC3DE638E8B266 /* MacAccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 031ACA7CAFDAE1F584A809F1 /* MacAccountViews.swift */; };
 		1D10B46193125EFC01A66CF1 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07C72F50BC70B75A8D47265A /* Models.swift */; };
+		1E7B8424E4DFD861AF0A5B68 /* LiveUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC5EF69272D72CD24D205C8A /* LiveUpdates.swift */; };
 		20C6C59FDE3BF622D247C2CF /* SeriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B52A4DBD4AA6D8B8CCC7C1F /* SeriesView.swift */; };
 		229A0FF8D97FFD0635865D30 /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB4D3FB29E2F7B251FB67011 /* WidgetBridge.swift */; };
 		22EE09D605FE7D7EB6DC7A1A /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D551AA700BC2D07BE72B344 /* StatsView.swift */; };
@@ -54,6 +55,7 @@
 		6EAA355085F628D2419A3854 /* MacMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 258C010F06ADB4B26CEA1E0B /* MacMainView.swift */; };
 		6FA7959B64DD5F6635A5AAFC /* epubjs-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 64AC914586199D592A058452 /* epubjs-LICENSE.txt */; };
 		71F8E405240FE2C691ECE6D6 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D551AA700BC2D07BE72B344 /* StatsView.swift */; };
+		783CC604F74BB8C6B1369EA2 /* LiveUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC5EF69272D72CD24D205C8A /* LiveUpdates.swift */; };
 		784BB31CBB0B7CCAC314C104 /* EbookReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6792634A8BF9BB74B4679E7F /* EbookReaderView.swift */; };
 		78FF8CCB4AF03C536D1E6580 /* AppIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85083727EF12409F11549BDF /* AppIcon.swift */; };
 		79B6C76D938A7479A9BE5A4E /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8C64F4B586A187FAC2560FB /* Keychain.swift */; };
@@ -192,6 +194,7 @@
 		B83D4A7141676CA92076A208 /* AdminViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminViews.swift; sourceTree = "<group>"; };
 		B873D56F12D1BAF32665C42D /* ExLibrisWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ExLibrisWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB4D3FB29E2F7B251FB67011 /* WidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
+		BC5EF69272D72CD24D205C8A /* LiveUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveUpdates.swift; sourceTree = "<group>"; };
 		BCE584C8969E6FBD940F4996 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
 		CB161F598F85A2F914BAC176 /* AuthorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorView.swift; sourceTree = "<group>"; };
 		CCA463D302204016A64CD0EF /* LocalProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalProgressStore.swift; sourceTree = "<group>"; };
@@ -267,6 +270,7 @@
 				4A33DD5C5F02CDD23207DE50 /* Bookmarks.swift */,
 				83AC2D6B4D675FD7C681D2A8 /* Collections.swift */,
 				8D5A02C477963D83A7D67B2F /* ExLibrisApp.swift */,
+				BC5EF69272D72CD24D205C8A /* LiveUpdates.swift */,
 				BCE584C8969E6FBD940F4996 /* NetworkMonitor.swift */,
 				E9A12868C12D91DE1623E389 /* Platform.swift */,
 				7E329FB8157BF653BAB5BE8B /* Playlists.swift */,
@@ -647,6 +651,7 @@
 				79B6C76D938A7479A9BE5A4E /* Keychain.swift in Sources */,
 				455BD618F32B246150EECCC1 /* LibraryView.swift in Sources */,
 				CB85D206A47F45ECA0444F2A /* ListeningIntents.swift in Sources */,
+				1E7B8424E4DFD861AF0A5B68 /* LiveUpdates.swift in Sources */,
 				BBE703166118E18392586D89 /* LocalProgressStore.swift in Sources */,
 				A02A84EB71C4286CEC1AD0FF /* LoginView.swift in Sources */,
 				1B19DC7114EC3DE638E8B266 /* MacAccountViews.swift in Sources */,
@@ -701,6 +706,7 @@
 				E462368F6A2DE6624CC04085 /* Keychain.swift in Sources */,
 				B8BCB281C59BF1BC6A16CEAA /* LibraryView.swift in Sources */,
 				4CB66FC0FD93B1B34A84ABC7 /* ListeningIntents.swift in Sources */,
+				783CC604F74BB8C6B1369EA2 /* LiveUpdates.swift in Sources */,
 				BD8772B7937386D5BDBD944D /* LocalProgressStore.swift in Sources */,
 				A1C4C29182A6821FCCEC3E1D /* LoginView.swift in Sources */,
 				93F21CB51287F78F75207593 /* MacAccountViews.swift in Sources */,

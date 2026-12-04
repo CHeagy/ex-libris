@@ -87,6 +87,7 @@ final class AppModel {
         isSignedIn = true
         NotificationCenter.default.post(name: .exLibrisAuthChanged, object: nil)
         await loadLibraries()
+        LiveUpdates.shared.start()
     }
 
     func signOut() async {
@@ -97,6 +98,7 @@ final class AppModel {
     }
 
     private func resetSignedOutState() {
+        LiveUpdates.shared.stop()
         isSignedIn = false
         accountType = nil
         mayUpdate = false
@@ -143,10 +145,33 @@ final class AppModel {
 
     func refreshProgress() async {
         guard let me = try? await api.me() else { return }
+        applyAccount(me)
+    }
+
+    private func applyAccount(_ me: User) {
         setAccount(me)
         applyProgress(me.mediaProgress?.elements ?? [])
         if let bookmarks = me.bookmarks { BookmarkStore.shared.applyServer(bookmarks.elements) }
         ExLibrisShortcuts.updateAppShortcutParameters() // Siri learns the names of books in progress
+    }
+
+    /// Your account as the live connection sent it (after a change to progress, bookmarks or
+    /// permissions, from any device). Returns whether any progress changed.
+    @discardableResult
+    func applyLiveAccount(_ me: User) -> Bool {
+        let before = progressByKey.mapValues { $0.lastUpdate ?? 0 }
+        applyAccount(me)
+        return progressByKey.mapValues { $0.lastUpdate ?? 0 } != before
+    }
+
+    /// One book's progress as the live connection sent it. Returns whether it was news.
+    @discardableResult
+    func applyLiveProgress(_ progress: MediaProgress) -> Bool {
+        let old = progressByKey[progress.key]
+        guard (progress.lastUpdate ?? 0) > (old?.lastUpdate ?? 0) else { return false }
+        progressByKey[progress.key] = progress
+        PlayerManager.shared.adoptNewerProgressFromServer()
+        return true
     }
 
     private func applyProgress(_ list: [MediaProgress]) {

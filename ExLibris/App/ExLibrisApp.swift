@@ -12,7 +12,9 @@ struct ExLibrisApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
-            case .background: Task { await PlayerManager.shared.sync() }
+            case .background:
+                LiveUpdates.shared.stop() // iOS would suspend it anyway; it reconnects on return
+                Task { await PlayerManager.shared.sync() }
             case .active: Task { await AppLifecycle.didBecomeActive() }
             default: break
             }
@@ -27,6 +29,7 @@ enum AppLifecycle {
     static func launched() async {
         await BookmarkStore.shared.flush()
         await AppModel.shared.bootstrap()
+        LiveUpdates.shared.start()
         await LocalProgressStore.shared.flushPending()
         await AppModel.shared.warmOfflineCache()
     }
@@ -38,9 +41,11 @@ enum AppLifecycle {
         await BookmarkStore.shared.flush()
         await LocalProgressStore.shared.flushPending()
         await AppModel.shared.refreshProgress()
+        LiveUpdates.shared.start()
     }
 
     static func networkRestored() async {
+        LiveUpdates.shared.reconnectNow()
         await BookmarkStore.shared.flush()
         await LocalProgressStore.shared.flushPending()
         await AppModel.shared.bootstrap()
