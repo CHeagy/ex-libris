@@ -168,7 +168,9 @@ struct ItemMenuItems: View {
                     Label(finished ? "Mark as Not Finished" : "Mark as Finished",
                           systemImage: finished ? "arrow.uturn.backward.circle" : "checkmark.circle")
                 }
-                if let progress, !progress.isFinished, progress.currentTime > 0, !isCurrent,
+                // Offered for the loaded book too: the player only saves (and so un-hides it) once
+                // you play or move in it again.
+                if let progress, !progress.isFinished, progress.currentTime > 0,
                    !model.isHiddenFromContinueListening(itemId: itemId, episodeId: episodeId) {
                     Button {
                         Task {
