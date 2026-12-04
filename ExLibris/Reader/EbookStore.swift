@@ -22,6 +22,9 @@ final class EbookStore {
         /// Milliseconds since 1970, like the server's `lastUpdate`.
         var updatedAt: Double
         var pending: Bool
+        /// The server's place when this one was saved. If the server still has it, nobody has read
+        /// on elsewhere since, even if its timestamp is newer (listening to the audio moves that too).
+        var base: String?
     }
 
     /// A book saved on the device, with what the downloads list shows when there's no connection.
@@ -219,11 +222,19 @@ final class EbookStore {
     func startPosition(itemId: String) -> (location: String, progress: Double)? {
         let local = positions[itemId]
         let server = AppModel.shared.serverProgress(itemId: itemId)
-        if let location = server?.ebookLocation, !location.isEmpty,
-           (server?.lastUpdate ?? 0) > (local?.updatedAt ?? 0) {
+        if let location = server?.ebookLocation, Self.serverMovedOn(server, since: local) {
             return (location, server?.ebookProgress ?? 0)
         }
         return local.map { ($0.location, $0.progress) }
+    }
+
+    /// Whether the server has a place in the book set on another device after this one's.
+    private static func serverMovedOn(_ server: MediaProgress?, since local: Position?) -> Bool {
+        guard let location = server?.ebookLocation, !location.isEmpty else { return false }
+        guard let local else { return true }
+        if location == local.location { return false }
+        if let base = local.base, location == base { return false }
+        return (server?.lastUpdate ?? 0) > local.updatedAt
     }
 
     /// How far through the book you are, as last known on this device or the server.
@@ -233,8 +244,10 @@ final class EbookStore {
 
     /// Saves your place on the device, and on the server once you've stopped turning pages for a moment.
     func save(itemId: String, location: String, progress: Double) {
+        let previous = positions[itemId]
+        let base = previous?.pending == true ? previous?.base : AppModel.shared.serverProgress(itemId: itemId)?.ebookLocation
         positions[itemId] = Position(location: location, progress: progress,
-                                     updatedAt: Date().timeIntervalSince1970 * 1000, pending: true)
+                                     updatedAt: Date().timeIntervalSince1970 * 1000, pending: true, base: base)
         persist()
         sendTask?.cancel()
         sendTask = Task {
@@ -250,9 +263,8 @@ final class EbookStore {
         isFlushing = true
         defer { isFlushing = false }
         for (itemId, position) in positions where position.pending {
-            if let server = AppModel.shared.serverProgress(itemId: itemId),
-               (server.lastUpdate ?? 0) > position.updatedAt, server.ebookLocation != nil {
-                positions[itemId]?.pending = false // read further on another device since
+            if Self.serverMovedOn(AppModel.shared.serverProgress(itemId: itemId), since: position) {
+                positions[itemId]?.pending = false // read on another device since
                 continue
             }
             do {
@@ -261,7 +273,11 @@ final class EbookStore {
                 // Only clear it if no newer page turn arrived while this was sending.
                 if positions[itemId]?.updatedAt == position.updatedAt { positions[itemId]?.pending = false }
             } catch {
-                break // offline; try again later
+                // Offline or signed out: try again later. Anything else (the book was deleted, say)
+                // won't work next time either, so it's dropped rather than holding up the rest.
+                if NetworkMonitor.isConnectivityError(error) { break }
+                if case APIError.unauthorized = error { break }
+                positions[itemId]?.pending = false
             }
         }
         persist()

@@ -51,10 +51,10 @@ final class AppModel {
 
     /// Admin and root accounts can scan libraries and manage users, sessions and backups.
     var isAdmin: Bool { accountType == "admin" || accountType == "root" }
-    /// May edit a book's details (the server checks too).
-    var canEditItems: Bool { isAdmin || mayUpdate }
+    /// May edit a book's details. The server checks the permission itself, for admins too.
+    var canEditItems: Bool { mayUpdate }
     /// May change a book's cover, which the server counts as uploading.
-    var canChangeCovers: Bool { isAdmin || mayUpload }
+    var canChangeCovers: Bool { mayUpload }
 
     /// "Claire (Admin)"
     var accountSummary: String {
@@ -91,6 +91,7 @@ final class AppModel {
 
     func signOut() async {
         await PlayerManager.shared.stop()
+        await EbookStore.shared.flushPending() // your place in a book, before it's cleared
         await api.logout()
         resetSignedOutState()
     }

@@ -196,18 +196,29 @@ struct EditItemView: View {
         edit.tags = BookEdit.split(tags)
         do {
             try await APIClient.shared.updateItem(item.id, edit)
-            if let newCoverURL {
-                try await APIClient.shared.setCover(itemId: item.id, url: newCoverURL)
-                await ImageCache.shared.refreshCover(itemId: item.id)
-            }
         } catch {
             self.error = error.localizedDescription
             return
+        }
+        var coverError: Error?
+        if let newCoverURL {
+            do {
+                try await APIClient.shared.setCover(itemId: item.id, url: newCoverURL)
+                await ImageCache.shared.refreshCover(itemId: item.id)
+            } catch {
+                coverError = error
+            }
         }
         NotificationCenter.default.post(name: .exLibrisItemChanged, object: item.id)
         // Home and the library grids reload on this, so they show the new title and cover.
         NotificationCenter.default.post(name: .exLibrisProgressChanged, object: nil)
         onSaved()
+        if let coverError {
+            // The details are saved; stay open so the cover can be tried again or dropped.
+            newCoverURL = nil
+            error = "The details were saved, but the cover couldn't be changed: \(coverError.localizedDescription)"
+            return
+        }
         dismiss()
     }
 }

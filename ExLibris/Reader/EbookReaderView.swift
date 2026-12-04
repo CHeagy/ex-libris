@@ -75,7 +75,15 @@ struct EbookReaderView: View {
 
     @ViewBuilder
     private var reader: some View {
-        if let file {
+        if let error {
+            ContentUnavailableView {
+                Label("Couldn't open the book", systemImage: "book.closed")
+            } description: {
+                Text(error)
+            } actions: {
+                Button("Close") { dismiss() }
+            }
+        } else if let file {
             if isPDF {
                 PDFReader(url: file, startPage: startPage, onPage: { page, count in
                     pageLabel = "Page \(page) of \(count)"
@@ -89,14 +97,6 @@ struct EbookReaderView: View {
                     options: epubOptions,
                     commands: epub,
                     onMessage: handle)
-            }
-        } else if let error {
-            ContentUnavailableView {
-                Label("Couldn't open the book", systemImage: "book.closed")
-            } description: {
-                Text(error)
-            } actions: {
-                Button("Close") { dismiss() }
             }
         } else {
             ProgressView("Opening…").frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -168,7 +168,7 @@ struct EbookReaderView: View {
         case "openLink":
             if let href = message["href"] as? String, let url = URL(string: href) { openURL(url) }
         case "error":
-            if file != nil, error == nil { error = message["message"] as? String }
+            if error == nil { error = (message["message"] as? String) ?? "The file may be damaged." }
         default:
             break
         }
@@ -283,6 +283,9 @@ struct EbookReaderView: View {
                 // Offline or the server didn't answer: an older copy is better than nothing.
                 if let saved = store.savedFile(itemId: itemId) { file = saved } else { self.error = error.localizedDescription }
             }
+        }
+        if let file, file.pathExtension.lowercased() == "pdf", PDFDocument(url: file) == nil {
+            error = "The PDF couldn't be opened. The file may be damaged."
         }
         progress = store.progress(itemId: itemId)
     }

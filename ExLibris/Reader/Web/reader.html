@@ -37,8 +37,6 @@
   function post(message) {
     try { window.webkit.messageHandlers.reader.postMessage(message); } catch (e) { /* not in the app */ }
   }
-  window.addEventListener("error", function (e) { post({ type: "error", message: String(e.message || e) }); });
-  window.addEventListener("unhandledrejection", function (e) { post({ type: "error", message: String(e.reason || e) }); });
 
   var themes = {
     light: { fg: "#1b1b1b", bg: "#fffefa", link: "#8a4b16" },
@@ -196,6 +194,7 @@
       locationsReady = true;
       report();
     } catch (e) {
+      // Only a book that can't be opened ends up here; the app shows the message instead of the page.
       post({ type: "error", message: String((e && e.message) || e) });
     }
   }

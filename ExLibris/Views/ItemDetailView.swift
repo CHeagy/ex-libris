@@ -5,6 +5,7 @@ struct ItemDetailView: View {
     @Environment(PlayerManager.self) private var player
     @Environment(DownloadManager.self) private var downloads
     @Environment(BookmarkStore.self) private var bookmarks
+    @Environment(NetworkMonitor.self) private var network
     let itemId: String
 
     @State private var item: LibraryItem?
@@ -35,7 +36,8 @@ struct ItemDetailView: View {
         }
         .inlineTitle()
         .toolbar {
-            if let item, !item.isPodcast, model.canEditItems {
+            // Offline, the page may be a saved copy, and saving it would undo newer changes.
+            if let item, !item.isPodcast, model.canEditItems, network.isOnline {
                 ToolbarItem(placement: .trailingBar) {
                     Button("Edit") { editing = true }
                 }
