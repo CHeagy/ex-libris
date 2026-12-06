@@ -13,6 +13,7 @@ struct ItemDetailView: View {
     @State private var showFullDescription = false
     @State private var renaming: Bookmark?
     @State private var editing = false
+    @State private var zoomingCover = false
 
     var body: some View {
         Group {
@@ -46,6 +47,11 @@ struct ItemDetailView: View {
         .sheet(isPresented: $editing) {
             if let item { EditItemView(item: item) }
         }
+        #if os(iOS)
+        .fullScreenCover(isPresented: $zoomingCover) { CoverZoomView(itemId: itemId) }
+        #else
+        .sheet(isPresented: $zoomingCover) { CoverZoomView(itemId: itemId) }
+        #endif
         .task { await load() }
         .onReceive(NotificationCenter.default.publisher(for: .exLibrisItemChanged)) { note in
             if note.object as? String == itemId { Task { await load() } }
@@ -124,6 +130,9 @@ struct ItemDetailView: View {
             CoverView(itemId: item.id, cornerRadius: 12)
                 .frame(maxWidth: 240)
                 .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+                .onTapGesture { zoomingCover = true }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint("Shows the cover full screen")
 
             VStack(spacing: 4) {
                 Text(item.title).font(.title2.bold()).multilineTextAlignment(.center)
@@ -172,6 +181,9 @@ struct ItemDetailView: View {
                     Button(progress?.isFinished == true ? "Mark as Not Finished" : "Mark as Finished") {
                         Task { try? await model.setFinished(itemId: item.id, episodeId: nil, finished: !(progress?.isFinished ?? false)) }
                     }
+                    // Borderless, so only the button itself responds: the header is one list row,
+                    // and a row's plain buttons otherwise fire on a tap anywhere in it.
+                    .buttonStyle(.borderless)
                     .font(.footnote)
                 }
                 .padding(.horizontal)

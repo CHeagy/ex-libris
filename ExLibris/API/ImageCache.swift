@@ -22,6 +22,21 @@ final class ImageCache {
 
     func cached(itemId: String) -> PlatformImage? { memory.object(forKey: itemId as NSString) }
 
+    /// The soft backdrop for a cover that isn't square (see `tinyCopy`), made once per picture.
+    func backdrop(itemId: String, for image: PlatformImage) -> PlatformImage? {
+        let key = "backdrop-\(itemId)-\(ObjectIdentifier(image).hashValue)" as NSString
+        if let made = memory.object(forKey: key) { return made }
+        guard let made = image.tinyCopy() else { return nil }
+        memory.setObject(made, forKey: key)
+        return made
+    }
+
+    /// The cover as uploaded, for viewing full screen. Not saved.
+    func fullCover(itemId: String) async -> PlatformImage? {
+        guard let data = try? await APIClient.shared.data("GET", "api/items/\(itemId)/cover") else { return nil }
+        return PlatformImage(data: data)
+    }
+
     /// After a book's cover was changed: fetches the new one and replaces every saved copy, including
     /// a download's own (so it shows offline too). Keeps the old copies if the new one can't be fetched.
     func refreshCover(itemId: String) async {
@@ -86,7 +101,7 @@ struct CoverView: View {
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 if let image {
-                    Image(platformImage: image).resizable().scaledToFill()
+                    CoverImage(itemId: itemId, image: image)
                 } else {
                     Image(systemName: "book.closed").font(.title).foregroundStyle(.secondary)
                 }

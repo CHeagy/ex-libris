@@ -3,6 +3,34 @@ import SwiftUI
 // Small differences between the iPhone and Mac builds, kept in one place so the
 // shared code reads the same on both.
 
+extension PlatformImage {
+    var cgImageForDrawing: CGImage? {
+        #if os(iOS)
+        cgImage
+        #else
+        cgImage(forProposedRect: nil, context: nil, hints: nil)
+        #endif
+    }
+
+    /// The picture shrunk to a few pixels across. Stretched back up, it's a soft wash of the
+    /// picture's own colours, used behind covers that aren't square.
+    func tinyCopy(width: Int = 8) -> PlatformImage? {
+        guard let cg = cgImageForDrawing, cg.width > 0, cg.height > 0 else { return nil }
+        let height = max(1, Int((Double(width) * Double(cg.height) / Double(cg.width)).rounded()))
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.interpolationQuality = .medium
+        context.draw(cg, in: CGRect(x: 0, y: 0, width: width, height: height))
+        guard let small = context.makeImage() else { return nil }
+        #if os(iOS)
+        return UIImage(cgImage: small)
+        #else
+        return NSImage(cgImage: small, size: NSSize(width: width, height: height))
+        #endif
+    }
+}
+
 #if os(iOS)
 import UIKit
 typealias PlatformImage = UIImage
