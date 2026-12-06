@@ -12,17 +12,23 @@ struct CoverImage: View {
         if abs(ratio - 1) < 0.04 {
             Image(platformImage: image).resizable().scaledToFill()
         } else {
-            ZStack {
-                if let backdrop = ImageCache.shared.backdrop(itemId: itemId, for: image) {
-                    Image(platformImage: backdrop)
-                        .resizable()
-                        .interpolation(.high)
-                        .scaledToFill()
-                        .blur(radius: 12, opaque: true)
-                        .overlay(Color.black.opacity(0.15))
+            // Sized by the square it's given (Color.clear), not by the backdrop: a filled image
+            // in a ZStack would grow the stack past the square and the cover would be cropped.
+            Color.clear
+                .overlay {
+                    if let backdrop = ImageCache.shared.backdrop(itemId: itemId, for: image) {
+                        Image(platformImage: backdrop)
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFill()
+                            .blur(radius: 12, opaque: true)
+                            .overlay(Color.black.opacity(0.15))
+                    }
                 }
-                Image(platformImage: image).resizable().scaledToFit()
-            }
+                .overlay {
+                    Image(platformImage: image).resizable().scaledToFit()
+                }
+                .clipped()
         }
     }
 }
