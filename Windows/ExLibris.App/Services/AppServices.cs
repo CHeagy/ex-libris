@@ -1,0 +1,34 @@
+using ExLibris.Core.Api;
+using ExLibris.Core.Net;
+using ExLibris.Core.Storage;
+using Microsoft.UI.Dispatching;
+
+namespace ExLibris.App.Services;
+
+/// <summary>The app's long-lived objects, made once at launch.</summary>
+public static class AppServices
+{
+    public static Settings Settings { get; private set; } = null!;
+    public static ResponseCache Cache { get; private set; } = null!;
+    public static AbsClient Api { get; private set; } = null!;
+    public static AppState State { get; private set; } = null!;
+    /// <summary>The UI thread's queue, for events that arrive on other threads.</summary>
+    public static DispatcherQueue UI { get; private set; } = null!;
+
+    public static void Start(DispatcherQueue ui)
+    {
+        UI = ui;
+        AbsClient.ClientVersion = typeof(AppServices).Assembly.GetName().Version?.ToString(3) ?? "1.0";
+        Settings = new Settings();
+        Cache = new ResponseCache();
+        Api = new AbsClient(Settings, new PasswordVaultTokenStore(), Cache, new Connectivity());
+        State = new AppState(Api, Settings, Cache);
+    }
+
+    /// <summary>Runs <paramref name="action"/> on the UI thread (at once if already there).</summary>
+    public static void OnUI(Action action)
+    {
+        if (UI.HasThreadAccess) action();
+        else UI.TryEnqueue(() => action());
+    }
+}

@@ -1,0 +1,13 @@
+namespace ExLibris.Core.Storage;
+
+/// <summary>Where Ex Libris keeps its files: everything under %LOCALAPPDATA%\ExLibris.</summary>
+public static class AppPaths
+{
+    /// <summary>Overridable so tests can use a temporary folder.</summary>
+    public static string Root { get; set; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ExLibris");
+
+    public static string SettingsFile => Path.Combine(Root, "settings.json");
+    public static string ResponseCacheFolder => Path.Combine(Root, "Cache", "responses");
+    public static string LogFolder => Path.Combine(Root, "Logs");
+}

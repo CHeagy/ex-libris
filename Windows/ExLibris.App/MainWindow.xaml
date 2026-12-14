@@ -6,9 +6,6 @@
     <Window.SystemBackdrop>
         <MicaBackdrop />
     </Window.SystemBackdrop>
-    <Grid>
-        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
-                   Style="{StaticResource TitleTextBlockStyle}"
-                   Text="Ex Libris for Windows" />
-    </Grid>
+    <!-- Shows the sign-in page or the signed-in shell, whichever fits. -->
+    <ContentControl x:Name="Root" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 </Window>

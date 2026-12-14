@@ -1,0 +1,39 @@
+<Page
+    x:Class="ExLibris.App.Views.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:api="using:ExLibris.Core.Api">
+
+    <!-- A stand-in until the real Home (step 2): shows what the server sent, to prove sign-in works. -->
+    <ScrollViewer>
+        <StackPanel Margin="36,28" Spacing="12" MaxWidth="720" HorizontalAlignment="Left">
+            <TextBlock Text="Home" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock TextWrapping="Wrap">
+                <Run Text="Signed in as" />
+                <Run Text="{x:Bind State.AccountSummary, Mode=OneWay}" FontWeight="SemiBold" />
+                <Run Text="on" />
+                <Run Text="{x:Bind State.ServerDisplay, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="." />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                <Run Text="The server has listening progress for" />
+                <Run Text="{x:Bind State.ProgressCount, Mode=OneWay}" />
+                <Run Text="books and episodes." />
+            </TextBlock>
+
+            <TextBlock Text="Libraries" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,12,0,0" />
+            <ItemsRepeater ItemsSource="{x:Bind State.Libraries}">
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="api:Library">
+                        <TextBlock Margin="0,4">
+                            <Run Text="{x:Bind Name}" FontWeight="SemiBold" />
+                            <Run Text="{x:Bind MediaType}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </TextBlock>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+
+            <TextBlock TextWrapping="Wrap" Margin="0,24,0,0" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                       Text="The real Home page, with your shelves and covers, comes next." />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

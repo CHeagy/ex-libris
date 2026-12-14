@@ -1,0 +1,206 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using ExLibris.Core.Api;
+using ExLibris.Core.Diagnostics;
+using ExLibris.Core.Storage;
+
+namespace ExLibris.App.Services;
+
+/// <summary>
+/// App-wide state: sign-in, the account, libraries and listening progress.
+/// The Windows counterpart of ExLibris/App/AppModel.swift. Used from the UI thread.
+/// </summary>
+public sealed partial class AppState : ObservableObject
+{
+    private readonly AbsClient _api;
+    private readonly Settings _settings;
+    private readonly ResponseCache _cache;
+    private Dictionary<string, MediaProgress> _progress = [];
+
+    public AppState(AbsClient api, Settings settings, ResponseCache cache)
+    {
+        _api = api;
+        _settings = settings;
+        _cache = cache;
+
+        IsSignedIn = api.IsSignedIn;
+        Username = settings.GetString(SettingKeys.Username);
+        AccountType = settings.GetString(SettingKeys.AccountType);
+        MayUpdate = settings.GetBool(SettingKeys.MayUpdate);
+        MayUpload = settings.GetBool(SettingKeys.MayUpload);
+        MayDelete = settings.GetBool(SettingKeys.MayDelete);
+        MayDownload = settings.GetBool(SettingKeys.MayDownload, fallback: true);
+        SelectedLibraryId = settings.GetString(SettingKeys.SelectedLibraryId);
+        // Start from the libraries saved last time, so there's something to show while a slow
+        // connection is still reaching the server.
+        if (IsSignedIn) SetLibraries(api.CachedLibraries() ?? []);
+        IsOnline = api.Connectivity.IsOnline;
+
+        api.SignedOut += () => AppServices.OnUI(ResetSignedOutState);
+        api.Connectivity.Changed += () => AppServices.OnUI(() => IsOnline = _api.Connectivity.IsOnline);
+    }
+
+    [ObservableProperty] public partial bool IsSignedIn { get; private set; }
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(AccountSummary), nameof(Initials))]
+    public partial string? Username { get; private set; }
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(AccountSummary), nameof(IsAdmin), nameof(AccountTypeLabel))]
+    public partial string? AccountType { get; private set; }
+    [ObservableProperty] public partial bool MayUpdate { get; private set; }
+    [ObservableProperty] public partial bool MayUpload { get; private set; }
+    [ObservableProperty] public partial bool MayDelete { get; private set; }
+    [ObservableProperty] public partial bool MayDownload { get; private set; }
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(SelectedLibrary))]
+    public partial string? SelectedLibraryId { get; private set; }
+    [ObservableProperty] public partial bool IsOnline { get; private set; }
+
+    public ObservableCollection<Library> Libraries { get; } = [];
+
+    public Library? SelectedLibrary =>
+        Libraries.FirstOrDefault(l => l.Id == SelectedLibraryId) ?? Libraries.FirstOrDefault();
+
+    /// <summary>The server's host name, for showing who you're signed in to.</summary>
+    public string ServerDisplay => _api.ServerUrl?.Host ?? "";
+
+    /// <summary>Admin and root accounts can scan libraries and manage users, sessions and backups.</summary>
+    public bool IsAdmin => AccountType is "admin" or "root";
+
+    public string? AccountTypeLabel => AccountType switch
+    {
+        "root" => "Root",
+        "admin" => "Admin",
+        "guest" => "Guest",
+        "user" => "User",
+        _ => null,
+    };
+
+    /// <summary>"claire (Admin)"</summary>
+    public string AccountSummary =>
+        AccountType is null or "user" ? Username ?? "" : $"{Username} ({AccountTypeLabel})";
+
+    public string Initials => string.IsNullOrWhiteSpace(Username) ? "?" : Username.Trim()[..1].ToUpperInvariant();
+
+    private void SetAccount(User user)
+    {
+        Username = user.Username;
+        _settings.Set(SettingKeys.Username, user.Username);
+        AccountType = user.Type;
+        _settings.Set(SettingKeys.AccountType, user.Type);
+        MayUpdate = user.Permissions?.Update == true;
+        _settings.Set(SettingKeys.MayUpdate, MayUpdate);
+        MayUpload = user.Permissions?.Upload == true;
+        _settings.Set(SettingKeys.MayUpload, MayUpload);
+        MayDelete = user.Permissions?.Delete == true;
+        _settings.Set(SettingKeys.MayDelete, MayDelete);
+        MayDownload = user.Permissions?.Download != false;
+        _settings.Set(SettingKeys.MayDownload, MayDownload);
+    }
+
+    // ---- Session ----
+
+    public async Task SignInAsync(string server, string username, string password)
+    {
+        var response = await _api.LoginAsync(server, username, password);
+        SetAccount(response.User);
+        ApplyProgress(response.User.MediaProgress);
+        if (SelectedLibraryId is null && response.UserDefaultLibraryId is { } id) SelectLibrary(id);
+        OnPropertyChanged(nameof(ServerDisplay));
+        IsSignedIn = true;
+        await LoadLibrariesAsync();
+    }
+
+    public async Task SignOutAsync()
+    {
+        await _api.LogoutAsync();
+        ResetSignedOutState();
+    }
+
+    /// <summary>
+    /// Forgets everything the account left on this PC: tokens (already gone by now), saved server
+    /// answers and progress. Later steps add downloaded e-books and saved positions here.
+    /// </summary>
+    private void ResetSignedOutState()
+    {
+        if (!IsSignedIn && Libraries.Count == 0) return;
+        IsSignedIn = false;
+        AccountType = null;
+        MayUpdate = MayUpload = MayDelete = false;
+        Libraries.Clear();
+        OnPropertyChanged(nameof(SelectedLibrary));
+        _progress = [];
+        _cache.RemoveAll();
+        foreach (var key in new[] { SettingKeys.AccountType, SettingKeys.MayUpdate, SettingKeys.MayUpload,
+                                    SettingKeys.MayDelete, SettingKeys.MayDownload, SettingKeys.SelectedLibraryId })
+            _settings.Remove(key);
+        SelectedLibraryId = null;
+        Log.Info("Signed-out state cleared");
+    }
+
+    /// <summary>Loads everything needed after launch. Safe to call repeatedly.</summary>
+    public async Task BootstrapAsync()
+    {
+        if (!IsSignedIn) return;
+        await Task.WhenAll(RefreshProgressAsync(), LoadLibrariesAsync());
+    }
+
+    public async Task LoadLibrariesAsync()
+    {
+        try
+        {
+            SetLibraries(await _api.LibrariesAsync());
+        }
+        catch (Exception e)
+        {
+            Log.Error("Couldn't load libraries", e);
+        }
+    }
+
+    private void SetLibraries(List<Library> libraries)
+    {
+        Libraries.Clear();
+        foreach (var library in libraries) Libraries.Add(library);
+        if (libraries.Count > 0 && !libraries.Any(l => l.Id == SelectedLibraryId)) SelectLibrary(libraries[0].Id);
+        OnPropertyChanged(nameof(SelectedLibrary));
+    }
+
+    public void SelectLibrary(string id)
+    {
+        SelectedLibraryId = id;
+        _settings.Set(SettingKeys.SelectedLibraryId, id);
+    }
+
+    // ---- Progress ----
+
+    /// <summary>Reads the account again: progress, permissions and whether the sign-in still holds.</summary>
+    public async Task RefreshProgressAsync()
+    {
+        try
+        {
+            var me = await _api.MeAsync();
+            SetAccount(me);
+            ApplyProgress(me.MediaProgress);
+        }
+        catch (ApiException e) when (e.Kind == ApiErrorKind.Unauthorized)
+        {
+            // The refresh token was turned down: the SignedOut event takes it from here.
+        }
+        catch (Exception e)
+        {
+            Log.Error("Couldn't refresh the account", e);
+        }
+    }
+
+    private void ApplyProgress(IEnumerable<MediaProgress> list)
+    {
+        var map = new Dictionary<string, MediaProgress>();
+        foreach (var p in list)
+            if (!map.TryGetValue(p.Key, out var old) || (p.LastUpdate ?? 0) > (old.LastUpdate ?? 0)) map[p.Key] = p;
+        _progress = map;
+        OnPropertyChanged(nameof(ProgressCount));
+    }
+
+    /// <summary>How many books and episodes the server has progress for (shown while the app is young).</summary>
+    public int ProgressCount => _progress.Count;
+
+    public MediaProgress? Progress(string itemId, string? episodeId = null) =>
+        _progress.GetValueOrDefault(MediaProgress.KeyFor(itemId, episodeId));
+}
