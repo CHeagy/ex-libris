@@ -5,7 +5,6 @@
     xmlns:helpers="using:ExLibris.App.Helpers">
 
     <Page.Resources>
-        <!-- A group of settings: a rounded card with rows inside. -->
         <Style x:Key="Card" TargetType="Border">
             <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
             <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
@@ -40,7 +39,6 @@
         <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="36,24,30,36">
             <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}" />
 
-            <!-- Account -->
             <TextBlock Text="Account" Style="{StaticResource SectionHeader}" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -64,14 +62,12 @@
                 </StackPanel>
             </Border>
 
-            <!-- Appearance -->
             <TextBlock Text="Appearance" Style="{StaticResource SectionHeader}" />
             <Border Style="{StaticResource Card}">
                 <Grid Style="{StaticResource Row}">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="Light or dark" />
-                        <TextBlock Text="System follows the mode chosen in Windows Settings." Style="{StaticResource Note}" />
                     </StackPanel>
                     <RadioButtons x:Name="AppearanceChoice" Grid.Column="1" MaxColumns="3" SelectionChanged="OnAppearanceChanged">
                         <RadioButton Content="System" Tag="system" />
@@ -81,30 +77,27 @@
                 </Grid>
             </Border>
 
-            <!-- Playback -->
             <TextBlock Text="Playback" Style="{StaticResource SectionHeader}" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <Grid Style="{StaticResource Row}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <TextBlock Text="Skip forward" VerticalAlignment="Center" />
-                        <ComboBox x:Name="SkipForwardChoice" Grid.Column="1" MinWidth="150" SelectionChanged="OnSkipChanged" />
+                        <ComboBox x:Name="SkipForwardChoice" Grid.Column="1" AutomationProperties.Name="Skip forward" MinWidth="150" SelectionChanged="OnSkipChanged" />
                     </Grid>
                     <Rectangle Style="{StaticResource Divider}" />
                     <Grid Style="{StaticResource Row}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <TextBlock Text="Skip back" VerticalAlignment="Center" />
-                        <ComboBox x:Name="SkipBackChoice" Grid.Column="1" MinWidth="150" SelectionChanged="OnSkipChanged" />
+                        <ComboBox x:Name="SkipBackChoice" Grid.Column="1" AutomationProperties.Name="Skip back" MinWidth="150" SelectionChanged="OnSkipChanged" />
                     </Grid>
                     <Rectangle Style="{StaticResource Divider}" />
                     <Grid Style="{StaticResource Row}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Chapter progress in media controls" />
-                            <TextBlock Style="{StaticResource Note}"
-                                       Text="The media controls by the volume and on the lock screen show how far you are in the chapter instead of the whole book." />
                         </StackPanel>
-                        <ToggleSwitch x:Name="ChapterProgressSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0"
+                        <ToggleSwitch x:Name="ChapterProgressSwitch" Grid.Column="1" AutomationProperties.Name="Chapter progress in media controls" OnContent="" OffContent="" MinWidth="0"
                                       Toggled="OnChapterProgressToggled" />
                     </Grid>
                     <Rectangle Style="{StaticResource Divider}" />
@@ -131,20 +124,17 @@
                                                     <TextBlock Grid.Row="2" Text="Over 1 hour" />
                                                     <TextBlock Grid.Row="2" Grid.Column="1" Text="15 sec" HorizontalAlignment="Right" />
                                                 </Grid>
-                                                <TextBlock Text="Never goes back past the start of the chapter." Style="{StaticResource Note}" />
                                             </StackPanel>
                                         </Flyout>
                                     </Button.Flyout>
                                 </Button>
                             </StackPanel>
-                            <TextBlock Text="After a long break, picks up a little earlier so you don't lose the thread." Style="{StaticResource Note}" />
                         </StackPanel>
-                        <ToggleSwitch x:Name="RewindSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnRewindToggled" />
+                        <ToggleSwitch x:Name="RewindSwitch" Grid.Column="1" AutomationProperties.Name="Rewind after pausing" OnContent="" OffContent="" MinWidth="0" Toggled="OnRewindToggled" />
                     </Grid>
                 </StackPanel>
             </Border>
 
-            <!-- Downloads -->
             <TextBlock Text="Downloads" Style="{StaticResource SectionHeader}" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -164,10 +154,8 @@
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Download on metered connections" />
-                            <TextBlock Style="{StaticResource Note}"
-                                       Text="Audiobooks can be hundreds of megabytes, so downloads wait while this PC is on a metered connection, such as a phone's hotspot, unless this is on." />
                         </StackPanel>
-                        <ToggleSwitch x:Name="MeteredSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnMeteredToggled" />
+                        <ToggleSwitch x:Name="MeteredSwitch" Grid.Column="1" AutomationProperties.Name="Download on metered connections" OnContent="" OffContent="" MinWidth="0" Toggled="OnMeteredToggled" />
                     </Grid>
                     <StackPanel x:Name="RemoveAllRow">
                         <Rectangle Style="{StaticResource Divider}" />
@@ -178,7 +166,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- About -->
             <TextBlock Text="About" Style="{StaticResource SectionHeader}" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>

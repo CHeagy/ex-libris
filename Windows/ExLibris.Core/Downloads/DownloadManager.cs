@@ -7,7 +7,6 @@ namespace ExLibris.Core.Downloads;
 
 public enum DownloadState { Downloading, Completed, Failed }
 
-/// <summary>One audio file of a download.</summary>
 public sealed class DownloadTrack
 {
     public int Index { get; set; }
@@ -18,7 +17,6 @@ public sealed class DownloadTrack
     public bool Done { get; set; }
 }
 
-/// <summary>A book or podcast episode saved on this PC for listening without a connection.</summary>
 public sealed class DownloadRecord
 {
     public string Key { get; set; } = "";
@@ -26,7 +24,6 @@ public sealed class DownloadRecord
     public string? EpisodeId { get; set; }
     public string Title { get; set; } = "";
     public string? Author { get; set; }
-    /// <summary>For episodes: the show's name.</summary>
     public string? PodcastTitle { get; set; }
     public double Duration { get; set; }
     public List<Chapter> Chapters { get; set; } = [];
@@ -40,13 +37,6 @@ public sealed class DownloadRecord
     public bool IsComplete => State == DownloadState.Completed;
 }
 
-/// <summary>
-/// Saves books' audio files under %LOCALAPPDATA%\ExLibris\Downloads (one folder per book, plus
-/// downloads.json listing them) so they play with no connection. Transfers run in the background
-/// while the app is open and pick up again at the next launch or when the server is back.
-/// Mirrors ExLibris/Downloads/DownloadManager.swift. Its state is only touched on the thread that
-/// <c>post</c> runs actions on (the UI thread in the app).
-/// </summary>
 public sealed class DownloadManager
 {
     private readonly AbsClient _api;
@@ -56,12 +46,9 @@ public sealed class DownloadManager
     private readonly Dictionary<string, double> _progress = [];
     private readonly Dictionary<string, Dictionary<int, double>> _trackFractions = [];
     private readonly Dictionary<string, (Task Task, CancellationTokenSource Cancel)> _running = [];
-    /// <summary>Books waiting for the server to be reachable again.</summary>
     private readonly HashSet<string> _waiting = [];
-    /// <summary>A few books at a time, so one big queue doesn't swamp the connection.</summary>
     private readonly SemaphoreSlim _slots = new(2);
 
-    /// <summary>How long to wait before trying a failed file again (times the attempt number).</summary>
     public static TimeSpan RetryDelay { get; set; } = TimeSpan.FromSeconds(2);
 
     public DownloadManager(AbsClient api, string folder, Action<Action> post)
@@ -73,18 +60,11 @@ public sealed class DownloadManager
         _records = Load(_manifest);
     }
 
-    /// <summary>
-    /// Whether transfers may start now. False holds new ones as waiting (on a metered connection,
-    /// say) until <see cref="ResumeIncomplete"/> is called and it says yes.
-    /// </summary>
     public Func<bool> MayTransfer { get; set; } = () => true;
 
-    /// <summary>Something was added, finished, failed, removed, or moved on.</summary>
     public event Action? Changed;
 
     public string Folder { get; }
-
-    // ---- Queries ----
 
     public static string KeyFor(string itemId, string? episodeId) => MediaProgress.KeyFor(itemId, episodeId);
 
@@ -94,24 +74,15 @@ public sealed class DownloadManager
 
     public DownloadRecord? Record(string itemId, string? episodeId = null) => _records.GetValueOrDefault(KeyFor(itemId, episodeId));
     public bool IsDownloaded(string itemId, string? episodeId = null) => Record(itemId, episodeId)?.IsComplete == true;
-    /// <summary>The book, or any episode of the show, is on this PC.</summary>
     public bool HasAnyDownload(string itemId) => _records.Values.Any(r => r.ItemId == itemId && r.IsComplete);
 
-    /// <summary>0 to 1 while downloading.</summary>
     public double? Progress(string itemId, string? episodeId = null) => _progress.TryGetValue(KeyFor(itemId, episodeId), out var p) ? p : null;
     public bool IsWaiting(string itemId, string? episodeId = null) => _waiting.Contains(KeyFor(itemId, episodeId));
 
     public string FolderFor(string key) => Path.Combine(Folder, SafeName(key));
     public string LocalFile(DownloadRecord record, DownloadTrack track) => Path.Combine(FolderFor(record.Key), track.FileName);
-    /// <summary>A copy of the cover kept with the downloads, for showing them with no connection.</summary>
     public string CoverFile(string itemId) => Path.Combine(Folder, "covers", SafeName(itemId) + ".jpg");
 
-    // ---- Starting and removing ----
-
-    /// <summary>
-    /// Starts downloading a book (or an episode) from its full, expanded copy. Does nothing if it's
-    /// already here or on its way.
-    /// </summary>
     public void Download(LibraryItem item, string? episodeId = null)
     {
         var key = KeyFor(item.Id, episodeId);
@@ -171,7 +142,6 @@ public sealed class DownloadManager
         Start(key);
     }
 
-    /// <summary>Stops a download on its way, or deletes a finished one.</summary>
     public async Task CancelOrRemoveAsync(string itemId, string? episodeId = null)
     {
         var key = KeyFor(itemId, episodeId);
@@ -182,7 +152,7 @@ public sealed class DownloadManager
         if (_running.Remove(key, out var run))
         {
             await run.Cancel.CancelAsync();
-            try { await run.Task; } catch { /* it was cancelled */ }
+            try { await run.Task; } catch { }
         }
         try
         {
@@ -213,14 +183,12 @@ public sealed class DownloadManager
         Start(key);
     }
 
-    /// <summary>Picks up downloads left unfinished (at launch, or when the server is back).</summary>
     public void ResumeIncomplete()
     {
         foreach (var record in _records.Values.Where(r => r.State == DownloadState.Downloading).ToList())
             Start(record.Key);
     }
 
-    /// <summary>Saves a cover with the downloads (for showing them offline).</summary>
     public void KeepCover(string itemId, byte[] jpeg)
     {
         try
@@ -234,8 +202,6 @@ public sealed class DownloadManager
             Log.Error("Couldn't keep the cover with the download", e);
         }
     }
-
-    // ---- Transfers ----
 
     private void Start(string key)
     {
@@ -253,7 +219,6 @@ public sealed class DownloadManager
         Changed?.Invoke();
     }
 
-    /// <summary>Fetches each file not yet here, in order. Runs off the UI thread; state changes are posted back.</summary>
     private async Task RunAsync(string key, CancellationToken ct)
     {
         try
@@ -290,7 +255,6 @@ public sealed class DownloadManager
                     }
                     catch (Exception e) when (!ct.IsCancellationRequested && Connectivity.IsConnectivityError(e))
                     {
-                        // The server is out of reach: wait for it to come back (ResumeIncomplete).
                         Log.Info($"Download of {key} waiting for the server: {e.Message}");
                         _post(() =>
                         {
@@ -357,7 +321,6 @@ public sealed class DownloadManager
         return done.Task;
     }
 
-    /// <summary>The whole download's progress, each file weighted by its length.</summary>
     private void TrackProgress(string key, int index, double fraction)
     {
         if (!_records.TryGetValue(key, out var record) || record.State != DownloadState.Downloading) return;
@@ -380,9 +343,6 @@ public sealed class DownloadManager
         Save();
     }
 
-    // ---- Files ----
-
-    /// <summary>The audio file's extension, so the saved copy keeps a type Windows recognises.</summary>
     public static string Extension(AudioTrack track)
     {
         var ext = track.Metadata?.Ext ?? Path.GetExtension(track.Metadata?.Filename ?? "");
@@ -399,10 +359,6 @@ public sealed class DownloadManager
         };
     }
 
-    /// <summary>
-    /// A single, harmless file or folder name. IDs and extensions come from the server, so a "\" or
-    /// ".." in one must not reach outside the app's own folders.
-    /// </summary>
     public static string SafeName(string value)
     {
         var cleaned = string.Concat(value.Select(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' ? c : '_'));

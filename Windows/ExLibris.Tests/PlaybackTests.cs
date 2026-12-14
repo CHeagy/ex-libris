@@ -69,7 +69,6 @@ public class PlaybackRequestTests
             (server.Requests[0].Method, server.Requests[0].Url.AbsolutePath, server.Requests[0].Body));
         Assert.Equal(("/api/session/ses1/close", """{"currentTime":200,"timeListened":3,"duration":7200}"""),
             (server.Requests[1].Url.AbsolutePath, server.Requests[1].Body));
-        // No body at all, so the server leaves progress alone.
         Assert.Equal("/api/session/ses1/close", server.Requests[2].Url.AbsolutePath);
         Assert.True(string.IsNullOrEmpty(server.Requests[2].Body));
         Assert.Equal(("PATCH", "/api/me/progress/b1", """{"currentTime":3600,"duration":7200,"progress":0.5}"""),
@@ -111,22 +110,22 @@ public class TimelineTests
     [InlineData(0, 0)]
     [InlineData(99.5, 0)]
     [InlineData(100, 1)]
-    [InlineData(149.995, 2)] // within a hundredth of the next file counts as the next file
+    [InlineData(149.995, 2)]
     [InlineData(229, 2)]
     public void The_file_holding_a_moment(double time, int index) => Assert.Equal(index, Timeline.TrackIndex(Tracks, time));
 
     [Fact]
     public void Chapters_and_moving_between_them()
     {
-        Assert.Equal(1, Timeline.ChapterIndex(Chapters, 59.8)); // a quarter-second early
+        Assert.Equal(1, Timeline.ChapterIndex(Chapters, 59.8));
         Assert.Equal(0, Timeline.ChapterIndex(Chapters, 59.7));
         Assert.Null(Timeline.ChapterIndex([], 10));
 
         Assert.Equal(130, Timeline.NextChapterStart(Chapters, 70));
         Assert.Null(Timeline.NextChapterStart(Chapters, 140));
-        Assert.Equal(60, Timeline.PreviousChapterStart(Chapters, 70)); // 10s in: back to this chapter's start
-        Assert.Equal(0, Timeline.PreviousChapterStart(Chapters, 62));  // 2s in: the chapter before
-        Assert.Equal(0, Timeline.PreviousChapterStart(Chapters, 1));   // first chapter stays put
+        Assert.Equal(60, Timeline.PreviousChapterStart(Chapters, 70));
+        Assert.Equal(0, Timeline.PreviousChapterStart(Chapters, 62));
+        Assert.Equal(0, Timeline.PreviousChapterStart(Chapters, 1));
     }
 
     [Fact]
@@ -134,13 +133,13 @@ public class TimelineTests
     {
         Assert.Equal(0, Timeline.RewindAfterPause(TimeSpan.FromMinutes(59)));
         Assert.Equal(15, Timeline.RewindAfterPause(TimeSpan.FromHours(1)));
-        Assert.Equal(60, Timeline.RewindFloor(Chapters, 70)); // doesn't spill into the chapter before
-        Assert.Equal(0, Timeline.RewindFloor(Chapters, 63));  // unless right at the start
+        Assert.Equal(60, Timeline.RewindFloor(Chapters, 70));
+        Assert.Equal(0, Timeline.RewindFloor(Chapters, 63));
     }
 
     [Theory]
     [InlineData(100, 1000, 100)]
-    [InlineData(996, 1000, 0)]  // finished: start over
+    [InlineData(996, 1000, 0)]
     [InlineData(-3, 1000, 0)]
     public void Where_to_begin(double saved, double duration, double expected) =>
         Assert.Equal(expected, Timeline.StartPosition(saved, duration));
@@ -153,7 +152,7 @@ public class TimelineTests
         var newer = new LocalProgressEntry { ItemId = "b1", CurrentTime = 600, UpdatedAt = 3000 };
 
         Assert.Equal(600, Timeline.SavedPosition(server, newer, 550));
-        Assert.Equal(550, Timeline.SavedPosition(server, older, 550)); // the new session's own position
+        Assert.Equal(550, Timeline.SavedPosition(server, older, 550));
         Assert.Equal(500, Timeline.SavedPosition(server, older, null));
         Assert.Equal(0, Timeline.SavedPosition(new MediaProgress { LibraryItemId = "b1", CurrentTime = 500, IsFinished = true }, null, null));
         Assert.Equal(400, Timeline.SavedPosition(null, older, null));
@@ -211,7 +210,7 @@ public sealed class LocalProgressStoreTests : IDisposable
 
         Assert.True(result);
         Assert.Equal(["new"], sent);
-        Assert.False(store.Entry("old", null)!.Pending); // the server's newer one stands
-        Assert.True(store.Entry("down", null)!.Pending); // tried again next time
+        Assert.False(store.Entry("old", null)!.Pending);
+        Assert.True(store.Entry("down", null)!.Pending);
     }
 }

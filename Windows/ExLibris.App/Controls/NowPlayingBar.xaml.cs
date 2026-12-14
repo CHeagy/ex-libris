@@ -13,37 +13,25 @@ using Microsoft.UI.Xaml.Media;
 
 namespace ExLibris.App.Controls;
 
-/// <summary>One line of the chapters list.</summary>
 public sealed record ChapterChoice(int Index, string Number, string Title, string Length, double Start)
 {
-    /// <summary>What a screen reader says for the row.</summary>
     public override string ToString() => $"{Title}, {Length}";
 }
 
-/// <summary>One line of the bookmarks list.</summary>
 public sealed record BookmarkChoice(Bookmark Bookmark, string Title, string Time)
 {
-    /// <summary>What a screen reader says for the row.</summary>
     public override string ToString() => $"{Title}, {Time}";
 }
 
-/// <summary>
-/// What's playing, along the bottom of the window: cover and title (click for the book), play/pause,
-/// skips, the scrubber for the current chapter, speed, sleep timer, bookmarks, chapters and stop.
-/// </summary>
 public sealed partial class NowPlayingBar : UserControl
 {
     public Player Player { get; } = AppServices.Player;
 
-    /// <summary>The scrubber is being dragged: don't move it, and seek only on release.</summary>
     private bool _dragging;
-    /// <summary>The scrubber is being moved by the player, not by you.</summary>
     private bool _updating;
     private double _dragSpanStart;
-    /// <summary>The bookmark just added, for the note that says so (and its Rename button).</summary>
     private Bookmark? _justAdded;
     private DispatcherQueueTimer? _toastTimer;
-    /// <summary>The list opens on Bookmarks next time (from the bookmark button's menu).</summary>
     private bool _openOnBookmarks;
 
     public NowPlayingBar()
@@ -80,7 +68,6 @@ public sealed partial class NowPlayingBar : UserControl
 
     private void OnPreferenceChanged(string key) => UpdateSkipButtons();
 
-    /// <summary>The skip buttons show (and say in their tips) how far they go, as set in Settings.</summary>
     private void UpdateSkipButtons()
     {
         var back = (int)Player.SkipBackSeconds;
@@ -89,6 +76,8 @@ public sealed partial class NowPlayingBar : UserControl
         SkipForwardText.Text = forward.ToString();
         ToolTipService.SetToolTip(SkipBackButton, $"Back {back} seconds");
         ToolTipService.SetToolTip(SkipForwardButton, $"Forward {forward} seconds");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(SkipBackButton, $"Back {back} seconds");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(SkipForwardButton, $"Forward {forward} seconds");
     }
 
     private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)
@@ -130,10 +119,9 @@ public sealed partial class NowPlayingBar : UserControl
         if (_updating) return;
         if (_dragging)
         {
-            ElapsedText.Text = TextFormat.Clock(e.NewValue); // show where you'll land
+            ElapsedText.Text = TextFormat.Clock(e.NewValue);
             return;
         }
-        // Arrow keys and the like: move straight away.
         Player.Seek(Player.SpanStart + e.NewValue);
     }
 
@@ -210,7 +198,6 @@ public sealed partial class NowPlayingBar : UserControl
 
     private void OnChaptersOpening(object? sender, object e)
     {
-        // Books have both tabs; podcast episodes only chapters. With no chapters, bookmarks it is.
         var canBookmark = BookmarkActions.CanBookmarkCurrent;
         var hasChapters = Player.Chapters.Count > 0;
         ListTabs.Visibility = canBookmark && hasChapters ? Visibility.Visible : Visibility.Collapsed;
@@ -242,20 +229,16 @@ public sealed partial class NowPlayingBar : UserControl
         if (!Player.IsPlaying) Player.Resume();
     }
 
-    // ---- Bookmarks ----
-
-    /// <summary>Podcast episodes can't have bookmarks (the server keys them by book and time).</summary>
     private void UpdateBookmarkButton() => BookmarkButton.IsEnabled = BookmarkActions.CanBookmarkCurrent;
 
     private void OnAddBookmark(object sender, RoutedEventArgs e) => BookmarkActions.AddAtCurrentPosition();
 
-    /// <summary>"Bookmarked at 1:23:45", briefly, with a button to name it.</summary>
     private void OnBookmarkAdded(Bookmark bookmark)
     {
         _justAdded = bookmark;
         BookmarkToastText.Text = $"Bookmarked at {TextFormat.Clock(bookmark.Time)}";
         ShowFilledBookmark(true);
-        if (ChaptersFlyout.IsOpen) ShowBookmarks(); // added from the list: it shows there
+        if (ChaptersFlyout.IsOpen) ShowBookmarks();
         else if (BookmarkButton.XamlRoot is not null)
             BookmarkToast.ShowAt(BookmarkButton, new FlyoutShowOptions { ShowMode = FlyoutShowMode.Transient, Placement = FlyoutPlacementMode.Top });
         _toastTimer ??= DispatcherQueue.CreateTimer();
@@ -285,7 +268,6 @@ public sealed partial class NowPlayingBar : UserControl
         _toastTimer?.Stop();
         if (_justAdded is { } bookmark && XamlRoot is { } root)
         {
-            // Rename the bookmark as it stands now (it may have a server copy by then).
             var current = AppServices.Bookmarks.All.FirstOrDefault(b => b.Id == bookmark.Id) ?? bookmark;
             _ = BookmarkActions.RenameAsync(current, root);
         }
@@ -315,7 +297,6 @@ public sealed partial class NowPlayingBar : UserControl
         if (ChaptersFlyout.IsOpen && BookmarksPane.Visibility == Visibility.Visible) ShowBookmarks();
     }
 
-    /// <summary>Fills the Bookmarks tab with this book's bookmarks.</summary>
     private void ShowBookmarks()
     {
         var list = Player.ItemId is { } id ? AppServices.Bookmarks.ForItem(id) : [];
@@ -342,11 +323,8 @@ public sealed partial class NowPlayingBar : UserControl
         if (!Player.IsPlaying) Player.Resume();
     }
 
-    /// <summary>Right-click, the Menu key or Shift+F10 on a bookmark: Rename… and Delete.</summary>
     private void OnBookmarkContextRequested(UIElement sender, ContextRequestedEventArgs e)
     {
-        // Asked for on the list: by the pointer over a row's contents, or from the keyboard on a
-        // focused row. Either way the row's data is the bookmark.
         if (e.OriginalSource is not FrameworkElement row) return;
         var choice = row is ListViewItem container ? BookmarkList.ItemFromContainer(container) as BookmarkChoice : row.DataContext as BookmarkChoice;
         if (choice is null) return;
@@ -354,7 +332,6 @@ public sealed partial class NowPlayingBar : UserControl
         BookmarkActions.ShowMenu(choice.Bookmark, row, e, () => XamlRoot, () => ChaptersFlyout.Hide());
     }
 
-    /// <summary>The scrubber's tooltip: "12:34" rather than a number of seconds.</summary>
     private sealed partial class ClockConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language) =>

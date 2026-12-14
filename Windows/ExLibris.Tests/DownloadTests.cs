@@ -38,7 +38,6 @@ public sealed class DownloadTests : IDisposable
 
     private static HttpResponseMessage Bytes(byte[] data) => new(HttpStatusCode.OK) { Content = new ByteArrayContent(data) };
 
-    /// <summary>Waits (briefly) for the background transfer to reach a state.</summary>
     private static async Task Until(Func<bool> done)
     {
         for (var i = 0; i < 200 && !done(); i++) await Task.Delay(25);
@@ -48,7 +47,6 @@ public sealed class DownloadTests : IDisposable
     private DownloadManager Manager(AbsClient client)
     {
         var gate = new object();
-        // Runs posted work at once, one at a time, as the UI thread would.
         return new DownloadManager(client, _folder, action => { lock (gate) action(); });
     }
 
@@ -114,7 +112,7 @@ public sealed class DownloadTests : IDisposable
         server.Requests.Clear();
         manager.Retry("b1");
         await Until(() => manager.IsDownloaded("b1"));
-        Assert.Equal(["/api/items/b1/file/22"], server.Requests.Select(r => r.Url.AbsolutePath)); // the first file isn't fetched again
+        Assert.Equal(["/api/items/b1/file/22"], server.Requests.Select(r => r.Url.AbsolutePath));
     }
 
     [Fact]
@@ -148,7 +146,7 @@ public sealed class DownloadTests : IDisposable
         var (client, _) = await SignedIn(_ =>
         {
             var r = Bytes(One);
-            r.Content.Headers.ContentLength = 50; // says 50 bytes, sends 5
+            r.Content.Headers.ContentLength = 50;
             return r;
         });
         var file = Path.Combine(_folder, "x.mp3");

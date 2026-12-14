@@ -29,7 +29,6 @@ public sealed partial class MainWindow : Window
 
     private bool _closing;
 
-    /// <summary>Closing while something plays: save your place first (a few seconds at most), then close.</summary>
     private async void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
         if (_closing || !AppServices.Player.HasItem) return;

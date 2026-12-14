@@ -3,18 +3,12 @@ using Windows.Security.Credentials;
 
 namespace ExLibris.Core.Storage;
 
-/// <summary>Keeps the sign-in tokens somewhere safe.</summary>
 public interface ITokenStore
 {
     string? Get(string name);
-    /// <summary>Saves a token, or removes it when <paramref name="value"/> is null.</summary>
     void Set(string name, string? value);
 }
 
-/// <summary>
-/// The Windows Credential Locker. Entries appear in Control Panel → Credential Manager →
-/// Web Credentials as "ExLibris", and are encrypted for this Windows account.
-/// </summary>
 public sealed class PasswordVaultTokenStore : ITokenStore
 {
     private const string Resource = "ExLibris";
@@ -31,7 +25,7 @@ public sealed class PasswordVaultTokenStore : ITokenStore
                 credential.RetrievePassword();
                 return string.IsNullOrEmpty(credential.Password) ? null : credential.Password;
             }
-            catch (COMException) { return null; } // not there
+            catch (COMException) { return null; }
         }
     }
 
@@ -40,13 +34,12 @@ public sealed class PasswordVaultTokenStore : ITokenStore
         lock (_lock)
         {
             try { _vault.Remove(_vault.Retrieve(Resource, name)); }
-            catch (COMException) { } // nothing to remove
+            catch (COMException) { }
             if (!string.IsNullOrEmpty(value)) _vault.Add(new PasswordCredential(Resource, name, value));
         }
     }
 }
 
-/// <summary>Tokens held in memory only (tests).</summary>
 public sealed class MemoryTokenStore : ITokenStore
 {
     private readonly Dictionary<string, string> _values = [];

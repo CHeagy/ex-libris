@@ -7,23 +7,15 @@ using Windows.Storage.Streams;
 
 namespace ExLibris.App.Helpers;
 
-/// <summary>
-/// Debug aid: "ExLibris.exe --snapshot=C:\path\shot.png" saves a picture of the window's contents
-/// a few seconds after launch (and "--snapshot-delay=10" waits longer), so screens can be checked
-/// without anyone looking. Only what the app itself draws is captured.
-/// </summary>
 public static class Snapshot
 {
-    // Held here so the garbage collector can't drop the timer before it fires.
     private static Microsoft.UI.Dispatching.DispatcherQueueTimer? _timer;
 
     public static void ScheduleFromCommandLine(Window window)
     {
-        var args = Environment.GetCommandLineArgs();
-        var path = args.FirstOrDefault(a => a.StartsWith("--snapshot=", StringComparison.Ordinal))?["--snapshot=".Length..];
+        var path = TestHooks.Value("--snapshot");
         if (string.IsNullOrEmpty(path)) return;
-        var delayArg = args.FirstOrDefault(a => a.StartsWith("--snapshot-delay=", StringComparison.Ordinal));
-        var delay = delayArg is not null && int.TryParse(delayArg["--snapshot-delay=".Length..], out var s) ? s : 4;
+        var delay = int.TryParse(TestHooks.Value("--snapshot-delay"), out var s) ? s : 4;
 
         var timer = _timer = window.DispatcherQueue.CreateTimer();
         timer.Interval = TimeSpan.FromSeconds(delay);
@@ -43,7 +35,6 @@ public static class Snapshot
         var bitmap = new RenderTargetBitmap();
         await bitmap.RenderAsync(content);
         var pixels = (await bitmap.GetPixelsAsync()).ToArray();
-        // The Mica backdrop isn't part of the render: lay the picture over the theme's plain background.
         var dark = (content as FrameworkElement)?.ActualTheme == ElementTheme.Dark;
         var bg = dark ? (byte)0x20 : (byte)0xF3;
         for (var i = 0; i < pixels.Length; i += 4)

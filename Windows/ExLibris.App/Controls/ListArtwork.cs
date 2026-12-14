@@ -4,10 +4,6 @@ using Microsoft.UI.Xaml.Media;
 
 namespace ExLibris.App.Controls;
 
-/// <summary>
-/// A 2×2 grid of the first four covers, or one cover for shorter lists. Like PlaylistArtwork in
-/// BrowseViews.swift.
-/// </summary>
 public sealed partial class ListArtwork : Grid
 {
     public ListArtwork()

@@ -1,9 +1,5 @@
 namespace ExLibris.Core.Diagnostics;
 
-/// <summary>
-/// A plain text log in %LOCALAPPDATA%\ExLibris\Logs, for working out what went wrong.
-/// Never pass it passwords, tokens or whole server answers.
-/// </summary>
 public static class Log
 {
     private static readonly object Lock = new();
@@ -24,7 +20,6 @@ public static class Log
                 var folder = Storage.AppPaths.LogFolder;
                 Directory.CreateDirectory(folder);
                 var file = Path.Combine(folder, "exlibris.log");
-                // Keep one older file, so the log never grows without limit.
                 if (File.Exists(file) && new FileInfo(file).Length > MaxBytes)
                     File.Move(file, Path.Combine(folder, "exlibris.old.log"), overwrite: true);
                 File.AppendAllText(file, line + Environment.NewLine);

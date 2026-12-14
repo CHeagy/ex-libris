@@ -10,11 +10,6 @@ using Microsoft.UI.Xaml;
 
 namespace ExLibris.App.Services;
 
-/// <summary>
-/// Checks the update server (at launch, at most once a day, and from Settings) and installs a
-/// newer version: downloads and checks the signed installer, saves your place, starts it quietly
-/// and closes, so it can replace the app and reopen it. Only an installed copy installs updates.
-/// </summary>
 public sealed partial class Updater : ObservableObject
 {
     private static readonly TimeSpan CheckEvery = TimeSpan.FromHours(24);
@@ -39,10 +34,6 @@ public sealed partial class Updater : ObservableObject
 
     public bool IsConfigured => _checker is not null;
 
-    /// <summary>
-    /// The installed copy has its uninstaller next to it (Setup's, or the 0.2.0 zip installer's);
-    /// a development build doesn't.
-    /// </summary>
     public static bool IsInstalledCopy =>
         File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe")) || File.Exists(Path.Combine(AppContext.BaseDirectory, "Uninstall.ps1"));
 
@@ -55,7 +46,6 @@ public sealed partial class Updater : ObservableObject
     [ObservableProperty] public partial string StatusText { get; private set; }
     [ObservableProperty] public partial bool IsDownloading { get; private set; }
     [ObservableProperty] public partial double DownloadPercent { get; private set; }
-    /// <summary>The "update available" bar: an installable update you haven't put off with Later.</summary>
     [ObservableProperty] public partial bool ShowBanner { get; private set; }
 
     public string Notes => Available?.Notes ?? "";
@@ -63,7 +53,6 @@ public sealed partial class Updater : ObservableObject
     public bool CanAct => IsConfigured && !IsBusy;
     public string ActionLabel => Available is not null && IsInstalledCopy ? $"Install Version {Available.Version}" : "Check for Updates";
 
-    /// <summary>Checks at launch if a day has passed, and again each day the app stays open.</summary>
     public void Start(DispatcherQueue ui)
     {
         _ = ClearOldDownloadsAsync();
@@ -72,12 +61,12 @@ public sealed partial class Updater : ObservableObject
         _timer.Interval = TimeSpan.FromHours(1);
         _timer.Tick += (_, _) => { if (CheckIsDue()) _ = CheckAsync(manual: false); };
         _timer.Start();
-        if (CheckIsDue()) _ = CheckAfterLaunchAsync();
+        _ = CheckAfterLaunchAsync();
     }
 
     private async Task CheckAfterLaunchAsync()
     {
-        await Task.Delay(TimeSpan.FromSeconds(10)); // let the library load first
+        await Task.Delay(TimeSpan.FromSeconds(5));
         await CheckAsync(manual: false);
     }
 
@@ -88,7 +77,6 @@ public sealed partial class Updater : ObservableObject
         DateTimeOffset.TryParse(_settings.GetString(SettingKeys.LastUpdateCheck), out var last)
             ? $"Ex Libris is up to date. Last checked {last.ToLocalTime():d MMM, h:mm tt}." : "Not checked yet.";
 
-    /// <summary>The Settings button: install what's on offer, or check.</summary>
     public Task ActAsync() => Available is not null && IsInstalledCopy ? InstallAsync() : CheckAsync(manual: true);
 
     public async Task CheckAsync(bool manual)
@@ -110,7 +98,7 @@ public sealed partial class Updater : ObservableObject
             {
                 Log.Info($"Update check: version {offered.Version} is available");
                 StatusText = IsInstalledCopy ? $"Version {offered.Version} is available."
-                    : $"Version {offered.Version} is available. This is a development copy, so it can't install updates; run the installer instead.";
+                    : $"Version {offered.Version} is available. Development copies can't install updates.";
             }
             ShowBanner = offered is not null && IsInstalledCopy && _settings.GetString(SettingKeys.DismissedUpdate) != offered.Version;
         }
@@ -125,7 +113,6 @@ public sealed partial class Updater : ObservableObject
         }
     }
 
-    /// <summary>Later, on the bar: don't show it again for this version (Settings still offers it).</summary>
     public void Dismiss()
     {
         if (Available is not null) _settings.Set(SettingKeys.DismissedUpdate, Available.Version);
@@ -154,15 +141,12 @@ public sealed partial class Updater : ObservableObject
             await Task.WhenAny(Task.WhenAll(AppServices.Player.StopAsync(wait: true), AppServices.State.FlushEbookPlacesAsync()),
                                Task.Delay(TimeSpan.FromSeconds(8)));
 
-            // Installs quietly over this copy (into its own folder, which also covers a copy the
-            // 0.2.0 zip installed), closing it if it's still open, and reopens it (/UPDATE=1).
-            // Its log goes with the app's.
             var log = Path.Combine(AppPaths.LogFolder, "update.log");
             var folder = AppContext.BaseDirectory.TrimEnd('\\');
             Log.Info($"Installing update {update.Version}; closing for the installer");
             Process.Start(new ProcessStartInfo(setup,
                 $"/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /UPDATE=1 /DIR=\"{folder}\" /LOG=\"{log}\"") { UseShellExecute = false });
-            StatusText = "Installing… Ex Libris will reopen in a moment.";
+            StatusText = "Installing…";
             Application.Current.Exit();
         }
         catch (Exception e)
@@ -174,7 +158,6 @@ public sealed partial class Updater : ObservableObject
         }
     }
 
-    /// <summary>Removes the installer of an earlier update, once it's done.</summary>
     private static async Task ClearOldDownloadsAsync()
     {
         await Task.Delay(TimeSpan.FromSeconds(30));

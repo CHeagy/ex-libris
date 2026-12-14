@@ -6,23 +6,15 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace ExLibris.App.Services;
 
-/// <summary>
-/// Adding, renaming and deleting bookmarks, from the player bar, a book's page or Ctrl+B. The
-/// store shows a change at once; this sends it to the server as soon as it can.
-/// The Windows counterpart of BookmarkStore's actions and BookmarkViews.swift.
-/// </summary>
 public static class BookmarkActions
 {
     private static BookmarkStore Store => AppServices.Bookmarks;
     private static Player Player => AppServices.Player;
 
-    /// <summary>Raised when a bookmark is added at the player's position, so the player bar can say so.</summary>
     public static event Action<Bookmark>? Added;
 
-    /// <summary>Whether the player can bookmark what's loaded: books only, not podcast episodes.</summary>
     public static bool CanBookmarkCurrent => Player.Current is { EpisodeId: null };
 
-    /// <summary>Bookmarks the player's position, named after the chapter.</summary>
     public static Bookmark? AddAtCurrentPosition()
     {
         if (!CanBookmarkCurrent || Player.Current is not { } current) return null;
@@ -39,7 +31,6 @@ public static class BookmarkActions
         _ = FlushAsync();
     }
 
-    /// <summary>Asks for a new name, then renames the bookmark.</summary>
     public static async Task RenameAsync(Bookmark bookmark, XamlRoot root)
     {
         var box = new TextBox
@@ -85,10 +76,6 @@ public static class BookmarkActions
         if (Store.Rename(bookmark, title)) _ = FlushAsync();
     }
 
-    /// <summary>
-    /// The right-click menu for a bookmark in a list: Rename… and Delete. <paramref name="before"/>
-    /// runs first (to close the list it's in, say).
-    /// </summary>
     public static MenuFlyout Menu(Bookmark bookmark, Func<XamlRoot?> root, Action? before = null)
     {
         var menu = new MenuFlyout();
@@ -105,7 +92,6 @@ public static class BookmarkActions
         return menu;
     }
 
-    /// <summary>Shows <see cref="Menu"/> where it was asked for: at the pointer, or by the element from the keyboard.</summary>
     public static void ShowMenu(Bookmark bookmark, FrameworkElement element, Microsoft.UI.Xaml.Input.ContextRequestedEventArgs e,
                                 Func<XamlRoot?> root, Action? before = null)
     {
@@ -114,7 +100,6 @@ public static class BookmarkActions
         else menu.ShowAt(element);
     }
 
-    /// <summary>Sends changes the server hasn't had yet. Safe to call any time.</summary>
     public static async Task FlushAsync()
     {
         if (!AppServices.State.IsSignedIn) return;

@@ -7,7 +7,6 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace ExLibris.App.Views;
 
-/// <summary>An author: photo, bio and their books in this library.</summary>
 public sealed partial class AuthorDetailPage : Page
 {
     public AuthorDetailViewModel ViewModel { get; private set; } = null!;
@@ -35,7 +34,6 @@ public sealed partial class AuthorDetailPage : Page
         ViewModel.LoadCommand.Execute(null);
     }
 
-    // A long description shows four lines with More to open the rest.
     private void OnDescriptionSizeChanged(object sender, SizeChangedEventArgs e) => UpdateMore();
 
     private void OnMoreClick(object sender, RoutedEventArgs e)

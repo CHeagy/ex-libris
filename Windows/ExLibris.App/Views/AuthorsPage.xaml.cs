@@ -9,7 +9,6 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace ExLibris.App.Views;
 
-/// <summary>Every author in the library, with their photo.</summary>
 public sealed partial class AuthorsPage : Page
 {
     public AuthorsListViewModel ViewModel { get; } = new();
@@ -18,12 +17,10 @@ public sealed partial class AuthorsPage : Page
     public AuthorsPage()
     {
         InitializeComponent();
-        // Kept while you open one of its entries, so Back returns to the same place.
         NavigationCacheMode = NavigationCacheMode.Required;
         Loaded += (_, _) => ViewModel.Attach();
         Unloaded += (_, _) => ViewModel.Detach();
-        // --open-first opens the first entry once the list arrives (for checking a page by snapshot).
-        if (Environment.GetCommandLineArgs().Contains("--open-first"))
+        if (Helpers.TestHooks.Has("--open-first"))
             ViewModel.Items.CollectionChanged += OpenFirst;
     }
 

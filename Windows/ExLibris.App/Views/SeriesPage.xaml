@@ -38,7 +38,6 @@
         <ScrollViewer Grid.Row="1">
             <StackPanel Padding="30,0,30,28">
                 <InfoBar Severity="Warning" IsClosable="False" Margin="6,0,6,12" Title="You're offline"
-                         Message="Showing what was saved last time. Ex Libris will keep trying the server."
                          IsOpen="{x:Bind helpers:Show.Not(State.IsOnline), Mode=OneWay}" />
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Items}">
                     <ItemsRepeater.Layout>
@@ -47,7 +46,8 @@
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="api:SeriesSummary">
                             <Button Padding="6" Background="Transparent" BorderThickness="0" VerticalAlignment="Stretch"
-                                    VerticalContentAlignment="Top" Click="OnSeriesClick" Tag="{x:Bind}" ToolTipService.ToolTip="{x:Bind Name}">
+                                    VerticalContentAlignment="Top" Click="OnSeriesClick" Tag="{x:Bind}" ToolTipService.ToolTip="{x:Bind Name}"
+                                    AutomationProperties.Name="{x:Bind helpers:Accessible.Series(Name, Books)}">
                                 <StackPanel Width="150" Spacing="6">
                                     <controls:CoverStack Width="150" Height="150" ItemIds="{x:Bind helpers:Cards.BookIds(Books)}" />
                                     <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"

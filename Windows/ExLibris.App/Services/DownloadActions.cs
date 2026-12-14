@@ -4,16 +4,11 @@ using ExLibris.Core.Downloads;
 
 namespace ExLibris.App.Services;
 
-/// <summary>Download and Remove, as the book page and the Downloads page offer them.</summary>
 public static class DownloadActions
 {
     private static DownloadManager Downloads => AppServices.Downloads;
     private static EbookFiles Ebooks => AppServices.Ebooks;
 
-    /// <summary>
-    /// Downloads a book's audio, or for a book with no audio its e-book, and keeps the cover with it
-    /// so it shows with no connection.
-    /// </summary>
     public static async Task StartAsync(string itemId, string? episodeId = null)
     {
         var item = await AppServices.Api.ItemAsync(itemId);
@@ -28,10 +23,6 @@ public static class DownloadActions
         await KeepCoverAsync(itemId);
     }
 
-    /// <summary>
-    /// Takes a download off this PC. If it's playing, playback carries on by streaming (or stops
-    /// when the server can't be reached).
-    /// </summary>
     public static async Task RemoveAsync(string itemId, string? episodeId = null)
     {
         var player = AppServices.Player;
@@ -59,7 +50,6 @@ public static class DownloadActions
         }
     }
 
-    /// <summary>What a card needs to show a download when the server can't be reached.</summary>
     public static LibraryItem ToItem(DownloadRecord record) => new()
     {
         Id = record.ItemId,

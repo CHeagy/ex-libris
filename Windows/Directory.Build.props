@@ -1,5 +1,4 @@
 <Project>
-  <!-- Shared by every project in the Windows solution. -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>

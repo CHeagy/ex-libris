@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The WinUI 3 app: windows, pages and view models. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <RootNamespace>ExLibris.App</RootNamespace>
@@ -9,30 +8,23 @@
     <RuntimeIdentifier Condition="'$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
     <UseWinUI>true</UseWinUI>
-    <!-- Unpackaged: runs straight from the build folder, no MSIX or certificate needed. -->
     <WindowsPackageType>None</WindowsPackageType>
-    <!-- Carries its own copy of the Windows App SDK, so no separate runtime install. -->
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <ApplicationIcon>Assets\ExLibris.ico</ApplicationIcon>
-    <Version>0.4.0</Version>
+    <Version>0.5.0</Version>
   </PropertyGroup>
-  <!-- Releases trim the unused parts of .NET's own libraries (TrimMode partial: only libraries
-       marked trimmable; Ex Libris's own code stays whole, so its JSON reading by reflection is
-       safe). The Windows interop libraries are kept whole too: handing a list to WinUI finds its
-       connector code by reflection, and trimming them crashes every page that shows a list. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>partial</TrimMode>
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
   </PropertyGroup>
+  <!-- Trimming these crashes every page that shows a list. -->
   <ItemGroup Condition="'$(Configuration)' == 'Release'">
     <TrimmerRootAssembly Include="WinRT.Runtime" />
     <TrimmerRootAssembly Include="Microsoft.WinUI" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Just the WinUI part of the Windows App SDK (it brings Foundation, InteractiveExperiences
-         and WebView2), not the whole bundle: the AI, ML, Search and Widgets parts added ~50 MB unused. -->
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
@@ -42,11 +34,9 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
-    <!-- The EPUB reader page and its libraries, copied unchanged from ExLibris/Reader/Web. -->
     <Content Include="Reader\Web\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-  <!-- Publishing an unpackaged app leaves out its own resource index (ExLibris.pri), which holds
-       the compiled pages; without it the app closes at launch. -->
+  <!-- Without ExLibris.pri the published app closes at launch. -->
   <Target Name="CopyAppPriToPublish" AfterTargets="Publish">
     <Copy SourceFiles="$(OutDir)$(TargetName).pri" DestinationFolder="$(PublishDir)" />
   </Target>

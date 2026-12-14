@@ -6,18 +6,12 @@ using Windows.Networking.Connectivity;
 
 namespace ExLibris.App.Services;
 
-/// <summary>
-/// The choices on the Settings page, read from and saved to <see cref="Settings"/>, with the same
-/// defaults as the Apple app.
-/// </summary>
 public static class Preferences
 {
     private static Settings Settings => AppServices.Settings;
 
-    /// <summary>The lengths the skip buttons can be set to, in seconds.</summary>
     public static readonly double[] SkipChoices = [10, 15, 30, 45, 60];
 
-    /// <summary>A setting changed (its key).</summary>
     public static event Action<string>? Changed;
 
     public static double SkipForward
@@ -44,7 +38,6 @@ public static class Preferences
         set => Set(SettingKeys.ChapterProgressInMediaControls, value);
     }
 
-    /// <summary>"system", "light" or "dark".</summary>
     public static string Appearance
     {
         get
@@ -81,12 +74,6 @@ public static class Preferences
         Changed?.Invoke(key);
     }
 
-    // ---- Metered connections ----
-
-    /// <summary>
-    /// Whether the PC is on a connection Windows treats as metered: a phone's hotspot, mobile data,
-    /// or one set as metered in Windows Settings.
-    /// </summary>
     public static bool IsMetered()
     {
         try
@@ -101,10 +88,8 @@ public static class Preferences
         }
     }
 
-    /// <summary>Whether downloads are waiting because the connection is metered.</summary>
     public static bool DownloadsHeld => !AllowMeteredDownloads && IsMetered();
 
-    /// <summary>Holds audiobook downloads on a metered connection unless allowed, and starts them when that changes.</summary>
     public static void WatchMeteredConnections()
     {
         var downloads = AppServices.Downloads;
@@ -115,9 +100,6 @@ public static class Preferences
         });
     }
 
-    // ---- Appearance ----
-
-    /// <summary>Gives the window (and its title bar) the chosen light or dark look, and keeps it up to date.</summary>
     public static void ApplyAppearance(Window window)
     {
         void Apply()

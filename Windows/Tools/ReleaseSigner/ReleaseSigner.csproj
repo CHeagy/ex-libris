@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Makes the update signing key and signs releases (run by build-release.ps1). Not shipped. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>ExLibris.ReleaseSigner</RootNamespace>

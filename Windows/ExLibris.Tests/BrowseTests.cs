@@ -79,7 +79,6 @@ public class BrowseTests
 
 public class BrowseRequestTests
 {
-    /// <summary>Signs in, then answers everything else with <paramref name="answer"/>; only those requests are kept.</summary>
     private static async Task<(AbsClient Client, FakeServer Server)> SignedIn(Func<HttpResponseMessage> answer)
     {
         var server = new FakeServer(s => s.Url.AbsolutePath == "/login" ? FakeServer.Json(FakeServer.LoginJson()) : answer());

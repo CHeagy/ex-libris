@@ -8,7 +8,6 @@ using ExLibris.Core.Text;
 
 namespace ExLibris.App.ViewModels;
 
-/// <summary>One download on the Downloads page: audio (finished, on its way or failed) or a saved e-book.</summary>
 public sealed partial class DownloadRow : ObservableObject
 {
     public required string Key { get; init; }
@@ -24,12 +23,10 @@ public sealed partial class DownloadRow : ObservableObject
     [ObservableProperty] public partial bool IsComplete { get; set; }
     [ObservableProperty] public partial bool IsFailed { get; set; }
 
-    /// <summary>"Remove" for a finished download, "Cancel" for one on its way.</summary>
     public string RemoveLabel => IsDownloading ? "Cancel" : "Remove";
     partial void OnIsDownloadingChanged(bool value) => OnPropertyChanged(nameof(RemoveLabel));
 }
 
-/// <summary>Everything downloaded to this PC, with its size, and Remove. Mirrors DownloadsView.swift.</summary>
 public sealed partial class DownloadsViewModel : ObservableObject
 {
     private static DownloadManager Downloads => AppServices.Downloads;
@@ -53,7 +50,6 @@ public sealed partial class DownloadsViewModel : ObservableObject
         Ebooks.Changed -= Refresh;
     }
 
-    /// <summary>Updates rows in place while downloads move along; rebuilds the list when one comes or goes.</summary>
     private void Refresh()
     {
         var records = Downloads.All;
@@ -124,7 +120,6 @@ public sealed partial class DownloadsViewModel : ObservableObject
         foreach (var row in Rows.ToList()) await RemoveAsync(row);
     }
 
-    /// <summary>Plays a download (from this PC), or opens a saved e-book's page.</summary>
     public static async Task PlayAsync(DownloadRow row)
     {
         if (row.IsEbook) Open(row);

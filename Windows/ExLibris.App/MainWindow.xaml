@@ -6,6 +6,5 @@
     <Window.SystemBackdrop>
         <MicaBackdrop />
     </Window.SystemBackdrop>
-    <!-- Shows the sign-in page or the signed-in shell, whichever fits. -->
     <ContentControl x:Name="Root" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 </Window>

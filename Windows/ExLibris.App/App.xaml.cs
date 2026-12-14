@@ -12,7 +12,6 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
-        // A crash's whole story (where it happened, not just what) goes in the log.
         UnhandledException += (_, e) => Log.Error("Unhandled error", e.Exception, withStack: true);
     }
 
@@ -21,9 +20,7 @@ public partial class App : Application
         AppServices.Start(DispatcherQueue.GetForCurrentThread());
         Log.Info($"Launched, version {Core.Api.AbsClient.ClientVersion}, signed in: {AppServices.State.IsSignedIn}");
 
-        // Debug aid: "ExLibris.exe --spoil-token" makes the server refuse the saved access token,
-        // so the app has to refresh it (look for "Access token refreshed" in the log).
-        if (Environment.GetCommandLineArgs().Contains("--spoil-token")) AppServices.Api.SpoilAccessTokenForTesting();
+        if (Helpers.TestHooks.Has("--spoil-token")) AppServices.Api.SpoilAccessTokenForTesting();
 
         _window = new MainWindow();
         _window.Activate();

@@ -9,7 +9,6 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace ExLibris.App.Views;
 
-/// <summary>Every series in the library, with the first few covers fanned out.</summary>
 public sealed partial class SeriesPage : Page
 {
     public SeriesListViewModel ViewModel { get; } = new();
@@ -18,12 +17,10 @@ public sealed partial class SeriesPage : Page
     public SeriesPage()
     {
         InitializeComponent();
-        // Kept while you open one of its entries, so Back returns to the same place.
         NavigationCacheMode = NavigationCacheMode.Required;
         Loaded += (_, _) => ViewModel.Attach();
         Unloaded += (_, _) => ViewModel.Detach();
-        // --open-first opens the first entry once the list arrives (for checking a page by snapshot).
-        if (Environment.GetCommandLineArgs().Contains("--open-first"))
+        if (Helpers.TestHooks.Has("--open-first"))
             ViewModel.Items.CollectionChanged += OpenFirst;
     }
 
@@ -43,7 +40,6 @@ public sealed partial class SeriesPage : Page
     {
         if (ViewModel.Items.Count == 0 || ViewModel.IsLoading || State.SelectedLibrary is not { } library) return;
         ViewModel.Items.CollectionChanged -= OpenFirst;
-        // The first series with more than one book shows the page best.
         DispatcherQueue.TryEnqueue(() =>
         {
             var series = ViewModel.Items.FirstOrDefault(s => s.Books.Count > 1) ?? ViewModel.Items[0];

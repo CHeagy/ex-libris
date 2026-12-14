@@ -27,6 +27,9 @@
             </NavigationViewItem>
         </NavigationView.MenuItems>
         <NavigationView.FooterMenuItems>
+            <NavigationViewItem x:Name="AdminItem" Content="Administration" Tag="admin" Visibility="Collapsed">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE7EF;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
             <NavigationViewItem Content="Settings" Tag="settings" Icon="Setting" />
         </NavigationView.FooterMenuItems>
 
@@ -34,7 +37,8 @@
             <StackPanel>
                 <Button x:Name="AccountButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                         Background="Transparent" BorderThickness="0" Padding="8,6" Margin="4,0,4,8"
-                        ToolTipService.ToolTip="Account">
+                        ToolTipService.ToolTip="Account"
+                        AutomationProperties.Name="{x:Bind helpers:Accessible.Join3('Account', State.Username, State.ServerDisplay), Mode=OneWay}">
                     <Grid ColumnSpacing="10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -75,7 +79,6 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <!-- A newer version is ready to install. -->
             <InfoBar x:Name="UpdateBar" Severity="Informational" Title="Update available" Margin="24,12,24,0"
                      IsOpen="{x:Bind Updater.ShowBanner, Mode=OneWay}" CloseButtonClick="OnUpdateLater">
                 <InfoBar.ActionButton>

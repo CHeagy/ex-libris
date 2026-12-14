@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml.Media;
 
 namespace ExLibris.App.Controls;
 
-/// <summary>A book's cover in a rounded frame, with a placeholder until it arrives.</summary>
 public sealed partial class CoverView : UserControl
 {
     public CoverView()
@@ -44,7 +43,6 @@ public sealed partial class CoverView : UserControl
         Show(id is null ? null : CoverLoader.Cached(id));
         if (id is null || CoverLoader.Cached(id) is not null) return;
         var art = await CoverLoader.GetAsync(id);
-        // A recycled card may show another book by now.
         if (ItemId == id) Show(art);
     }
 
