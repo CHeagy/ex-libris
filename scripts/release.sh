@@ -7,8 +7,9 @@
 #   scripts/release.sh --dry-run              do the checks and archive, but upload nothing
 #
 # The Mac app is signed with Developer ID, notarized by Apple, and zipped with a signed appcast.xml
-# in build/release/<build>/upload/mac/. Upload both into updates/exlibris/mac/ on lyfa.in, the zip
-# first. The appcast is signed with the Sparkle key in this Mac's keychain (account "exlibris";
+# in build/release/<build>/upload/mac/. With EXLIBRIS_UPDATES_HOST set to the server's ssh address
+# (e.g. you@lyfa.in), the script copies both with scp into /var/www/lyfa.in/updates/exlibris/mac/,
+# the zip first, so installed Mac apps find the update; without it, upload them yourself. The appcast is signed with the Sparkle key in this Mac's keychain (account "exlibris";
 # made once with generate_keys, its public half is SUPublicEDKey in ExLibrisMac/Info.plist).
 #
 # Needs an App Store Connect API key (App Store Connect → Users and Access → Integrations).
@@ -17,6 +18,8 @@
 #   export ASC_KEY_ID=…          the key's ID
 #   export ASC_ISSUER_ID=…       the issuer ID shown above the list of keys
 #   export ASC_KEY_PATH=…        optional; defaults to ~/.appstoreconnect/private_keys/AuthKey_<ID>.p8
+#   export EXLIBRIS_UPDATES_HOST=…  optional; the ssh address of lyfa.in, for publishing the Mac update
+#   export EXLIBRIS_UPDATES_DIR=…   optional; defaults to /var/www/lyfa.in/updates/exlibris
 #
 # The build number is the git commit count (scripts/set-build-number.sh), so each release needs a
 # new commit. Before archiving, this checks that the working tree is clean and that the number is
@@ -40,7 +43,7 @@ for arg in "$@"; do
         --mac) mac=1 ;;
         --notes) expect_notes=1 ;;
         --dry-run) upload=0 ;;
-        -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "Unknown option: $arg (try --help)" >&2; exit 1 ;;
     esac
 done
@@ -78,6 +81,8 @@ if [ $ios -eq 1 ]; then
 fi
 
 feed="https://lyfa.in/updates/exlibris/mac"
+updates_host="${EXLIBRIS_UPDATES_HOST:-}"
+updates_dir="${EXLIBRIS_UPDATES_DIR:-/var/www/lyfa.in/updates/exlibris}/mac"
 if [ $mac -eq 1 ]; then
     [ -n "$notes" ] || [ $upload -eq 0 ] || stop "say what's new for the Mac update: --notes \"…\""
     # Sparkle offers a build only if its number is higher than the installed one.
@@ -229,7 +234,13 @@ direct_mac() {
     rm -f "$dir/${zipname%.zip}.html"
     rm -rf "$dir/old_updates" 2>/dev/null || true
     grep -q "<sparkle:version>$build</sparkle:version>" "$dir/appcast.xml" || stop "[Mac] build $build isn't in the appcast"
-    echo "[Mac] Ready: upload $dir/$zipname, then $dir/appcast.xml, into updates/exlibris/mac/ on lyfa.in."
+
+    if [ -z "$updates_host" ]; then
+        echo "[Mac] Ready: upload $dir/$zipname, then $dir/appcast.xml, into $updates_dir/ on lyfa.in"
+        echo "      (or set EXLIBRIS_UPDATES_HOST and run scripts/publish-mac.sh $build)."
+        return
+    fi
+    scripts/publish-mac.sh "$build"
 }
 
 if [ $ios -eq 1 ]; then testflight iOS ExLibris "generic/platform=iOS"; fi
@@ -239,7 +250,7 @@ if [ $upload -eq 1 ]; then
     if [ $ios -eq 1 ]; then
         echo "Done. App Store Connect usually takes 10–30 minutes to process the upload before TestFlight offers it."
     fi
-    if [ $mac -eq 1 ]; then
+    if [ $mac -eq 1 ] && [ -z "$updates_host" ]; then
         echo "Upload the Mac files to lyfa.in (above); installed copies find the update within a day, or at once with Check for Updates."
     fi
 else
