@@ -93,6 +93,7 @@ On the Mac, from the repository root, run `scripts/release.sh --notes "What's ne
 
   Upload both files into `updates/exlibris/mac/` on lyfa.in: the zip first, then `appcast.xml`. Installed copies check https://lyfa.in/updates/exlibris/mac/appcast.xml once a day, and at once with **Ex Libris → Check for Updates…** or **Settings → Updates**. Sparkle installs an update only if it is signed with the release key and with the same Developer ID.
 - **Mac release key:** an EdDSA key in this Mac's login keychain, under the account `exlibris`, made once with Sparkle's `generate_keys --account exlibris`. Its public half is `SUPublicEDKey` in `ExLibrisMac/Info.plist`. It is never in the repository. If it's lost, make a new one, put its public half in Info.plist, and install that release by hand once.
+- **Testing an update:** start the app with `EXLIBRIS_UPDATE_FEED` set to another appcast, for example `open -n --env EXLIBRIS_UPDATE_FEED=http://127.0.0.1:8765/appcast.xml "/Applications/Ex Libris.app"`. The update must still be signed with the release key and the same Developer ID.
 
 The script needs an App Store Connect API key, which uploads to TestFlight and notarizes the Mac app:
 

@@ -15,15 +15,25 @@ final class MacUpdater: ObservableObject {
 
     let controller: SPUStandardUpdaterController
     @Published private(set) var canCheckForUpdates = false
+    private let delegate = FeedOverride()
 
     var updater: SPUUpdater { controller.updater }
 
     private init() {
-        controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+        controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: delegate, userDriverDelegate: nil)
         controller.updater.publisher(for: \.canCheckForUpdates).assign(to: &$canCheckForUpdates)
     }
 
     func checkForUpdates() { controller.checkForUpdates(nil) }
+}
+
+/// For testing: the EXLIBRIS_UPDATE_FEED environment variable points the app at another appcast
+/// (`open -n --env EXLIBRIS_UPDATE_FEED=http://127.0.0.1:8765/appcast.xml "/Applications/Ex Libris.app"`).
+/// Updates from it must still be signed with the release key and our Developer ID.
+private final class FeedOverride: NSObject, SPUUpdaterDelegate {
+    func feedURLString(for updater: SPUUpdater) -> String? {
+        ProcessInfo.processInfo.environment["EXLIBRIS_UPDATE_FEED"]
+    }
 }
 
 /// "Check for Updates…" in the Ex Libris menu, below About.
