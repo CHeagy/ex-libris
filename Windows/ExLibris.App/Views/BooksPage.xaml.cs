@@ -8,7 +8,6 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace ExLibris.App.Views;
 
-/// <summary>The Books (or Podcasts) grid.</summary>
 public sealed partial class BooksPage : Page
 {
     public BooksViewModel ViewModel { get; } = new();
@@ -17,12 +16,10 @@ public sealed partial class BooksPage : Page
     public BooksPage()
     {
         InitializeComponent();
-        // Kept while you visit other pages, so the list and scroll position are still there.
         NavigationCacheMode = NavigationCacheMode.Required;
         Loaded += (_, _) =>
         {
             ViewModel.Attach();
-            // --search=words starts with a search typed in (for checking by snapshot).
             if (Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--search=", StringComparison.Ordinal)) is { } arg
                 && ViewModel.Query.Length == 0)
                 ViewModel.Query = arg[9..];
@@ -35,20 +32,15 @@ public sealed partial class BooksPage : Page
         };
     }
 
-    // ---- Paging in as you scroll ----
-
     private void OnViewChanged(object? sender, ScrollViewerViewChangedEventArgs e) => LoadMoreIfNearEnd();
     private void OnGridSizeChanged(object sender, SizeChangedEventArgs e) => LoadMoreIfNearEnd();
 
     private void LoadMoreIfNearEnd()
     {
         if (ViewModel.IsSearching || ViewModel.IsFiltering || ViewModel.Items.Count == 0) return;
-        // Within a screenful of the end (or the list doesn't fill the window yet).
         if (Scroller.VerticalOffset >= Scroller.ScrollableHeight - Math.Max(600, Scroller.ViewportHeight))
             _ = ViewModel.LoadMoreAsync();
     }
-
-    // ---- Keyboard ----
 
     private void OnFindInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
@@ -62,8 +54,6 @@ public sealed partial class BooksPage : Page
         ViewModel.ReloadCommand.Execute(null);
     }
 
-    // ---- Sort ----
-
     private void OnSortMenuOpening(object sender, object e)
     {
         SortMenu.Items.Clear();
@@ -74,8 +64,6 @@ public sealed partial class BooksPage : Page
             SortMenu.Items.Add(item);
         }
     }
-
-    // ---- Filters ----
 
     private void OnFilterMenuOpening(object sender, object e)
     {
@@ -130,11 +118,9 @@ public sealed partial class BooksPage : Page
 
     private void OnClearFilters(object sender, RoutedEventArgs e) => ViewModel.Filter = new BookFilter();
 
-    /// <summary>One chip per filter in use; clicking a chip removes that filter.</summary>
     private void UpdateChips()
     {
         var filter = ViewModel.Filter;
-        // The funnel turns the accent colour while a filter is on.
         if (filter.IsActive)
             FilterIcon.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AccentTextFillColorPrimaryBrush"];
         else

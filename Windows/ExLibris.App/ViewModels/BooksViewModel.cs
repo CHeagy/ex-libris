@@ -10,10 +10,6 @@ using ExLibris.Core.Storage;
 
 namespace ExLibris.App.ViewModels;
 
-/// <summary>
-/// Every book (or podcast) in the library: paged in as you scroll, searched on the server, or
-/// filtered on this PC. Mirrors BooksGrid and LibraryView in LibraryView.swift.
-/// </summary>
 public sealed partial class BooksViewModel : ObservableObject
 {
     private const int PageSize = 50;
@@ -23,10 +19,9 @@ public sealed partial class BooksViewModel : ObservableObject
     private readonly List<LibraryItem> _paged = [];
     private int _total = -1;
     private int _nextPage;
-    private int _generation; // bumped on every reset, so answers for an old list are dropped
+    private int _generation;
     private List<LibraryItem>? _searchResults;
     private CancellationTokenSource? _searchCancel;
-    /// <summary>The whole library, for filtering and the genre and narrator lists.</summary>
     private List<LibraryItem> _all = [];
     private Task? _allLoading;
 
@@ -35,7 +30,6 @@ public sealed partial class BooksViewModel : ObservableObject
         Sort = BookSorts.Parse(AppServices.Settings.GetString(SettingKeys.LibrarySort));
     }
 
-    /// <summary>What's on screen.</summary>
     public ObservableCollection<LibraryItem> Items { get; } = [];
 
     [ObservableProperty] public partial BookSort Sort { get; set; }
@@ -84,7 +78,6 @@ public sealed partial class BooksViewModel : ObservableObject
         State.LiveRefresh -= OnLiveRefresh;
     }
 
-    /// <summary>The library's books as of this live-change count.</summary>
     private int _libraryVersion;
 
     private void OnLiveRefresh(LiveTargets targets)
@@ -92,7 +85,6 @@ public sealed partial class BooksViewModel : ObservableObject
         if (targets.HasFlag(LiveTargets.Library) && _libraryId is not null) _ = RefreshLibraryAsync();
     }
 
-    /// <summary>Books were added or removed on the server: load the list again, and the filter data.</summary>
     private async Task RefreshLibraryAsync()
     {
         _all = [];
@@ -123,7 +115,6 @@ public sealed partial class BooksViewModel : ObservableObject
 
     partial void OnQueryChanged(string value) => _ = SearchAsync();
 
-    /// <summary>A different library: forget everything about the last one.</summary>
     private async Task ResetAsync()
     {
         _libraryId = State.SelectedLibrary?.Id;
@@ -131,7 +122,6 @@ public sealed partial class BooksViewModel : ObservableObject
         _allLoading = null;
         foreach (var name in new[] { nameof(Title), nameof(IsPodcastLibrary), nameof(SearchPrompt) }) OnPropertyChanged(name);
         await ReloadAsync();
-        // Loaded in the background, so the filter menu has genres and narrators to offer.
         if (!IsPodcastLibrary) _ = EnsureAllItemsAsync();
     }
 
@@ -150,7 +140,6 @@ public sealed partial class BooksViewModel : ObservableObject
         await LoadMoreAsync();
     }
 
-    /// <summary>The next page of the library, when browsing and scrolled near the end.</summary>
     public async Task LoadMoreAsync()
     {
         if (_libraryId is not { } libraryId || IsLoading || (_total >= 0 && _paged.Count >= _total)) return;
@@ -161,7 +150,7 @@ public sealed partial class BooksViewModel : ObservableObject
             var page = await AppServices.Api.ItemsAsync(libraryId, _nextPage, PageSize, Sort.Key(), Sort.Descending());
             if (generation != _generation) return;
             _paged.AddRange(page.Results);
-            _total = page.Results.Count == 0 ? _paged.Count : page.Total; // an empty page means the end
+            _total = page.Results.Count == 0 ? _paged.Count : page.Total;
             _nextPage++;
             Error = null;
             if (!IsSearching && !IsFiltering)
@@ -175,7 +164,7 @@ public sealed partial class BooksViewModel : ObservableObject
         finally
         {
             IsLoading = false;
-            if (generation != _generation) _ = LoadMoreAsync(); // the list was reset while this page loaded
+            if (generation != _generation) _ = LoadMoreAsync();
             NotifyEmpty();
         }
     }
@@ -193,7 +182,7 @@ public sealed partial class BooksViewModel : ObservableObject
         var cancel = _searchCancel = new CancellationTokenSource();
         try
         {
-            await Task.Delay(350, cancel.Token); // wait until typing pauses
+            await Task.Delay(350, cancel.Token);
             var results = await AppServices.Api.SearchAsync(libraryId, q, cancel.Token);
             if (cancel.IsCancellationRequested) return;
             _searchResults = results;
@@ -229,11 +218,10 @@ public sealed partial class BooksViewModel : ObservableObject
         catch (Exception e)
         {
             Log.Error("Couldn't load the whole library for filtering", e);
-            _allLoading = null; // try again next time
+            _allLoading = null;
         }
     }
 
-    /// <summary>Puts the right list on screen for the current search, filter and sort.</summary>
     private void Show()
     {
         IEnumerable<LibraryItem> shown;
@@ -246,7 +234,6 @@ public sealed partial class BooksViewModel : ObservableObject
         foreach (var item in shown) Items.Add(item);
         CountText = IsFiltering ? (Items.Count == 1 ? $"1 {Noun}" : $"{Items.Count} {Noun}s") : "";
         NotifyEmpty();
-        // Browsing a short first page that doesn't fill the window: keep going.
         if (!IsSearching && !IsFiltering && _paged.Count == 0) _ = LoadMoreAsync();
     }
 

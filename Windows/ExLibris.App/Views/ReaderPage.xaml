@@ -15,7 +15,6 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Top bar: Done, the title, contents and appearance. -->
         <Grid Padding="12,8" ColumnSpacing="8" BorderThickness="0,0,0,1"
               BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
             <Grid.ColumnDefinitions>
@@ -88,7 +87,6 @@
             </StackPanel>
         </Grid>
 
-        <!-- The book. -->
         <Grid x:Name="PageArea" Grid.Row="1">
             <WebView2 x:Name="Web" Visibility="Collapsed" />
             <ScrollViewer x:Name="PdfScroller" Visibility="Collapsed" ZoomMode="Enabled" MinZoomFactor="0.5" MaxZoomFactor="4"
@@ -107,7 +105,6 @@
             </StackPanel>
         </Grid>
 
-        <!-- Bottom bar: the chapter (or page) and how far through. -->
         <Grid Grid.Row="2" Padding="16,6" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
             <TextBlock x:Name="WhereText" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,0,60,0"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

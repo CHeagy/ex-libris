@@ -81,7 +81,6 @@ public sealed class UpdateTests : IDisposable
         var json = Manifest(platform: "windows-arm64").ToJson();
         var error = await Assert.ThrowsAsync<UpdateException>(() => Checker(s => Serve(s, json)).CheckAsync());
         Assert.Contains("windows-arm64", error.Message);
-        // Relabelling a signed file breaks its signature.
         var relabelled = Manifest(platform: "mac").ToJson().Replace("\"mac\"", "\"windows-x64\"");
         await Assert.ThrowsAsync<UpdateException>(() => Checker(s => Serve(s, relabelled)).CheckAsync());
     }

@@ -4,7 +4,6 @@ using ExLibris.Core.Diagnostics;
 
 namespace ExLibris.Core.Downloads;
 
-/// <summary>A book's EPUB or PDF saved on this PC.</summary>
 public sealed class SavedEbook
 {
     public string ItemId { get; set; } = "";
@@ -14,18 +13,11 @@ public sealed class SavedEbook
     public string FileName { get; set; } = "";
     public long Bytes { get; set; }
     public DateTimeOffset SavedAt { get; set; }
-    /// <summary>Whether the book also has audio.</summary>
     public bool HasAudio { get; set; }
 }
 
-/// <summary>
-/// Books' EPUB and PDF files, kept under %LOCALAPPDATA%\ExLibris\Ebooks once opened (or with
-/// Download on books that have no audio) so they read offline. The file part of
-/// ExLibris/Reader/EbookStore.swift; your place in each arrives with the reader. Used from one thread.
-/// </summary>
 public sealed class EbookFiles
 {
-    /// <summary>The formats the reader opens.</summary>
     public static readonly HashSet<string> ReadableFormats = ["epub", "pdf"];
 
     private readonly AbsClient _api;
@@ -52,16 +44,11 @@ public sealed class EbookFiles
 
     public static bool CanRead(LibraryItem item) => item.Media.EbookKind is { } kind && ReadableFormats.Contains(kind);
 
-    /// <summary>The copy on this PC, if there is one.</summary>
     public string? SavedFile(string itemId) =>
         _saved.TryGetValue(itemId, out var entry) && File.Exists(Path.Combine(Folder, entry.FileName))
             ? Path.Combine(Folder, entry.FileName)
             : null;
 
-    /// <summary>
-    /// The book's e-book on this PC, fetching it first if needed. A new file on the server (its ID
-    /// changes) replaces the old copy.
-    /// </summary>
     public async Task<string> FileAsync(LibraryItem item, CancellationToken ct = default)
     {
         if (item.Media.EbookKind is not { } format || !ReadableFormats.Contains(format))
@@ -100,14 +87,12 @@ public sealed class EbookFiles
         return local;
     }
 
-    /// <summary>Takes the book off this PC.</summary>
     public void Remove(string itemId)
     {
         if (SavedFile(itemId) is { } file) TryDelete(file);
         if (_saved.Remove(itemId)) Save();
     }
 
-    /// <summary>On sign-out: saved books belong to the account.</summary>
     public void RemoveAll()
     {
         try

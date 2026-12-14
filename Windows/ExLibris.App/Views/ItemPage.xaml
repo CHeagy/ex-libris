@@ -22,7 +22,6 @@
         <ScrollViewer>
             <StackPanel Padding="36,28,36,36" Spacing="28" MaxWidth="1100" HorizontalAlignment="Left">
 
-                <!-- Header: cover beside the title, people, series, length, progress and actions. -->
                 <Grid ColumnSpacing="32">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -41,7 +40,6 @@
                                    FontWeight="Normal" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    Visibility="{x:Bind helpers:Show.IfText(ViewModel.Subtitle), Mode=OneWay}" />
 
-                        <!-- Authors open their page; without ids from the server, just the name. -->
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.Authors}" Margin="-10,4,0,0">
                             <ItemsRepeater.Layout>
                                 <StackLayout Orientation="Horizontal" Spacing="0" />
@@ -81,7 +79,6 @@
                         <TextBlock Text="{x:Bind ViewModel.Meta, Mode=OneWay}" Margin="0,4,0,0"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
-                        <!-- How far you've got. -->
                         <StackPanel Margin="0,14,0,0" Spacing="6" Visibility="{x:Bind ViewModel.ShowProgress, Mode=OneWay}">
                             <ProgressBar Width="320" HorizontalAlignment="Left" Value="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}" />
                             <TextBlock Text="{x:Bind ViewModel.ProgressText, Mode=OneWay}" FontSize="12"
@@ -93,7 +90,6 @@
                             <TextBlock Text="Finished" Foreground="#3FB950" FontWeight="SemiBold" />
                         </StackPanel>
 
-                        <!-- Actions: Play (or Read, for a book with no audio), Read, Download, Mark as Finished. -->
                         <controls:WrapPanel Margin="0,14,0,0"
                                     Visibility="{x:Bind helpers:Show.Unless(ViewModel.IsPodcast), Mode=OneWay}">
                             <Button x:Name="PlayButton" Style="{StaticResource AccentButtonStyle}" MinWidth="120"
@@ -128,7 +124,6 @@
                                     Visibility="{x:Bind helpers:Show.If(ViewModel.CanDownload), Mode=OneWay}"
                                     ToolTipService.ToolTip="{x:Bind ViewModel.DownloadToolTip, Mode=OneWay}">
                                 <Grid>
-                                    <!-- How far the download has got, along the bottom of the button. -->
                                     <ProgressBar VerticalAlignment="Bottom" Margin="-6,0,-6,-4" Value="{x:Bind ViewModel.DownloadPercent, Mode=OneWay}"
                                                  Visibility="{x:Bind helpers:Show.If(ViewModel.IsDownloading), Mode=OneWay}" />
                                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -156,7 +151,6 @@
                 <InfoBar Severity="Warning" IsClosable="False" Title="Showing what was saved last time"
                          Message="{x:Bind ViewModel.Error, Mode=OneWay}" IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}" />
 
-                <!-- About -->
                 <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.Description), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
                     <TextBlock Text="About" Style="{StaticResource SectionHeading}" />
                     <TextBlock x:Name="DescriptionText" Text="{x:Bind ViewModel.Description, Mode=OneWay}" TextWrapping="Wrap"
@@ -165,7 +159,6 @@
                     <HyperlinkButton x:Name="MoreButton" Content="More" Padding="0" Margin="0,4,0,0" Click="OnMoreClick" Visibility="Collapsed" />
                 </StackPanel>
 
-                <!-- Details -->
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Details}" MaxWidth="820" HorizontalAlignment="Left">
                     <ItemsRepeater.Layout>
                         <StackLayout Spacing="4" />
@@ -184,7 +177,6 @@
                     </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>
 
-                <!-- Bookmarks: click to play from there; right-click to rename or delete. -->
                 <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.BookmarksHeading), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
                     <TextBlock Text="{x:Bind ViewModel.BookmarksHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />
                     <ItemsRepeater ItemsSource="{x:Bind ViewModel.Bookmarks}">
@@ -217,7 +209,6 @@
                     </ItemsRepeater>
                 </StackPanel>
 
-                <!-- Chapters -->
                 <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.ChaptersHeading), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
                     <TextBlock Text="{x:Bind ViewModel.ChaptersHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />
                     <ItemsRepeater ItemsSource="{x:Bind ViewModel.Chapters}">
@@ -250,7 +241,6 @@
                     </ItemsRepeater>
                 </StackPanel>
 
-                <!-- Episodes (podcasts) -->
                 <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.EpisodesHeading), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
                     <TextBlock Text="{x:Bind ViewModel.EpisodesHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />
                     <ItemsRepeater ItemsSource="{x:Bind ViewModel.Episodes}">
@@ -280,11 +270,9 @@
                       IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                       ToolTipService.ToolTip="Loading the full details" />
 
-        <!-- The cover, full size. Ctrl+wheel or pinch to zoom; Esc, the close button or a click outside closes it. -->
         <Grid x:Name="Zoom" Visibility="Collapsed" Background="#F0000000" Tapped="OnZoomBackgroundTapped">
             <ScrollViewer x:Name="ZoomScroller" ZoomMode="Enabled" MinZoomFactor="1" MaxZoomFactor="6"
                           HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                <!-- A frame the size of the window, with the picture fitted and centred in it. -->
                 <Grid x:Name="ZoomFrame">
                     <Image x:Name="ZoomImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
                            Tapped="OnZoomImageTapped" DoubleTapped="OnZoomImageDoubleTapped" />

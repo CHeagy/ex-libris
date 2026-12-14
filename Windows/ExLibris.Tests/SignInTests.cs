@@ -118,7 +118,7 @@ public class SignInTests
                 case "/auth/refresh":
                     Interlocked.Increment(ref refreshes);
                     Assert.Equal("refresh-1", s.Headers["x-refresh-token"]);
-                    await Task.Delay(100); // let the other requests pile up behind it
+                    await Task.Delay(100);
                     return FakeServer.Json(FakeServer.LoginJson("access-2", "refresh-2"));
                 default:
                     return s.Authorization == "Bearer access-2"

@@ -2,18 +2,12 @@ using System.Text.Json.Serialization;
 
 namespace ExLibris.Core.Api;
 
-// Browsing a library by series, author, collection or playlist. Shapes follow Audiobookshelf 2.38,
-// read the same forgiving way as ExLibris/API/BrowseAPI.swift. Required fields use [JsonRequired]
-// rather than `required`, so the app's XAML can name these types in its templates.
-
-/// <summary>A series with its books (minified, in reading order).</summary>
 public sealed class SeriesSummary
 {
     [JsonRequired] public string Id { get; init; } = "";
     [JsonRequired] public string Name { get; init; } = "";
     [JsonConverter(typeof(LossyListConverter<LibraryItem>))]
     public List<LibraryItem> Books { get; init; } = [];
-    /// <summary>Milliseconds since 1970.</summary>
     public double? AddedAt { get; init; }
 }
 
@@ -38,7 +32,6 @@ public sealed class AuthorsResponse
     public List<AuthorSummary> Authors { get; init; } = [];
 }
 
-/// <summary>An author with their books in this library.</summary>
 public sealed class AuthorDetail
 {
     [JsonRequired] public string Id { get; init; } = "";
@@ -49,7 +42,6 @@ public sealed class AuthorDetail
     public List<LibraryItem> LibraryItems { get; init; } = [];
 }
 
-/// <summary>One of your own playlists: books in a book library, episodes in a podcast library.</summary>
 public sealed class Playlist
 {
     [JsonRequired] public string Id { get; init; } = "";
@@ -70,7 +62,6 @@ public sealed class PlaylistEntry
 
     public string Key => MediaProgress.KeyFor(LibraryItemId, EpisodeId);
     public string Title => Episode?.DisplayTitle ?? LibraryItem?.Title ?? "Untitled";
-    /// <summary>The author for a book; the podcast's name for an episode.</summary>
     public string? Subtitle => Episode is null ? LibraryItem?.Author : LibraryItem?.Media.Metadata.Title;
     public double? Duration => Episode?.TotalDuration ?? LibraryItem?.Media.Duration;
 
@@ -83,10 +74,6 @@ public sealed class PlaylistsPage
     public List<Playlist> Results { get; init; } = [];
 }
 
-/// <summary>
-/// A list of books shared by everyone who can see the library, made by an admin (unlike playlists,
-/// which belong to one person). Books only: podcast libraries have none.
-/// </summary>
 public sealed class BookCollection
 {
     [JsonRequired] public string Id { get; init; } = "";

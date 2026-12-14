@@ -7,15 +7,8 @@ using ExLibris.Core.Diagnostics;
 
 namespace ExLibris.Core.Updates;
 
-/// <summary>A problem with an update, in plain words.</summary>
 public sealed class UpdateException(string message, Exception? inner = null) : Exception(message, inner);
 
-/// <summary>
-/// Asks the update server whether there's a newer version, and downloads it. Has its own
-/// connection, separate from the Audiobookshelf one, so the server's sign-in never goes to the
-/// update server. Only https:// addresses are used (plain http:// only on this PC, for testing),
-/// and only updates signed by the release key are offered.
-/// </summary>
 public sealed class UpdateChecker
 {
     private readonly HttpClient _http;
@@ -23,7 +16,6 @@ public sealed class UpdateChecker
 
     public Uri Feed { get; }
     public Version Current { get; }
-    /// <summary>This copy's platform; updates for any other are refused.</summary>
     public string Platform { get; }
 
     public UpdateChecker(Uri feed, string publicKey, Version current, string platform, HttpMessageHandler? handler = null)
@@ -33,7 +25,7 @@ public sealed class UpdateChecker
         _publicKey = publicKey;
         Current = current;
         _http = handler is null ? new HttpClient() : new HttpClient(handler);
-        _http.Timeout = Timeout.InfiniteTimeSpan; // each call sets its own
+        _http.Timeout = Timeout.InfiniteTimeSpan;
         _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("ExLibris-Windows", current.ToString(3)));
     }
 
@@ -41,7 +33,6 @@ public sealed class UpdateChecker
         url.Scheme == Uri.UriSchemeHttps || url.Scheme == Uri.UriSchemeHttp && url.IsLoopback ? url
             : throw new UpdateException($"Updates must come from an https:// address, not {url.Scheme}://.");
 
-    /// <summary>The newer version on offer, or null when this is the latest.</summary>
     public async Task<UpdateManifest?> CheckAsync(CancellationToken ct = default)
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -79,13 +70,8 @@ public sealed class UpdateChecker
         return offered > Current ? manifest : null;
     }
 
-    /// <summary>The zip's full address.</summary>
     public Uri ZipUrl(UpdateManifest manifest) => Checked(new Uri(Feed, manifest.Url));
 
-    /// <summary>
-    /// Downloads the update's file (the installer) into <paramref name="folder"/> and checks it is
-    /// exactly the signed one (size and SHA-256). Returns its path. <paramref name="progress"/> gets 0 to 1.
-    /// </summary>
     public async Task<string> DownloadAsync(UpdateManifest manifest, string folder, IProgress<double>? progress = null,
                                             CancellationToken ct = default)
     {

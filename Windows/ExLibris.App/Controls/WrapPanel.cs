@@ -4,10 +4,6 @@ using Windows.Foundation;
 
 namespace ExLibris.App.Controls;
 
-/// <summary>
-/// Lays its children out left to right, starting a new line when one doesn't fit, so a row of
-/// buttons wraps in a narrow window instead of being cut off. Collapsed children take no room.
-/// </summary>
 public sealed partial class WrapPanel : Panel
 {
     public double Spacing { get; set; } = 8;
@@ -39,7 +35,6 @@ public sealed partial class WrapPanel : Panel
         var line = new List<UIElement>();
         void Place()
         {
-            // Children of a line share its height and sit in its middle.
             double left = 0;
             foreach (var c in line)
             {

@@ -6,7 +6,6 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace ExLibris.App.Views;
 
-/// <summary>Everything downloaded to this PC.</summary>
 public sealed partial class DownloadsPage : Page
 {
     public DownloadsViewModel ViewModel { get; } = new();

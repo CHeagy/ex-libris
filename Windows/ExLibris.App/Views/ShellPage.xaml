@@ -75,7 +75,6 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <!-- A newer version is ready to install. -->
             <InfoBar x:Name="UpdateBar" Severity="Informational" Title="Update available" Margin="24,12,24,0"
                      IsOpen="{x:Bind Updater.ShowBanner, Mode=OneWay}" CloseButtonClick="OnUpdateLater">
                 <InfoBar.ActionButton>

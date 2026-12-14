@@ -5,10 +5,6 @@ using Microsoft.UI.Xaml.Media;
 
 namespace ExLibris.App.Controls;
 
-/// <summary>
-/// Up to three covers stacked like books on a table: the first in front, the rest peeking out
-/// behind, a little darker. Like CoverStack in BrowseViews.swift.
-/// </summary>
 public sealed partial class CoverStack : Grid
 {
     public CoverStack()
@@ -39,11 +35,9 @@ public sealed partial class CoverStack : Grid
             });
             return;
         }
-        // Back to front, so the first book is drawn last, on top.
         for (var i = ids.Count - 1; i >= 0; i--)
         {
             Children.Add(new CoverView { ItemId = ids[i], Tag = i, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom });
-            // Darken the books behind, as the Apple app does: a shade laid over each, the same size.
             if (i > 0)
                 Children.Add(new Border
                 {

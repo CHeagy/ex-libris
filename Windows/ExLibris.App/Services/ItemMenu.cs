@@ -7,21 +7,13 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace ExLibris.App.Services;
 
-/// <summary>A book (or podcast episode) a right-click menu is for.</summary>
 public sealed record MenuTarget(LibraryItem Item, string? EpisodeId = null);
 
-/// <summary>
-/// The right-click menu on a book, wherever it shows: Read, Play, View Book, Author and Series,
-/// Download or Remove, Mark as Finished, Hide from Continue Listening and Reset Progress. Built
-/// afresh each time it opens, so it always matches the book's state. Like ItemMenuItems in
-/// ExLibris/Views/Components.swift. Problems show in the player bar's message, as there.
-/// </summary>
 public static class ItemMenu
 {
     private static AppState State => AppServices.State;
     private static Player Player => AppServices.Player;
 
-    /// <summary>Gives <paramref name="element"/> the menu, for whatever <paramref name="target"/> says it shows when opened.</summary>
     public static void Attach(FrameworkElement element, Func<MenuTarget?> target)
     {
         var flyout = new MenuFlyout();
@@ -31,7 +23,6 @@ public static class ItemMenu
             if (target() is { } t) Fill(flyout.Items, t, element);
         };
         element.ContextFlyout = flyout;
-        // Debug aid: --menu-first opens the menu of the first book on screen, 8 seconds after launch.
         if (OpenFirstForTesting)
         {
             element.Loaded += (_, _) => Shown.Add((element, flyout));
@@ -69,7 +60,6 @@ public static class ItemMenu
         var readable = !isPodcast && EbookFiles.CanRead(item);
         var hasAudio = !wholePodcast && (isPodcast || item.Media.HasAudio || downloads.IsDownloaded(id));
 
-        // Read and Play
         if (readable)
             items.Add(Item($"Read {item.Media.EbookKind?.ToUpperInvariant()}", "", () => Navigation.OpenReader(item)));
         if (hasAudio)
@@ -83,7 +73,6 @@ public static class ItemMenu
         }
         Separate(items);
 
-        // Where to go
         items.Add(Item(isPodcast ? "View Podcast" : "View Book", isPodcast ? "" : "", () => Navigation.OpenItem(item)));
         if (!isPodcast)
         {
@@ -93,7 +82,6 @@ public static class ItemMenu
         }
         Separate(items);
 
-        // Downloads
         if (hasAudio && State.MayDownload && (item.Media.HasAudio || isPodcast || downloads.Record(id, episodeId) is not null))
         {
             var record = downloads.Record(id, episodeId);
@@ -117,14 +105,11 @@ public static class ItemMenu
                     () => Run("download the e-book", async () => await ebooks.FileAsync(await AppServices.Api.ItemAsync(id)))));
         }
 
-        // Progress
         if (!wholePodcast)
         {
             var finished = progress?.IsFinished == true;
             items.Add(Item(finished ? "Mark as Not Finished" : "Mark as Finished", finished ? "" : "",
                 () => Run(finished ? "mark it as not finished" : "mark it as finished", () => State.SetFinishedAsync(id, episodeId, !finished))));
-            // Offered for the loaded book too: the player only saves (and so un-hides it) once you
-            // play or move in it again.
             if (progress is { IsFinished: false, CurrentTime: > 0 } && !State.IsHiddenFromContinueListening(id, episodeId))
                 items.Add(Item("Hide from Continue Listening", "",
                     () => Run("hide it from Continue Listening", () => State.HideFromContinueListeningAsync(id, episodeId))));
@@ -147,7 +132,6 @@ public static class ItemMenu
         if (items.Count > 0 && items[^1] is not MenuFlyoutSeparator) items.Add(new MenuFlyoutSeparator());
     }
 
-    /// <summary>Runs an action, showing what went wrong in the player bar.</summary>
     private static async void Run(string what, Func<Task> action)
     {
         try
@@ -161,7 +145,6 @@ public static class ItemMenu
         }
     }
 
-    /// <summary>The book's author; with several, a little menu to pick one.</summary>
     private static async Task ViewAuthorAsync(LibraryItem item, FrameworkElement anchor)
     {
         try
@@ -179,7 +162,6 @@ public static class ItemMenu
         }
     }
 
-    /// <summary>The book's series; with several, a little menu to pick one.</summary>
     private static async Task ViewSeriesAsync(LibraryItem item, FrameworkElement anchor)
     {
         try

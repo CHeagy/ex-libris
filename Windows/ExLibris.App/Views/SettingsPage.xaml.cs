@@ -7,10 +7,6 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace ExLibris.App.Views;
 
-/// <summary>
-/// Account, appearance, playback and download settings. Like SettingsView in the Apple app (less
-/// what's only for iPhone and Mac: the app icon, CarPlay).
-/// </summary>
 public sealed partial class SettingsPage : Page
 {
     private static AppState State => AppServices.State;
@@ -63,13 +59,9 @@ public sealed partial class SettingsPage : Page
 
     private void OnUpdateAction(object sender, RoutedEventArgs e) => _ = Updater.ActAsync();
 
-    // ---- Account ----
-
     private void OnChangePassword(object sender, RoutedEventArgs e) => _ = AccountActions.ChangePasswordAsync(XamlRoot);
 
     private void OnSignOut(object sender, RoutedEventArgs e) => _ = AccountActions.SignOutAsync(XamlRoot);
-
-    // ---- Appearance and playback ----
 
     private void OnAppearanceChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -95,8 +87,6 @@ public sealed partial class SettingsPage : Page
     {
         if (!_loading) Preferences.RewindOnResume = RewindSwitch.IsOn;
     }
-
-    // ---- Downloads ----
 
     private void OnMeteredToggled(object sender, RoutedEventArgs e)
     {

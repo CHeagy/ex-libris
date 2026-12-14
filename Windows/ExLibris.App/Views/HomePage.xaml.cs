@@ -12,11 +12,9 @@ public sealed partial class HomePage : Page
     public HomePage()
     {
         InitializeComponent();
-        // Kept while you open a book, so Back returns to the same place.
         NavigationCacheMode = Microsoft.UI.Xaml.Navigation.NavigationCacheMode.Required;
         Loaded += (_, _) => ViewModel.Attach();
         Unloaded += (_, _) => ViewModel.Detach();
-        // --open-first opens the first book on Home once the shelves arrive (for checking by snapshot).
         if (Environment.GetCommandLineArgs().Contains("--open-first"))
             ViewModel.Shelves.CollectionChanged += OpenFirst;
     }

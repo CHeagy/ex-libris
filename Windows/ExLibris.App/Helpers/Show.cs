@@ -2,7 +2,6 @@ using Microsoft.UI.Xaml;
 
 namespace ExLibris.App.Helpers;
 
-/// <summary>Little functions for x:Bind in XAML.</summary>
 public static class Show
 {
     public static Visibility If(bool value) => value ? Visibility.Visible : Visibility.Collapsed;

@@ -18,7 +18,6 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Header: name, library picker, search, filter, sort, refresh. -->
         <Grid Margin="36,24,30,8" ColumnSpacing="6">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -56,7 +55,6 @@
             </Button>
         </Grid>
 
-        <!-- The filters in use. Click one to remove it. -->
         <StackPanel x:Name="ChipsRow" Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="36,0,30,8"
                     Visibility="{x:Bind ViewModel.IsFiltering, Mode=OneWay}">
             <StackPanel x:Name="Chips" Orientation="Horizontal" Spacing="8" />

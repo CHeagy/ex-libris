@@ -4,27 +4,19 @@ using System.Text.RegularExpressions;
 
 namespace ExLibris.Core.Api;
 
-// Books, podcasts and what's in them. Mirrors ExLibris/API/Models.swift.
-
 public sealed class LibraryItem
 {
     [JsonRequired] public string Id { get; init; } = "";
     public string? LibraryId { get; init; }
-    /// <summary>"book" or "podcast".</summary>
     [JsonRequired] public string MediaType { get; init; } = "";
     [JsonRequired] public Media Media { get; init; } = null!;
     public double? AddedAt { get; init; }
-    /// <summary>On "episode" shelves and items-in-progress for podcasts.</summary>
     public PodcastEpisode? RecentEpisode { get; init; }
 
     [JsonIgnore] public bool IsPodcast => MediaType == "podcast";
     [JsonIgnore] public string Title => BookTitle.Clean(Media.Metadata.Title ?? "Untitled", IsAbridged);
     [JsonIgnore] public string? Author => Media.Metadata.AuthorName ?? Media.Metadata.Author;
 
-    /// <summary>
-    /// The server's "abridged" flag, or the word "abridged" (not "unabridged") in the subtitle or
-    /// series name, which is where many libraries record it.
-    /// </summary>
     [JsonIgnore]
     public bool IsAbridged
     {
@@ -37,7 +29,6 @@ public sealed class LibraryItem
         }
     }
 
-    /// <summary>Whether to offer "View Series".</summary>
     [JsonIgnore]
     public bool IsInSeries => !string.IsNullOrEmpty(Media.Metadata.SeriesName) || Media.Metadata.Series.Count > 0;
 }
@@ -54,7 +45,6 @@ public sealed class Media
     [JsonConverter(typeof(LossyListConverter<PodcastEpisode>))]
     public List<PodcastEpisode> Episodes { get; init; } = [];
 
-    /// <summary>Audio files with their streaming paths (expanded book items only).</summary>
     [JsonConverter(typeof(LossyListConverter<AudioTrack>))]
     public List<AudioTrack> Tracks { get; init; } = [];
 
@@ -64,12 +54,9 @@ public sealed class Media
     [JsonConverter(typeof(LossyListConverter<string>))]
     public List<string> Tags { get; init; } = [];
 
-    /// <summary>The book's EPUB or PDF (expanded items).</summary>
     public EbookFile? EbookFile { get; init; }
-    /// <summary>"epub", "pdf"... on minified items, which don't carry <see cref="EbookFile"/>.</summary>
     public string? EbookFormat { get; init; }
 
-    /// <summary>The e-book's format, from whichever of the two the item carries.</summary>
     [JsonIgnore] public string? EbookKind => (EbookFile?.EbookFormat ?? EbookFormat)?.ToLowerInvariant();
     [JsonIgnore] public bool HasAudio => (NumTracks ?? Tracks.Count) > 0 || (Duration ?? 0) > 0;
 }
@@ -92,7 +79,6 @@ public sealed class Metadata
     public string? Title { get; init; }
     public string? Subtitle { get; init; }
     public string? AuthorName { get; init; }
-    /// <summary>Podcasts use "author" instead of "authorName".</summary>
     public string? Author { get; init; }
     public string? NarratorName { get; init; }
     public string? SeriesName { get; init; }
@@ -104,11 +90,9 @@ public sealed class Metadata
     public bool? Abridged { get; init; }
     public bool? Explicit { get; init; }
 
-    /// <summary>Expanded items only (minified ones have <see cref="NarratorName"/>).</summary>
     [JsonConverter(typeof(LossyListConverter<string>))]
     public List<string> Narrators { get; init; } = [];
 
-    /// <summary>A string, though some servers send a number.</summary>
     [JsonConverter(typeof(FlexibleStringConverter))]
     public string? PublishedYear { get; init; }
 
@@ -117,11 +101,9 @@ public sealed class Metadata
     public string? Asin { get; init; }
     public string? Language { get; init; }
 
-    /// <summary>Only on expanded items (minified items just have <see cref="AuthorName"/>).</summary>
     [JsonConverter(typeof(LossyListConverter<AuthorRef>))]
     public List<AuthorRef> Authors { get; init; } = [];
 
-    /// <summary>A list on expanded items, a single object on series-filtered lists, absent otherwise.</summary>
     [JsonConverter(typeof(SeriesListConverter))]
     public List<SeriesRef> Series { get; init; } = [];
 }
@@ -134,7 +116,6 @@ public sealed class SeriesRef
     public string? Sequence { get; init; }
 }
 
-/// <summary>Accepts either [{id, name, sequence}] or a single {id, name, sequence}.</summary>
 public sealed class SeriesListConverter : JsonConverter<List<SeriesRef>>
 {
     public override bool HandleNull => true;
@@ -174,7 +155,6 @@ public sealed class PodcastEpisode
     public string? Episode { get; init; }
     public double? Duration { get; init; }
     public EpisodeAudioFile? AudioFile { get; init; }
-    /// <summary>Expanded items only.</summary>
     public AudioTrack? AudioTrack { get; init; }
 
     [JsonIgnore] public string DisplayTitle => Title ?? "Episode";
@@ -214,8 +194,6 @@ public sealed class AudioTrack
     }
 }
 
-// ---- Lists of items ----
-
 public sealed class LibraryItemsResponse
 {
     [JsonConverter(typeof(LossyListConverter<LibraryItem>))]
@@ -244,15 +222,12 @@ public sealed class SearchResponse
     }
 }
 
-/// <summary>A row on the server's personalized Home ("Continue Listening", "Recently Added"...).</summary>
 [JsonConverter(typeof(HomeShelfConverter))]
 public sealed class HomeShelf
 {
     public string Id { get; init; } = "";
     public string Label { get; init; } = "";
-    /// <summary>"book", "podcast", "episode", "series", "authors"...</summary>
     public string Type { get; init; } = "";
-    /// <summary>Only item shelves are shown; series and author shelves have other shapes and come out empty.</summary>
     public List<LibraryItem> Items { get; init; } = [];
 }
 
@@ -283,14 +258,13 @@ public sealed class HomeShelfConverter : JsonConverter<HomeShelf>
         throw new NotSupportedException();
 }
 
-/// <summary>Display rules for book titles: unabridged is the norm, so that label is dropped.</summary>
 public static partial class BookTitle
 {
     private static readonly Regex[] UnabridgedPatterns =
     [
-        new(@"\s*[\(\[]\s*unabridged[^\)\]]*[\)\]]", RegexOptions.IgnoreCase),                 // "(Unabridged)"
-        new(@"\s*[-–—:,]\s*unabridged(\s+(edition|version|audiobook))?\s*$", RegexOptions.IgnoreCase), // "Title - Unabridged"
-        new(@"\s+unabridged(\s+(edition|version|audiobook))?\s*$", RegexOptions.IgnoreCase),        // "Title Unabridged"
+        new(@"\s*[\(\[]\s*unabridged[^\)\]]*[\)\]]", RegexOptions.IgnoreCase),
+        new(@"\s*[-–—:,]\s*unabridged(\s+(edition|version|audiobook))?\s*$", RegexOptions.IgnoreCase),
+        new(@"\s+unabridged(\s+(edition|version|audiobook))?\s*$", RegexOptions.IgnoreCase),
     ];
 
     public static string Clean(string raw, bool abridged = false)
@@ -304,7 +278,6 @@ public static partial class BookTitle
     }
 }
 
-/// <summary>Home's shelves; a shelf that can't be read is skipped.</summary>
 [JsonConverter(typeof(HomeShelfListConverter))]
 public sealed class HomeShelfList : List<HomeShelf>
 {

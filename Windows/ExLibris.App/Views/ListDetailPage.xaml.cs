@@ -7,7 +7,6 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace ExLibris.App.Views;
 
-/// <summary>A collection or a playlist: its books (or episodes) in order.</summary>
 public sealed partial class ListDetailPage : Page
 {
     public ListDetailViewModel ViewModel { get; private set; } = null!;
@@ -35,7 +34,6 @@ public sealed partial class ListDetailPage : Page
         ViewModel.LoadCommand.Execute(null);
     }
 
-    // A long description shows four lines with More to open the rest.
     private void OnDescriptionSizeChanged(object sender, SizeChangedEventArgs e) => UpdateMore();
 
     private void OnMoreClick(object sender, RoutedEventArgs e)

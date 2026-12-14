@@ -3,16 +3,6 @@ using ExLibris.Core.Updates;
 using Windows.Security.Cryptography;
 using Windows.Security.Cryptography.DataProtection;
 
-// The release signing key: an ECDSA P-256 key kept in %USERPROFILE%\.exlibris-release, encrypted
-// to this Windows account (it can't be read signed in as anyone else, or on another PC). Never
-// put it in the repository. The app carries the public half and installs only updates it signed.
-//
-//   ReleaseSigner keygen                 make the key (once); prints the public key for UpdateConfig.cs
-//   ReleaseSigner pubkey                 print the public key again
-//   ReleaseSigner sign <zip> <platform> <version> <manifest.json> [notes]
-//                                        write the signed update file for <zip>; platform is
-//                                        windows-x64 or windows-arm64
-
 var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".exlibris-release");
 var keyFile = Path.Combine(folder, "update-signing-key.dat");
 

@@ -10,14 +10,8 @@ using ExLibris.Core.Text;
 
 namespace ExLibris.App.ViewModels;
 
-/// <summary>
-/// A whole list for the chosen library (series, authors, or collections and playlists), with the
-/// loading, empty, offline and error states every browse page needs, and a name filter.
-/// Mirrors BrowseState and BrowseCache in BrowseViews.swift.
-/// </summary>
 public abstract partial class BrowseListViewModel<T> : ObservableObject where T : class
 {
-    /// <summary>The last list loaded for each library, shown at once while a fresh copy loads. Memory only.</summary>
     private static readonly Dictionary<string, List<T>> Saved = [];
 
     protected AppState State => AppServices.State;
@@ -25,7 +19,6 @@ public abstract partial class BrowseListViewModel<T> : ObservableObject where T 
     private string? _libraryId;
     private int _loadNumber;
 
-    /// <summary>What's on screen: everything whose name matches the search.</summary>
     public ObservableCollection<T> Items { get; } = [];
 
     [ObservableProperty] public partial string Query { get; set; } = "";
@@ -55,7 +48,6 @@ public abstract partial class BrowseListViewModel<T> : ObservableObject where T 
         if (State.SelectedLibrary?.Id != _libraryId || !Loaded || _version != State.VersionOf(ReloadOn)) _ = LoadAsync();
     }
 
-    /// <summary>Which live changes make this list out of date.</summary>
     protected virtual LiveTargets ReloadOn => LiveTargets.Library;
     private int _version;
 
@@ -133,7 +125,6 @@ public abstract partial class BrowseListViewModel<T> : ObservableObject where T 
             OnPropertyChanged(name);
     }
 
-    /// <summary>After <see cref="Items"/> changes, for pages that show it in more than one way.</summary>
     protected virtual void Shown() { }
 }
 
@@ -157,7 +148,6 @@ public sealed class AuthorsListViewModel : BrowseListViewModel<AuthorSummary>
     protected override Task<List<AuthorSummary>> FetchAsync(string libraryId) => AppServices.Api.AllAuthorsAsync(libraryId);
 }
 
-/// <summary>A collection or a playlist, as a card on the Lists page.</summary>
 public sealed class ListCard
 {
     public string Name { get; init; } = "";
@@ -173,13 +163,11 @@ public sealed class ListCard
     }
 }
 
-/// <summary>Collections (shared, made by an admin) and your own playlists.</summary>
 public sealed partial class ListsViewModel : BrowseListViewModel<ListCard>
 {
     public ObservableCollection<ListCard> Collections { get; } = [];
     public ObservableCollection<ListCard> Playlists { get; } = [];
 
-    /// <summary>Headings only when there are both kinds.</summary>
     [ObservableProperty] public partial bool ShowHeadings { get; private set; }
 
     public override string Title => "Lists";
@@ -193,7 +181,6 @@ public sealed partial class ListsViewModel : BrowseListViewModel<ListCard>
 
     protected override async Task<List<ListCard>> FetchAsync(string libraryId)
     {
-        // Podcast libraries have no collections.
         var collections = State.SelectedLibrary?.IsPodcastLibrary == true
             ? Task.FromResult(new List<BookCollection>())
             : AppServices.Api.CollectionsAsync(libraryId);

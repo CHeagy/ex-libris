@@ -7,7 +7,6 @@ using Microsoft.UI.Xaml.Shapes;
 
 namespace ExLibris.App.Controls;
 
-/// <summary>An author's photo in a circle, or their initials when there's none. Like AuthorPhoto in ImageCache.swift.</summary>
 public sealed partial class AuthorPhoto : Grid
 {
     private readonly Ellipse _photo = new();
@@ -45,7 +44,6 @@ public sealed partial class AuthorPhoto : Grid
         set => SetValue(AuthorNameProperty, value);
     }
 
-    /// <summary>False when the server says there's no photo: skips the request and shows initials.</summary>
     public static readonly DependencyProperty HasImageProperty = DependencyProperty.Register(
         nameof(HasImage), typeof(bool), typeof(AuthorPhoto), new PropertyMetadata(true, (d, _) => ((AuthorPhoto)d).Load()));
 

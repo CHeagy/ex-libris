@@ -4,30 +4,20 @@ using System.Net.Sockets;
 
 namespace ExLibris.Core.Net;
 
-/// <summary>
-/// Whether the server can be reached. "Online" needs a network and the server actually answering:
-/// hotel and plane Wi-Fi often has a network but blocks everything behind a sign-in page, so a
-/// request that fails for network reasons counts as offline until the server answers again.
-/// While it's out of reach, it's asked every 30 seconds.
-/// </summary>
 public sealed class Connectivity
 {
     private readonly object _lock = new();
     private CancellationTokenSource? _probe;
 
-    /// <summary>Asks the server whether it's there. Set by the API client.</summary>
     public Func<Task<bool>>? Ping { get; set; }
 
-    /// <summary>Debug aid: set the environment variable EXLIBRIS_SIMULATE_OFFLINE=1 to act as if offline.</summary>
     public static bool SimulateOffline { get; } = Environment.GetEnvironmentVariable("EXLIBRIS_SIMULATE_OFFLINE") == "1";
 
     public bool HasNetwork { get; private set; } = !SimulateOffline && NetworkInterface.GetIsNetworkAvailable();
     public bool ServerReachable { get; private set; } = true;
     public bool IsOnline => HasNetwork && ServerReachable;
 
-    /// <summary>Raised (on any thread) whenever <see cref="IsOnline"/> may have changed.</summary>
     public event Action? Changed;
-    /// <summary>Raised (on any thread) when the server can be reached again after being out of reach.</summary>
     public event Action? Restored;
 
     public Connectivity()
@@ -89,7 +79,6 @@ public sealed class Connectivity
         });
     }
 
-    /// <summary>Errors that mean "no connection to the server" rather than "the server said no".</summary>
     public static bool IsConnectivityError(Exception error) => error switch
     {
         TimeoutException => true,

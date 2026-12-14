@@ -6,25 +6,13 @@ using ExLibris.Core.Diagnostics;
 
 namespace ExLibris.Core.Net;
 
-/// <summary>What one Socket.IO packet from the server asks of the connection.</summary>
 public abstract record LiveSignal;
-/// <summary>Send this text back (a pong, or joining the namespace).</summary>
 public sealed record LiveSend(string Text) : LiveSignal;
-/// <summary>The connection opened; the server promises a ping at least this often.</summary>
 public sealed record LivePingTimeout(TimeSpan Timeout) : LiveSignal;
-/// <summary>The default namespace was joined: time to send the token.</summary>
 public sealed record LiveJoined : LiveSignal;
-/// <summary>The server closed the connection or refused it.</summary>
 public sealed record LiveDropped : LiveSignal;
-/// <summary>An event: <c>42["name", data]</c>.</summary>
 public sealed record LiveEvent(string Name, JsonElement? Data) : LiveSignal;
 
-/// <summary>
-/// The little of Socket.IO 4 (over Engine.IO 4) the server's live events need. "0{…}" opens the
-/// connection with its ping timing, "2" is the server's ping (answered "3"), "1" closes, "40" joins
-/// the default namespace, "41"/"44" leave it or refuse, and events arrive as <c>42["name",data]</c>,
-/// possibly with an acknowledgement number before the bracket.
-/// </summary>
 public static class SocketIo
 {
     public static Uri SocketUrl(Uri server)
@@ -103,28 +91,17 @@ public static class SocketIo
     }
 }
 
-/// <summary>
-/// The server's live connection (the one the Audiobookshelf web app uses), so changes made on
-/// other devices arrive as they happen. Signs in with the access token (refreshing it once if the
-/// server turns it down), answers the server's pings, and treats a connection that has gone quiet
-/// for longer than the server promised as dropped. Reconnects by itself after a pause that grows
-/// to a minute, or at once after <see cref="ReconnectNow"/>. Events are raised on a background
-/// thread. Mirrors ExLibris/App/LiveUpdates.swift.
-/// </summary>
 public sealed class LiveConnection(AbsClient api)
 {
     private readonly SemaphoreSlim _wake = new(0);
     private CancellationTokenSource? _run;
     private bool _hadConnection;
 
-    /// <summary>A server event: its name and data.</summary>
     public event Action<string, JsonElement?>? EventReceived;
-    /// <summary>Signed in on the live connection; true when an earlier one dropped, so events may have been missed.</summary>
     public event Action<bool>? Connected;
 
     public bool IsRunning => _run is not null;
 
-    /// <summary>Connects and stays connected until <see cref="Stop"/>. Safe to call often.</summary>
     public void Start()
     {
         if (_run is not null) return;
@@ -133,7 +110,6 @@ public sealed class LiveConnection(AbsClient api)
         _ = Task.Run(() => RunAsync(stop));
     }
 
-    /// <summary>Disconnects and stays disconnected (on sign-out).</summary>
     public void Stop()
     {
         _run?.Cancel();
@@ -141,7 +117,6 @@ public sealed class LiveConnection(AbsClient api)
         _hadConnection = false;
     }
 
-    /// <summary>The network is back: try now rather than waiting out the pause.</summary>
     public void ReconnectNow()
     {
         if (_run is not null && _wake.CurrentCount == 0) _wake.Release();
@@ -178,11 +153,10 @@ public sealed class LiveConnection(AbsClient api)
         }
     }
 
-    /// <summary>One connection, until it drops. True if it got as far as signing in.</summary>
     private async Task<bool> ConnectOnceAsync(Uri server, CancellationToken stop)
     {
         using var socket = new ClientWebSocket();
-        socket.Options.KeepAliveInterval = TimeSpan.Zero; // the server's pings keep it alive
+        socket.Options.KeepAliveInterval = TimeSpan.Zero;
         using (var connecting = CancellationTokenSource.CreateLinkedTokenSource(stop))
         {
             connecting.CancelAfter(TimeSpan.FromSeconds(20));
@@ -198,7 +172,6 @@ public sealed class LiveConnection(AbsClient api)
         {
             while (!stop.IsCancellationRequested)
             {
-                // Read one whole message, giving up if the server stays silent past its promise.
                 message.SetLength(0);
                 WebSocketReceiveResult result;
                 using (var reading = CancellationTokenSource.CreateLinkedTokenSource(stop))
@@ -216,7 +189,7 @@ public sealed class LiveConnection(AbsClient api)
                         message.Write(buffer, 0, result.Count);
                     } while (!result.EndOfMessage);
                 }
-                if (result.MessageType != WebSocketMessageType.Text) continue; // binary: not used by these events
+                if (result.MessageType != WebSocketMessageType.Text) continue;
 
                 foreach (var signal in SocketIo.Read(Encoding.UTF8.GetString(message.GetBuffer(), 0, (int)message.Length)))
                 {
@@ -241,7 +214,6 @@ public sealed class LiveConnection(AbsClient api)
                             _hadConnection = true;
                             break;
                         case LiveEvent { Name: "auth_failed" }:
-                            // Usually the hour-long access token ran out: get a new one and try once more.
                             if (authRetried) return signedIn;
                             authRetried = true;
                             try { await api.RefreshAsync(); }
@@ -260,12 +232,11 @@ public sealed class LiveConnection(AbsClient api)
         }
         finally
         {
-            // Say goodbye, or answer the server's goodbye.
             if (socket.State is WebSocketState.Open or WebSocketState.CloseReceived)
             {
                 using var closing = new CancellationTokenSource(TimeSpan.FromSeconds(2));
                 try { await socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, closing.Token); }
-                catch (Exception) { /* closing anyway */ }
+                catch (Exception) { }
             }
         }
     }

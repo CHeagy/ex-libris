@@ -66,7 +66,6 @@ public class SocketIoTests
     }
 }
 
-/// <summary>The live connection against a stand-in server on this PC.</summary>
 public sealed class LiveConnectionTests : IDisposable
 {
     private readonly HttpListener _listener = new();
@@ -164,8 +163,6 @@ public sealed class LiveConnectionTests : IDisposable
             Assert.Equal("user_item_progress_updated", e.Name);
             Assert.Contains("\"sessionId\":\"s9\"", e.Json);
 
-            // The server goes away; the app comes back (at once, as the network returning would ask)
-            // and says it may have missed something.
             await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, null, CancellationToken.None);
             await Task.Delay(300);
             live.ReconnectNow();

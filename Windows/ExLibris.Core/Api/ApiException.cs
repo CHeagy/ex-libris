@@ -5,11 +5,9 @@ namespace ExLibris.Core.Api;
 
 public enum ApiErrorKind { NotConfigured, BadUrl, Unauthorized, Http }
 
-/// <summary>A server call that didn't work, with a message fit to show.</summary>
 public sealed class ApiException : Exception
 {
     public ApiErrorKind Kind { get; }
-    /// <summary>The HTTP status for <see cref="ApiErrorKind.Http"/>.</summary>
     public int Status { get; }
 
     private ApiException(ApiErrorKind kind, int status, string message) : base(message)
@@ -26,7 +24,6 @@ public sealed class ApiException : Exception
     public static ApiException Http(int status, string? body)
     {
         var text = body?.Trim();
-        // Use the server's own words when it sent a short plain message, not a web page.
         var usable = !string.IsNullOrEmpty(text) && text.Length <= 300 && !text.StartsWith('<') && !text.StartsWith('{');
         var message = usable ? text!
             : status == 401 ? "Wrong username or password."
@@ -34,7 +31,6 @@ public sealed class ApiException : Exception
         return new ApiException(ApiErrorKind.Http, status, message);
     }
 
-    /// <summary>Plain words for any error from a server call.</summary>
     public static string Describe(Exception error) => error switch
     {
         ApiException api => api.Message,

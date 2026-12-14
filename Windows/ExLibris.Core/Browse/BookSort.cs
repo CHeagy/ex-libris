@@ -3,7 +3,6 @@ using ExLibris.Core.Api;
 
 namespace ExLibris.Core.Browse;
 
-/// <summary>The orders the Books list can be in. Mirrors BooksGrid.Sort in LibraryView.swift.</summary>
 public enum BookSort { Title, Author, Added, Duration }
 
 public static class BookSorts
@@ -19,7 +18,6 @@ public static class BookSorts
         _ => sort.ToString(),
     };
 
-    /// <summary>The server's name for the order.</summary>
     public static string Key(this BookSort sort) => sort switch
     {
         BookSort.Title => "media.metadata.title",
@@ -33,11 +31,9 @@ public static class BookSorts
 
     public static BookSort Parse(string? text) => Enum.TryParse<BookSort>(text, ignoreCase: true, out var s) ? s : BookSort.Title;
 
-    /// <summary>"Book 2" before "Book 10", ignoring case, in the reader's language.</summary>
     private static readonly StringComparer Natural =
         StringComparer.Create(CultureInfo.CurrentCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering);
 
-    /// <summary>The same order the server uses, for lists sorted on this PC (filtered results).</summary>
     public static IEnumerable<LibraryItem> Sorted(this BookSort sort, IEnumerable<LibraryItem> items) => sort switch
     {
         BookSort.Title => items.OrderBy(i => SortKey(i.Title), Natural),
@@ -47,7 +43,6 @@ public static class BookSorts
         _ => items,
     };
 
-    /// <summary>Titles sort without a leading "The", "A" or "An", as Audiobookshelf does.</summary>
     public static string SortKey(string title)
     {
         foreach (var prefix in new[] { "The ", "A ", "An " })

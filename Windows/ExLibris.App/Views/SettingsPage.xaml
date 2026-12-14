@@ -5,7 +5,6 @@
     xmlns:helpers="using:ExLibris.App.Helpers">
 
     <Page.Resources>
-        <!-- A group of settings: a rounded card with rows inside. -->
         <Style x:Key="Card" TargetType="Border">
             <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
             <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
@@ -40,7 +39,6 @@
         <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="36,24,30,36">
             <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}" />
 
-            <!-- Account -->
             <TextBlock Text="Account" Style="{StaticResource SectionHeader}" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -64,7 +62,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Appearance -->
             <TextBlock Text="Appearance" Style="{StaticResource SectionHeader}" />
             <Border Style="{StaticResource Card}">
                 <Grid Style="{StaticResource Row}">
@@ -81,7 +78,6 @@
                 </Grid>
             </Border>
 
-            <!-- Playback -->
             <TextBlock Text="Playback" Style="{StaticResource SectionHeader}" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -144,7 +140,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Downloads -->
             <TextBlock Text="Downloads" Style="{StaticResource SectionHeader}" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -178,7 +173,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- About -->
             <TextBlock Text="About" Style="{StaticResource SectionHeader}" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>

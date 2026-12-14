@@ -6,12 +6,10 @@ using Microsoft.UI.Xaml.Input;
 
 namespace ExLibris.App.Services;
 
-/// <summary>Signing out and changing the password, from the account menu or the Settings page.</summary>
 public static class AccountActions
 {
     private static AppState State => AppServices.State;
 
-    /// <summary>Asks, then saves your place and signs out.</summary>
     public static async Task SignOutAsync(XamlRoot root)
     {
         var dialog = new ContentDialog
@@ -26,7 +24,6 @@ public static class AccountActions
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
         try
         {
-            // Save your place before the sign-in goes.
             await AppServices.Player.StopAsync(wait: true);
             await State.FlushEbookPlacesAsync();
             await State.SignOutAsync();
@@ -37,11 +34,6 @@ public static class AccountActions
         }
     }
 
-    /// <summary>
-    /// The Change Password form: the current password, then the new one twice. Like
-    /// ChangePasswordView in ExLibris/Views/AccountViews.swift. The passwords are only ever held in
-    /// the form and sent to the server, never saved.
-    /// </summary>
     public static async Task ChangePasswordAsync(XamlRoot root)
     {
         var current = new PasswordBox { Header = "Current password" };
@@ -97,7 +89,6 @@ public static class AccountActions
         }
         foreach (var box in new[] { current, fresh, confirm })
             box.PasswordChanged += (_, _) => { error = null; Update(); };
-        // Enter in the last box changes it, as the Apple app's form does.
         confirm.KeyDown += (_, e) =>
         {
             if (e.Key == Windows.System.VirtualKey.Enter && dialog.IsPrimaryButtonEnabled)
@@ -136,7 +127,6 @@ public static class AccountActions
         }
         dialog.PrimaryButtonClick += async (_, args) =>
         {
-            // Keep the form open while the server answers, and after a mistake.
             args.Cancel = true;
             var deferral = args.GetDeferral();
             await Submit();

@@ -7,12 +7,10 @@ using ExLibris.Core.Storage;
 
 namespace ExLibris.App.ViewModels;
 
-/// <summary>The sign-in page. The password lives only here, and only until signing in finishes.</summary>
 public sealed partial class LoginViewModel : ObservableObject
 {
     public LoginViewModel()
     {
-        // The last server signed in to, offered again.
         Server = AppServices.Settings.GetString(SettingKeys.LastServer) ?? "";
         Username = AppServices.Settings.GetString(SettingKeys.Username) ?? "";
     }
@@ -38,7 +36,6 @@ public sealed partial class LoginViewModel : ObservableObject
 
     public bool HasError => Error is not null;
 
-    /// <summary>Plain HTTP sends the password unencrypted: worth a warning.</summary>
     public bool IsPlainHttp => Server.Trim().StartsWith("http://", StringComparison.OrdinalIgnoreCase);
 
     private bool CanSignIn() => !IsWorking && !string.IsNullOrWhiteSpace(Server) && !string.IsNullOrWhiteSpace(Username);

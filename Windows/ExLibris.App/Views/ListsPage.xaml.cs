@@ -9,7 +9,6 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace ExLibris.App.Views;
 
-/// <summary>Collections (shared) and your own playlists.</summary>
 public sealed partial class ListsPage : Page
 {
     public ListsViewModel ViewModel { get; } = new();
@@ -18,7 +17,6 @@ public sealed partial class ListsPage : Page
     public ListsPage()
     {
         InitializeComponent();
-        // Kept while you open one of its entries, so Back returns to the same place.
         NavigationCacheMode = NavigationCacheMode.Required;
         Loaded += (_, _) => ViewModel.Attach();
         Unloaded += (_, _) => ViewModel.Detach();

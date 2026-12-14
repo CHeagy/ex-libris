@@ -26,7 +26,6 @@
         </Grid>
 
         <ScrollViewer Grid.Row="1">
-            <!-- Rows fill the width up to 900 pixels, keeping the buttons at the right end. -->
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" MaxWidth="930" />

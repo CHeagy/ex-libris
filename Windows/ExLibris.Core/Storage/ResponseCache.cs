@@ -3,11 +3,6 @@ using System.Text;
 
 namespace ExLibris.Core.Storage;
 
-/// <summary>
-/// The last copy of each server answer the app has read (libraries, Home, book pages...), kept on
-/// disk so there's something to show without a connection. Cleared on sign-out. Answers that carry
-/// tokens (the account) are never stored here.
-/// </summary>
 public sealed class ResponseCache
 {
     private readonly string _folder;
@@ -48,10 +43,6 @@ public sealed class ResponseCache
         }
     }
 
-    /// <summary>
-    /// One file per server and request: the server's whole address (two servers on one host, under
-    /// different paths, stay apart), the path and the sorted query.
-    /// </summary>
     public static string Key(Uri? server, string path, IReadOnlyDictionary<string, string>? query)
     {
         var q = string.Join("&", (query ?? new Dictionary<string, string>())

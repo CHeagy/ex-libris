@@ -1,7 +1,4 @@
-# Removes Ex Libris: the app folder, its Start menu shortcut and its Settings > Apps entry.
-# Asks whether to remove your downloads, settings and sign-in on this PC as well (kept unless
-# you say so). Run from Settings > Apps > Ex Libris > Uninstall.
-param([switch]$Quiet)   # keep your data and show no messages
+param([switch]$Quiet)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 $folder = $PSScriptRoot
@@ -15,7 +12,6 @@ try {
         $removeData = $answer -eq 'Yes'
     } else { $removeData = $false }
 
-    # Close it the normal way first, which saves your place in what's playing.
     foreach ($p in Get-Process ExLibris -ErrorAction SilentlyContinue) {
         if (-not $p.Path -or -not $p.Path.StartsWith($folder, [StringComparison]::OrdinalIgnoreCase)) { continue }
         [void]$p.CloseMainWindow()
@@ -27,12 +23,11 @@ try {
 
     if ($removeData) {
         Remove-Item (Join-Path $env:LOCALAPPDATA 'ExLibris') -Recurse -Force -ErrorAction SilentlyContinue
-        # The sign-in is kept in Windows' Credential Locker.
         try {
             [void][Windows.Security.Credentials.PasswordVault, Windows.Security.Credentials, ContentType = WindowsRuntime]
             $vault = New-Object Windows.Security.Credentials.PasswordVault
             foreach ($c in $vault.FindAllByResource('ExLibris')) { $vault.Remove($c) }
-        } catch { }   # nothing saved
+        } catch { }
     }
 
     Set-Location $env:TEMP

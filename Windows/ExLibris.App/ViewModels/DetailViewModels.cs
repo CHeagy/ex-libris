@@ -10,17 +10,13 @@ using ExLibris.Core.Text;
 
 namespace ExLibris.App.ViewModels;
 
-/// <summary>One row on a series, collection or playlist page.</summary>
 public sealed class RowItem
 {
     public PlaylistEntry Entry { get; init; } = null!;
-    /// <summary>Place in the list, or 0 for none.</summary>
     public int Number { get; init; }
-    /// <summary>A line above the title, such as "Book 2".</summary>
     public string? Label { get; init; }
 }
 
-/// <summary>What every detail page has: loading, an error, a name, a line of counts and some rows.</summary>
 public abstract partial class DetailViewModel : ObservableObject
 {
     private bool _loaded;
@@ -65,7 +61,6 @@ public abstract partial class DetailViewModel : ObservableObject
 
     protected abstract Task FetchAsync();
 
-    /// <summary>Which live changes make this page out of date.</summary>
     protected virtual LiveTargets ReloadOn => LiveTargets.Library;
 
     public void Attach() => AppServices.State.LiveRefresh += OnLiveRefresh;
@@ -83,7 +78,6 @@ public abstract partial class DetailViewModel : ObservableObject
     }
 }
 
-/// <summary>The books of a series, in reading order. Like SeriesView.swift.</summary>
 public sealed class SeriesDetailViewModel(SeriesTarget target) : DetailViewModel
 {
     protected override async Task FetchAsync()
@@ -105,7 +99,6 @@ public sealed class SeriesDetailViewModel(SeriesTarget target) : DetailViewModel
     }
 }
 
-/// <summary>A collection or a playlist: its items in order. Like CollectionView and PlaylistView.</summary>
 public sealed class ListDetailViewModel(ListTarget target) : DetailViewModel
 {
     protected override LiveTargets ReloadOn => LiveTargets.Lists;
@@ -137,7 +130,6 @@ public sealed class ListDetailViewModel(ListTarget target) : DetailViewModel
     }
 }
 
-/// <summary>An author: photo, bio and books. Like AuthorView.swift.</summary>
 public sealed partial class AuthorDetailViewModel(string authorId) : DetailViewModel
 {
     public string AuthorId => authorId;
@@ -151,7 +143,6 @@ public sealed partial class AuthorDetailViewModel(string authorId) : DetailViewM
         HasImage = !string.IsNullOrEmpty(author.ImagePath);
         Description = TextFormat.StripHtml(author.Description);
         var library = AppServices.State.SelectedLibrary?.Id;
-        // Only this library's books, when the server says which library each is in.
         var books = author.LibraryItems.Where(b => library is null || b.LibraryId is null || b.LibraryId == library);
         var sorted = BookSort.Title.Sorted(books).ToList();
         Meta = TextFormat.Count(sorted.Count, "book");

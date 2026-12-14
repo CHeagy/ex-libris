@@ -15,14 +15,12 @@ public sealed partial class LoginPage : Page
         InitializeComponent();
         Loaded += (_, _) =>
         {
-            // Start in the first empty box.
             Control first = string.IsNullOrEmpty(ViewModel.Server) ? ServerBox
                 : string.IsNullOrEmpty(ViewModel.Username) ? UsernameBox : PasswordBox;
             first.Focus(FocusState.Programmatic);
         };
     }
 
-    // Enter moves to the next box, and signs in from the password box.
     private void OnServerKeyDown(object sender, KeyRoutedEventArgs e) => MoveOnEnter(e, UsernameBox);
     private void OnUsernameKeyDown(object sender, KeyRoutedEventArgs e) => MoveOnEnter(e, PasswordBox);
 

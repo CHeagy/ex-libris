@@ -7,7 +7,6 @@ using Microsoft.UI.Dispatching;
 
 namespace ExLibris.App.Services;
 
-/// <summary>The app's long-lived objects, made once at launch.</summary>
 public static class AppServices
 {
     public static Settings Settings { get; private set; } = null!;
@@ -21,7 +20,6 @@ public static class AppServices
     public static BookmarkStore Bookmarks { get; private set; } = null!;
     public static LiveUpdates Live { get; private set; } = null!;
     public static Updater Updater { get; private set; } = null!;
-    /// <summary>The UI thread's queue, for events that arrive on other threads.</summary>
     public static DispatcherQueue UI { get; private set; } = null!;
 
     public static void Start(DispatcherQueue ui)
@@ -43,14 +41,12 @@ public static class AppServices
         Preferences.WatchMeteredConnections();
         Downloads.ResumeIncomplete();
         State.ConnectionRestored += Downloads.ResumeIncomplete;
-        // Signed out (here or because the server refused the sign-in): stop without saving.
         State.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(AppState.IsSignedIn) && !State.IsSignedIn) Player.Forget();
         };
     }
 
-    /// <summary>Runs <paramref name="action"/> on the UI thread (at once if already there).</summary>
     public static void OnUI(Action action)
     {
         if (UI.HasThreadAccess) action();

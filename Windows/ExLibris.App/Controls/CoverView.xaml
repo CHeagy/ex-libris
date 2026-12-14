@@ -3,7 +3,6 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Square covers fill the frame. Others are shown whole over a soft wash of their own colours. -->
     <Grid>
         <Border CornerRadius="{x:Bind Corner, Mode=OneWay}" Background="{ThemeResource ControlFillColorSecondaryBrush}">
             <FontIcon x:Name="Placeholder" Glyph="&#xE736;" FontSize="28"
