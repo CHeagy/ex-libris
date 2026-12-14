@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<!--
+  The EPUB reader, shown in a web view by EpubReaderView.swift. The app serves this page, the two
+  libraries next to it and the book itself from its own exlibris-reader:// address, so nothing is
+  fetched from the network (the content policy below also blocks it, so a book can't load remote
+  images or scripts). Book scripts are never run.
+
+  The app calls window.reader.open({...}) and the other functions at the bottom; the page reports
+  back through window.webkit.messageHandlers.reader.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' blob: data:; img-src 'self' blob: data:; font-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self'; frame-src 'self' blob: data:">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; -webkit-user-select: none; }
+  body { background: var(--bg, #fffefa); transition: background 0.2s; }
+  #viewer {
+    position: absolute;
+    top: max(env(safe-area-inset-top), 44px);
+    bottom: max(env(safe-area-inset-bottom), 32px);
+    left: max(env(safe-area-inset-left), 20px);
+    right: max(env(safe-area-inset-right), 20px);
+  }
+</style>
+<script src="jszip.min.js"></script>
+<script src="epub.min.js"></script>
+</head>
+<body>
+<div id="viewer"></div>
+<script>
+(function () {
+  "use strict";
+
+  function post(message) {
+    try { window.webkit.messageHandlers.reader.postMessage(message); } catch (e) { /* not in the app */ }
+  }
+
+  var themes = {
+    light: { fg: "#1b1b1b", bg: "#fffefa", link: "#8a4b16" },
+    sepia: { fg: "#5b4636", bg: "#f4ecd8", link: "#8a4b16" },
+    dark:  { fg: "#d8d4cc", bg: "#121212", link: "#e0a96d" }
+  };
+
+  var book = null;
+  var rendition = null;
+  var locationsReady = false;
+  var toc = [];
+  var lastSwipe = 0;
+
+  function flatten(items, depth, out) {
+    (items || []).forEach(function (item) {
+      out.push({ label: (item.label || "").trim(), href: item.href, depth: depth });
+      flatten(item.subitems, depth + 1, out);
+    });
+    return out;
+  }
+
+  /** The table-of-contents entry for a section, matching on the file part of its address. */
+  function chapterFor(href) {
+    if (!href) return null;
+    var file = href.split("#")[0];
+    var match = null;
+    toc.forEach(function (item) {
+      if (!match && item.href && item.href.split("#")[0].split("/").pop() === file.split("/").pop()) match = item;
+    });
+    return match ? match.label : null;
+  }
+
+  function report(location) {
+    location = location || (rendition && rendition.currentLocation());
+    if (!location || !location.start) return;
+    var progress = null;
+    if (locationsReady) {
+      progress = location.end && typeof location.end.percentage === "number"
+        ? location.end.percentage
+        : book.locations.percentageFromCfi(location.start.cfi);
+    }
+    post({
+      type: "relocated",
+      cfi: location.start.cfi,
+      progress: progress,
+      chapter: chapterFor(location.start.href),
+      atStart: !!location.atStart,
+      atEnd: !!location.atEnd
+    });
+  }
+
+  function next() { if (rendition) rendition.next(); }
+  function prev() { if (rendition) rendition.prev(); }
+
+  function onKey(e) {
+    if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)) { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp" || (e.key === " " && e.shiftKey)) { e.preventDefault(); prev(); }
+  }
+
+  /** Swipes and taps inside a chapter: swipe or tap the edges to turn the page, tap the middle for the controls. */
+  function addGestures(contents) {
+    var doc = contents.document;
+    var startX = 0, startY = 0;
+    doc.addEventListener("touchstart", function (e) {
+      var t = e.changedTouches[0]; startX = t.screenX; startY = t.screenY;
+    }, { passive: true });
+    doc.addEventListener("touchend", function (e) {
+      var t = e.changedTouches[0];
+      var dx = t.screenX - startX, dy = t.screenY - startY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        lastSwipe = Date.now();
+        if (dx < 0) next(); else prev();
+      }
+    }, { passive: true });
+    doc.addEventListener("click", function (e) {
+      if (Date.now() - lastSwipe < 500) return;
+      var link = e.target.closest && e.target.closest("a[href]");
+      if (link) {
+        var href = link.getAttribute("href") || "";
+        if (/^(https?:|mailto:)/i.test(href)) { e.preventDefault(); post({ type: "openLink", href: href }); }
+        return; // links inside the book are handled by epub.js
+      }
+      var selection = doc.getSelection && doc.getSelection();
+      if (selection && String(selection).length) return;
+      var frame = doc.defaultView.frameElement;
+      var x = e.clientX + (frame ? frame.getBoundingClientRect().left : 0);
+      var width = window.innerWidth;
+      if (x < width * 0.25) prev();
+      else if (x > width * 0.75) next();
+      else post({ type: "toggleControls" });
+    });
+    doc.addEventListener("keydown", onKey);
+  }
+
+  function setTheme(name) {
+    var t = themes[name] || themes.light;
+    document.body.style.setProperty("--bg", t.bg);
+    if (rendition) rendition.themes.select(name in themes ? name : "light");
+  }
+
+  function setFontSize(percent) {
+    if (rendition) rendition.themes.fontSize(Math.round(percent) + "%");
+  }
+
+  async function open(options) {
+    try {
+      var response = await fetch(options.url);
+      if (!response.ok) throw new Error("Couldn't open the book file (" + response.status + ")");
+      var data = await response.arrayBuffer();
+      book = ePub(data);
+      rendition = book.renderTo("viewer", {
+        width: "100%",
+        height: "100%",
+        flow: "paginated",
+        spread: options.spread ? "auto" : "none",
+        allowScriptedContent: false
+      });
+      Object.keys(themes).forEach(function (name) {
+        var t = themes[name];
+        rendition.themes.register(name, {
+          "html, body": { "color": t.fg + " !important", "background": t.bg + " !important" },
+          "a, a:link, a:visited": { "color": t.link + " !important" },
+          "p, div, span, li, h1, h2, h3, h4, h5, h6, blockquote": { "color": "inherit !important" }
+        });
+      });
+      setTheme(options.theme);
+      setFontSize(options.fontSize || 100);
+      rendition.hooks.content.register(addGestures);
+      rendition.on("relocated", report);
+      // Key presses inside a chapter are caught in addGestures; these are the ones outside it.
+      document.addEventListener("keydown", onKey);
+
+      book.loaded.navigation.then(function (nav) {
+        toc = flatten(nav.toc, 0, []);
+        post({ type: "toc", items: toc });
+        report();
+      });
+
+      try {
+        await rendition.display(options.location || undefined);
+      } catch (e) {
+        await rendition.display(); // a saved position from another copy of the book: start at the beginning
+      }
+      post({ type: "ready" });
+
+      // Locations (for the percentage) take a while to work out on a long book, so they're saved by
+      // the app and handed back next time.
+      await book.ready;
+      if (options.locations) {
+        book.locations.load(options.locations);
+      } else {
+        await book.locations.generate(1600);
+        post({ type: "locations", data: book.locations.save() });
+      }
+      locationsReady = true;
+      report();
+    } catch (e) {
+      // Only a book that can't be opened ends up here; the app shows the message instead of the page.
+      post({ type: "error", message: String((e && e.message) || e) });
+    }
+  }
+
+  window.reader = {
+    open: open,
+    next: next,
+    prev: prev,
+    goTo: function (target) { if (rendition) rendition.display(target); },
+    goToProgress: function (fraction) {
+      if (rendition && locationsReady) rendition.display(book.locations.cfiFromPercentage(fraction));
+    },
+    setTheme: setTheme,
+    setFontSize: setFontSize
+  };
+  post({ type: "loaded" });
+})();
+</script>
+</body>
+</html>

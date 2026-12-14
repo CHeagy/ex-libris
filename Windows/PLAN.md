@@ -43,8 +43,15 @@ Install on the PC: Visual Studio 2022 Community with the "WinUI application deve
 6. **E-books:** EPUB and PDF reader with your place synced.
 7. **Live updates:** the server's live connection (see below).
 
-Later: editing details and covers, collection and playlist editing, bookmarks, listening stats,
-admin screens, podcasts, a tray icon and mini player.
+Since: right-click menus, Settings and Change Password, the installer and in-app updates, and
+**bookmarks** (as in the Apple app: the player bar's bookmark button or Ctrl+B saves the moment,
+named after the chapter; the player's Chapters and Bookmarks list and the book page list them;
+rename and delete from the right-click or keyboard menu. Kept with your account on the server, so
+they match the Apple app and web player; made offline, they wait in `bookmarks.json` and are sent
+in order. Podcast episodes can't have them).
+
+Later: editing details and covers, collection and playlist editing, listening stats, admin
+screens, podcasts, a tray icon and mini player.
 
 ## How the server works (what the Apple apps rely on)
 
@@ -156,5 +163,48 @@ reload progress after a gap since events sent meanwhile are lost.
 
 ## Releasing
 
-Not decided yet. Simplest: an unpackaged build zipped up, or an MSIX installed with a self-signed
-certificate. The Microsoft Store is an option later.
+An unpackaged, self-contained build in an installer, `ExLibris-Setup-<version>-x64.exe` (Inno
+Setup 6; per-user, no administrator rights), which updates itself from
+https://lyfa.in/updates/exlibris/.
+
+- **Making a release:** raise `<Version>` in ExLibris.App.csproj, then run
+  `powershell -ExecutionPolicy Bypass -File Windows\build-release.ps1 -Notes "What's new"`. It needs
+  Inno Setup 6 (`winget install JRSoftware.InnoSetup`) and makes, in `Windows\dist\upload\windows\`,
+  the installer and its signed `setup-x64.json`. Upload both into `updates/exlibris/windows/` on the
+  server: the installer first.
+- **Installing:** the installer (`Windows/Installer/ExLibris.iss`) puts the app in
+  `%LOCALAPPDATA%\Programs\Ex Libris`, adds a Start menu shortcut (desktop optional) and a Settings >
+  Apps entry; uninstalling closes the app first and asks whether to remove your data too. Keep its
+  AppId: it's how a new version replaces the old one.
+- **Updating:** the installed app reads `windows/setup-<x64|arm64>.json` at launch (at most once a
+  day) and from Settings. It offers a version only if it is newer, made for this platform, and signed
+  by the release key; the download must match the signed size and SHA-256. Installing saves your
+  place, runs the installer with `/VERYSILENT /UPDATE=1 /DIR=<its own folder>` and closes; the
+  installer replaces the app and reopens it (log: `%LOCALAPPDATA%\ExLibris\Logs\update.log`).
+  `mac/` on the server is left for the Mac app, with its own files.
+- **The 0.2.0 zip:** copies installed from it read `windows/latest-x64.json` and expect a zip with
+  `Install.ps1` (`Windows/Installer/*.ps1`, `*.cmd`, `README.txt`, kept for this). 0.3.0 was also
+  published that way (`build-release.ps1 -LegacyZip`), so they update to 0.3.0, which then reads
+  `setup-x64.json`; installing over a zip copy removes the zip installer's leftovers. No need to
+  publish zips again. These scripts must stay plain ASCII (Windows PowerShell 5.1 misreads UTF-8
+  without a BOM), as must ExLibris.iss.
+- **The signing key** (ECDSA P-256) is in `%USERPROFILE%\.exlibris-release`, encrypted to the Windows
+  account that made it; never in the repository. `Windows/Tools/ReleaseSigner` makes it (`keygen`,
+  once) and signs releases; the app has the public half in `Services/UpdateConfig.cs`. If it's lost,
+  make a new key, put its public half in UpdateConfig.cs, and install that release by hand once.
+- **Testing updates:** the `EXLIBRIS_UPDATE_FEED` environment variable points the app at another
+  update file (plain http:// only on this PC); signatures are still checked. Setup's `/DIR=` installs
+  a test copy elsewhere.
+- **Size:** the app references only `Microsoft.WindowsAppSDK.WinUI`, not the whole Windows App SDK
+  bundle (its AI, ML, Search and Widgets parts were ~50 MB unused), and Release builds are trimmed
+  (`TrimMode` partial, in ExLibris.App.csproj): .NET's own libraries lose what the app never calls,
+  while Ex Libris's code (JSON read by reflection) and the Windows interop libraries (WinRT.Runtime,
+  Microsoft.WinUI: handing lists to WinUI crashes without them) stay whole. About 97 MB installed,
+  a 23.5 MB installer. Trimming problems show only when the app runs, so after changing these
+  settings or adding a library, try every page, playback, the reader and Check for Updates in a
+  published build; unhandled errors are logged with where they happened.
+- **Not code-signed:** a downloaded installer gets Windows' "unrecognised app" warning (More info >
+  Run anyway). In-app updates don't, as the app downloads them itself. A code-signing certificate
+  would remove the warning.
+
+An MSIX or the Microsoft Store are options later.
