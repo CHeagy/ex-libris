@@ -12,7 +12,8 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
-        UnhandledException += (_, e) => Log.Error("Unhandled error", e.Exception);
+        // A crash's whole story (where it happened, not just what) goes in the log.
+        UnhandledException += (_, e) => Log.Error("Unhandled error", e.Exception, withStack: true);
     }
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)

@@ -188,6 +188,14 @@ https://lyfa.in/updates/exlibris/.
 - **Testing updates:** the `EXLIBRIS_UPDATE_FEED` environment variable points the app at another
   update file (plain http:// only on this PC); signatures are still checked. Setup's `/DIR=` installs
   a test copy elsewhere.
+- **Size:** the app references only `Microsoft.WindowsAppSDK.WinUI`, not the whole Windows App SDK
+  bundle (its AI, ML, Search and Widgets parts were ~50 MB unused), and Release builds are trimmed
+  (`TrimMode` partial, in ExLibris.App.csproj): .NET's own libraries lose what the app never calls,
+  while Ex Libris's code (JSON read by reflection) and the Windows interop libraries (WinRT.Runtime,
+  Microsoft.WinUI: handing lists to WinUI crashes without them) stay whole. About 97 MB installed,
+  a 23.5 MB installer. Trimming problems show only when the app runs, so after changing these
+  settings or adding a library, try every page, playback, the reader and Check for Updates in a
+  published build; unhandled errors are logged with where they happened.
 - **Not code-signed:** a downloaded installer gets Windows' "unrecognised app" warning (More info >
   Run anyway). In-app updates don't, as the app downloads them itself. A code-signing certificate
   would remove the warning.

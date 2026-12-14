@@ -10,12 +10,12 @@ public static class Log
     private const long MaxBytes = 1_000_000;
 
     public static void Info(string message) => Write("INFO ", message, null);
-    public static void Error(string message, Exception? error = null) => Write("ERROR", message, error);
+    public static void Error(string message, Exception? error = null, bool withStack = false) => Write("ERROR", message, error, withStack);
 
-    private static void Write(string level, string message, Exception? error)
+    private static void Write(string level, string message, Exception? error, bool withStack = false)
     {
         var line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {level} {message}";
-        if (error is not null) line += $" | {error.GetType().Name}: {error.Message}";
+        if (error is not null) line += withStack ? $" | {error}" : $" | {error.GetType().Name}: {error.Message}";
         System.Diagnostics.Debug.WriteLine(line);
         try
         {
