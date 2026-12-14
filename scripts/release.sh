@@ -89,7 +89,9 @@ if [ $mac -eq 1 ]; then
 fi
 
 out="build/release/$build"
-rm -rf "$out"
+# Clear only what this run makes, so releasing one app keeps the other's files.
+if [ $ios -eq 1 ]; then rm -rf "$out/ExLibris-iOS.xcarchive" "$out/export-iOS" "$out"/*-iOS.log; fi
+if [ $mac -eq 1 ]; then rm -rf "$out/ExLibris-Mac.xcarchive" "$out/export-mac" "$out/upload/mac" "$out"/*-Mac.log "$out"/*-mac.log "$out/notarize-mac.zip"; fi
 mkdir -p "$out"
 
 auth=(-allowProvisioningUpdates
