@@ -21,7 +21,7 @@
                 <TextBlock Text="Downloads" Style="{StaticResource TitleTextBlockStyle}" />
                 <TextBlock Text="{x:Bind ViewModel.Summary, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
-            <Button Grid.Column="1" Content="Remove Allâ€¦" VerticalAlignment="Center" Click="OnRemoveAll"
+            <Button Grid.Column="1" Content="Remove All…" VerticalAlignment="Center" Click="OnRemoveAll"
                     Visibility="{x:Bind helpers:Show.Unless(ViewModel.IsEmpty), Mode=OneWay}" />
         </Grid>
 

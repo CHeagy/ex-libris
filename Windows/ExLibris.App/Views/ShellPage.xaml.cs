@@ -94,7 +94,7 @@ public sealed partial class ShellPage : Page
 
     private void UpdateAccountInfo()
     {
-        AccountInfoItem.Text = string.Join(" Â· ", new[] { State.AccountTypeLabel, State.ServerDisplay }
+        AccountInfoItem.Text = string.Join(" · ", new[] { State.AccountTypeLabel, State.ServerDisplay }
             .Where(s => !string.IsNullOrEmpty(s)));
     }
 
