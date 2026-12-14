@@ -13,11 +13,9 @@ public static class Snapshot
 
     public static void ScheduleFromCommandLine(Window window)
     {
-        var args = Environment.GetCommandLineArgs();
-        var path = args.FirstOrDefault(a => a.StartsWith("--snapshot=", StringComparison.Ordinal))?["--snapshot=".Length..];
+        var path = TestHooks.Value("--snapshot");
         if (string.IsNullOrEmpty(path)) return;
-        var delayArg = args.FirstOrDefault(a => a.StartsWith("--snapshot-delay=", StringComparison.Ordinal));
-        var delay = delayArg is not null && int.TryParse(delayArg["--snapshot-delay=".Length..], out var s) ? s : 4;
+        var delay = int.TryParse(TestHooks.Value("--snapshot-delay"), out var s) ? s : 4;
 
         var timer = _timer = window.DispatcherQueue.CreateTimer();
         timer.Interval = TimeSpan.FromSeconds(delay);

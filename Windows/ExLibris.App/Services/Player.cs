@@ -35,8 +35,8 @@ public sealed partial class Player : ObservableObject
     public static double SkipForwardSeconds => Preferences.SkipForward;
     public static double SkipBackSeconds => Preferences.SkipBackward;
 
-    private static readonly bool Muted = Environment.GetCommandLineArgs().Contains("--mute");
-    private static readonly bool NoProgress = Environment.GetCommandLineArgs().Contains("--no-progress");
+    private static readonly bool Muted = Helpers.TestHooks.Has("--mute");
+    private static readonly bool NoProgress = Helpers.TestHooks.Has("--no-progress");
 
     private readonly AbsClient _api;
     private readonly AppState _state;
@@ -473,23 +473,32 @@ public sealed partial class Player : ObservableObject
         _pendingOffset = Math.Max(0, time - track.StartOffset);
 
         MediaSource source;
-        if (track.NeedsAuth)
+        try
         {
-            var http = new Windows.Web.Http.HttpClient();
-            if (_api.CurrentAccessToken is { } token)
-                http.DefaultRequestHeaders.Authorization = new Windows.Web.Http.Headers.HttpCredentialsHeaderValue("Bearer", token);
-            var result = await AdaptiveMediaSource.CreateFromUriAsync(track.Url, http);
-            if (generation != _loadGeneration) return;
-            if (result.Status != AdaptiveMediaSourceCreationStatus.Success)
+            if (track.NeedsAuth)
             {
-                OnMediaFailed($"The stream couldn't be opened ({result.Status}).");
-                return;
+                var http = new Windows.Web.Http.HttpClient();
+                if (_api.CurrentAccessToken is { } token)
+                    http.DefaultRequestHeaders.Authorization = new Windows.Web.Http.Headers.HttpCredentialsHeaderValue("Bearer", token);
+                var result = await AdaptiveMediaSource.CreateFromUriAsync(track.Url, http);
+                if (generation != _loadGeneration) return;
+                if (result.Status != AdaptiveMediaSourceCreationStatus.Success)
+                {
+                    OnMediaFailed($"The stream couldn't be opened ({result.Status}).");
+                    return;
+                }
+                source = MediaSource.CreateFromAdaptiveMediaSource(result.MediaSource);
             }
-            source = MediaSource.CreateFromAdaptiveMediaSource(result.MediaSource);
+            else
+            {
+                source = MediaSource.CreateFromUri(track.Url);
+            }
         }
-        else
+        catch (Exception e)
         {
-            source = MediaSource.CreateFromUri(track.Url);
+            Log.Error("Couldn't open the stream", e);
+            if (generation == _loadGeneration) OnMediaFailed($"The stream couldn't be opened ({e.Message}).");
+            return;
         }
         _source = source;
         _player.Source = source;

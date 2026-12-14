@@ -20,7 +20,7 @@ public sealed partial class AuthorsPage : Page
         NavigationCacheMode = NavigationCacheMode.Required;
         Loaded += (_, _) => ViewModel.Attach();
         Unloaded += (_, _) => ViewModel.Detach();
-        if (Environment.GetCommandLineArgs().Contains("--open-first"))
+        if (Helpers.TestHooks.Has("--open-first"))
             ViewModel.Items.CollectionChanged += OpenFirst;
     }
 

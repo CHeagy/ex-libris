@@ -34,7 +34,7 @@ public static class ItemMenu
         }
     }
 
-    private static readonly bool OpenFirstForTesting = Environment.GetCommandLineArgs().Contains("--menu-first");
+    private static readonly bool OpenFirstForTesting = Helpers.TestHooks.Has("--menu-first");
     private static readonly List<(FrameworkElement Element, MenuFlyout Flyout)> Shown = [];
     private static bool _testTimerStarted;
 

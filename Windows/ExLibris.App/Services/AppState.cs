@@ -313,7 +313,7 @@ public sealed partial class AppState : ObservableObject
         EbookProgress = old?.EbookProgress,
     };
 
-    private static readonly bool NoProgress = Environment.GetCommandLineArgs().Contains("--no-progress");
+    private static readonly bool NoProgress = Helpers.TestHooks.Has("--no-progress");
 
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _ebookSendTimer;
 

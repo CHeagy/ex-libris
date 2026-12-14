@@ -15,7 +15,7 @@ public sealed partial class HomePage : Page
         NavigationCacheMode = Microsoft.UI.Xaml.Navigation.NavigationCacheMode.Required;
         Loaded += (_, _) => ViewModel.Attach();
         Unloaded += (_, _) => ViewModel.Detach();
-        if (Environment.GetCommandLineArgs().Contains("--open-first"))
+        if (Helpers.TestHooks.Has("--open-first"))
             ViewModel.Shelves.CollectionChanged += OpenFirst;
     }
 

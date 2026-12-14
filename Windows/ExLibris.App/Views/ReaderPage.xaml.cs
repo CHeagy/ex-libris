@@ -32,7 +32,7 @@ public sealed partial class ReaderPage : Page
     private static readonly string[] Themes = ["auto", "light", "sepia", "dark"];
 
     public static string? TestFile { get; } =
-        Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--reader-file=", StringComparison.Ordinal))?["--reader-file=".Length..];
+        Helpers.TestHooks.Value("--reader-file");
 
     private static AppState State => AppServices.State;
     private static Settings Settings => AppServices.Settings;
@@ -264,11 +264,10 @@ public sealed partial class ReaderPage : Page
             case "ready":
                 Ready();
                 Web.Focus(FocusState.Programmatic);
-                if (Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--reader-turn=", StringComparison.Ordinal)) is { } turn
-                    && int.TryParse(turn["--reader-turn=".Length..], out var pages))
+                if (int.TryParse(Helpers.TestHooks.Value("--reader-turn"), out var pages))
                     Run($"(function t(n){{ if (n > 0) {{ window.reader.next(); setTimeout(function () {{ t(n - 1); }}, 300); }} }})({pages})");
-                if (Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--reader-shot=", StringComparison.Ordinal)) is { } shot)
-                    _ = SaveReaderShotAsync(shot["--reader-shot=".Length..]);
+                if (Helpers.TestHooks.Value("--reader-shot") is { } shot)
+                    _ = SaveReaderShotAsync(shot);
                 break;
             case "relocated":
                 _chapter = (string?)message["chapter"];

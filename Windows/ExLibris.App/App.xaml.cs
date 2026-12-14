@@ -20,7 +20,7 @@ public partial class App : Application
         AppServices.Start(DispatcherQueue.GetForCurrentThread());
         Log.Info($"Launched, version {Core.Api.AbsClient.ClientVersion}, signed in: {AppServices.State.IsSignedIn}");
 
-        if (Environment.GetCommandLineArgs().Contains("--spoil-token")) AppServices.Api.SpoilAccessTokenForTesting();
+        if (Helpers.TestHooks.Has("--spoil-token")) AppServices.Api.SpoilAccessTokenForTesting();
 
         _window = new MainWindow();
         _window.Activate();

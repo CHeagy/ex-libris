@@ -62,7 +62,7 @@ public class SocketIoTests
     {
         var packet = SocketIo.Emit("auth", "tok\"en");
         Assert.StartsWith("42[", packet);
-        Assert.Equal(["auth", "tok\"en"], JsonSerializer.Deserialize<string[]>(packet[2..]));
+        Assert.Equal(["auth", "tok\"en"], JsonSerializer.Deserialize<string[]>(packet[2..])!);
     }
 }
 

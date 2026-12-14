@@ -23,6 +23,9 @@ dotnet test ExLibris.Tests
 - After changing trimming settings or adding a library, try every page, playback, the reader and
   Check for Updates in a published build.
 - Test feed: set `EXLIBRIS_UPDATE_FEED` to another `setup-x64.json`.
+- Test switches (`--page=`, `--open-first`, `--play`, `--mute`, `--no-progress`, `--snapshot=` and
+  others in `Helpers/TestHooks.cs` callers) work in Debug builds, and in Release builds only with
+  `EXLIBRIS_TEST_HOOKS=1`.
 
 ## Data
 

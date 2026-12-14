@@ -20,9 +20,8 @@ public sealed partial class BooksPage : Page
         Loaded += (_, _) =>
         {
             ViewModel.Attach();
-            if (Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--search=", StringComparison.Ordinal)) is { } arg
-                && ViewModel.Query.Length == 0)
-                ViewModel.Query = arg[9..];
+            if (Helpers.TestHooks.Value("--search") is { } search && ViewModel.Query.Length == 0)
+                ViewModel.Query = search;
         };
         Unloaded += (_, _) => ViewModel.Detach();
         ViewModel.PropertyChanged += (_, e) =>

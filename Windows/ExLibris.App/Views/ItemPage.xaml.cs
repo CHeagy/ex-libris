@@ -37,23 +37,23 @@ public sealed partial class ItemPage : Page
         ViewModel.Attach();
         Bindings.Update();
         _ = ViewModel.LoadAsync();
-        if (Environment.GetCommandLineArgs().Contains("--zoom-cover")) OnCoverClick(this, new RoutedEventArgs());
-        if (!_autoPlayed && Environment.GetCommandLineArgs().Contains("--play"))
+        if (Helpers.TestHooks.Has("--zoom-cover")) OnCoverClick(this, new RoutedEventArgs());
+        if (!_autoPlayed && Helpers.TestHooks.Has("--play"))
         {
             _autoPlayed = true;
             _ = ViewModel.PlayCommand.ExecuteAsync(null);
         }
-        if (!_autoDownloaded && Environment.GetCommandLineArgs().Contains("--download"))
+        if (!_autoDownloaded && Helpers.TestHooks.Has("--download"))
         {
             _autoDownloaded = true;
             _ = ViewModel.DownloadCommand.ExecuteAsync(null);
         }
-        if (!_autoDownloaded && Environment.GetCommandLineArgs().Contains("--remove-download"))
+        if (!_autoDownloaded && Helpers.TestHooks.Has("--remove-download"))
         {
             _autoDownloaded = true;
             _ = ViewModel.RemoveDownloadAsync();
         }
-        if (!_autoRead && Environment.GetCommandLineArgs().Contains("--read"))
+        if (!_autoRead && Helpers.TestHooks.Has("--read"))
         {
             _autoRead = true;
             DispatcherQueue.TryEnqueue(() => ViewModel.ReadCommand.Execute(null));

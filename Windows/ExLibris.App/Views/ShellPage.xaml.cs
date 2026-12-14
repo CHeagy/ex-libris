@@ -31,7 +31,7 @@ public sealed partial class ShellPage : Page
         InitializeComponent();
         Loaded += (_, _) =>
         {
-            var start = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--page=", StringComparison.Ordinal))?[7..];
+            var start = Helpers.TestHooks.Value("--page");
             UpdateLibraryLabels();
             Go(start is not null && ItemFor(start) is { Visibility: Visibility.Visible } ? start : "home");
             UpdateAccountInfo();
@@ -40,7 +40,7 @@ public sealed partial class ShellPage : Page
             Navigation.SectionRequested += OnSectionRequested;
             Updater.PropertyChanged += OnUpdaterChanged;
             UpdateUpdateBar();
-            if (Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--open-item=", StringComparison.Ordinal))?[12..] is { } itemId)
+            if (Helpers.TestHooks.Value("--open-item") is { } itemId)
                 _ = OpenItemForTestingAsync(itemId);
             if (ReaderPage.TestFile is { } file) _ = OpenReaderForTestingAsync(file);
         };

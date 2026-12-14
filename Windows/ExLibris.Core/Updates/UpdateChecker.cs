@@ -77,7 +77,7 @@ public sealed class UpdateChecker
     {
         Directory.CreateDirectory(folder);
         var name = Path.GetFileName(ZipUrl(manifest).LocalPath);
-        if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || !(name.EndsWith(".exe") || name.EndsWith(".zip")))
+        if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || !(name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)))
             throw new UpdateException("The update's file name isn't one Ex Libris uses.");
         var file = Path.Combine(folder, name);
         var part = file + ".part";
