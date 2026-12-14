@@ -1,5 +1,5 @@
 # Usage: build-release.ps1 -Notes "What's new" [-Version x.y.z] [-LegacyZip]
-# Upload the .exe (and .zip) before the .json files.
+# With EXLIBRIS_UPDATES_HOST set it also publishes (publish-release.ps1). Otherwise upload the .exe (and .zip) before the .json files.
 param(
     [string]$Notes = '',
     [string]$Version = '',
@@ -46,3 +46,6 @@ if ($LegacyZip) {
     Write-Output "Made $zip and latest-x64.json"
 }
 Remove-Item $work -Recurse -Force
+
+if ($env:EXLIBRIS_UPDATES_HOST) { & (Join-Path $root 'publish-release.ps1') -Version $version }
+else { Write-Output 'Not published: set EXLIBRIS_UPDATES_HOST, or run publish-release.ps1 later.' }

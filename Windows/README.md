@@ -14,8 +14,10 @@ dotnet test ExLibris.Tests
 1. Raise `<Version>` in `ExLibris.App/ExLibris.App.csproj`.
 2. `powershell -ExecutionPolicy Bypass -File build-release.ps1 -Notes "What's new"`
    (needs Inno Setup 6: `winget install JRSoftware.InnoSetup`).
-3. Upload `dist/upload/windows/ExLibris-Setup-<version>-x64.exe`, then `setup-x64.json`, to
-   `https://lyfa.in/updates/exlibris/windows/`.
+3. With `EXLIBRIS_UPDATES_HOST` set to the server's ssh address (e.g. `you@lyfa.in`), step 2 also
+   publishes: `publish-release.ps1` copies the installer, then `setup-x64.json`, into
+   `/var/www/lyfa.in/updates/exlibris/windows/` (or `$EXLIBRIS_UPDATES_DIR/windows`) and checks
+   `https://lyfa.in/updates/exlibris/windows/` serves them. Run it on its own to publish a build already made.
 
 - Signing key: `%USERPROFILE%\.exlibris-release` (never in the repository). Public key:
   `ExLibris.App/Services/UpdateConfig.cs`. Tool: `Tools/ReleaseSigner`.
