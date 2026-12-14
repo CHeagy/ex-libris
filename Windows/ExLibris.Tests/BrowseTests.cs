@@ -1,0 +1,121 @@
+using System.Text.Json;
+
+using ExLibris.Core.Api;
+using ExLibris.Core.Browse;
+
+namespace ExLibris.Tests;
+
+public class BrowseTests
+{
+    private static LibraryItem Book(string id, string title, string? author = null, double added = 0, double duration = 0,
+                                    string[]? genres = null, string? narrator = null) =>
+        JsonSerializer.Deserialize<LibraryItem>(JsonSerializer.Serialize(new
+        {
+            id, mediaType = "book", addedAt = added,
+            media = new { duration, metadata = new { title, authorName = author, genres = genres ?? [], narratorName = narrator } },
+        }), Json.Options)!;
+
+    [Fact]
+    public void Titles_sort_naturally_and_without_a_leading_article()
+    {
+        var items = new[] { Book("1", "The Zebra"), Book("2", "Book 10"), Book("3", "An Apple"), Book("4", "book 2"), Book("5", "Middle") };
+        Assert.Equal(["An Apple", "book 2", "Book 10", "Middle", "The Zebra"], BookSort.Title.Sorted(items).Select(i => i.Title));
+    }
+
+    [Fact]
+    public void Other_sorts_follow_the_server()
+    {
+        var items = new[] { Book("a", "A", "Zed", added: 1, duration: 300), Book("b", "B", "Amy", added: 3, duration: 100), Book("c", "C", null, added: 2, duration: 200) };
+        Assert.Equal(["c", "b", "a"], BookSort.Author.Sorted(items).Select(i => i.Id));
+        Assert.Equal(["b", "c", "a"], BookSort.Added.Sorted(items).Select(i => i.Id));
+        Assert.Equal(["b", "c", "a"], BookSort.Duration.Sorted(items).Select(i => i.Id));
+        Assert.True(BookSort.Added.Descending());
+        Assert.Equal("media.duration", BookSort.Duration.Key());
+        Assert.Equal(BookSort.Author, BookSorts.Parse("author"));
+        Assert.Equal(BookSort.Title, BookSorts.Parse("nonsense"));
+    }
+
+    [Fact]
+    public void Genres_and_narrators_stored_as_one_string_are_split()
+    {
+        var item = Book("1", "T", genres: ["Action & Adventure, Fantasy", "Romance"], narrator: "Ann Reader, Bob Voice");
+        Assert.Equal(["Action & Adventure", "Fantasy", "Romance"], BookFilter.Genres(item));
+        Assert.Equal(["Ann Reader", "Bob Voice"], BookFilter.Narrators(item));
+        Assert.Equal(["Action & Adventure", "Fantasy", "Mystery", "Romance"],
+            BookFilter.Options([item, Book("2", "U", genres: ["Mystery", "fantasy"])], BookFilter.Genres).Where(g => g != "fantasy"));
+    }
+
+    [Fact]
+    public void Progress_filters_use_this_PCs_progress()
+    {
+        var progress = new Dictionary<string, MediaProgress>
+        {
+            ["started"] = new() { LibraryItemId = "started", CurrentTime = 50, Progress = 0.1 },
+            ["done"] = new() { LibraryItemId = "done", IsFinished = true, Progress = 1 },
+            ["opened"] = new() { LibraryItemId = "opened", CurrentTime = 0 },
+        };
+        var items = new[] { Book("started", "S"), Book("done", "D"), Book("opened", "O"), Book("new", "N") };
+        IEnumerable<string> Matching(ProgressFilter p) =>
+            items.Where(i => new BookFilter(p).Matches(i, progress.GetValueOrDefault)).Select(i => i.Id);
+
+        Assert.Equal(["started"], Matching(ProgressFilter.InProgress));
+        Assert.Equal(["done"], Matching(ProgressFilter.Finished));
+        Assert.Equal(["opened", "new"], Matching(ProgressFilter.NotStarted));
+        Assert.Equal(4, Matching(ProgressFilter.Any).Count());
+    }
+
+    [Fact]
+    public void Genre_and_narrator_filters_combine()
+    {
+        var a = Book("a", "A", genres: ["Fantasy, Romance"], narrator: "Ann");
+        var b = Book("b", "B", genres: ["Fantasy"], narrator: "Bob");
+        var filter = new BookFilter(Genre: "Fantasy", Narrator: "Bob");
+        Assert.True(filter.IsActive);
+        Assert.False(filter.Matches(a, _ => null));
+        Assert.True(filter.Matches(b, _ => null));
+        Assert.False(new BookFilter().IsActive);
+    }
+}
+
+public class BrowseRequestTests
+{
+    /// <summary>Signs in, then answers everything else with <paramref name="answer"/>; only those requests are kept.</summary>
+    private static async Task<(AbsClient Client, FakeServer Server)> SignedIn(Func<HttpResponseMessage> answer)
+    {
+        var server = new FakeServer(s => s.Url.AbsolutePath == "/login" ? FakeServer.Json(FakeServer.LoginJson()) : answer());
+        var t = new TestClient(server);
+        await t.Client.LoginAsync("https://abs.example.com", "claire", "pw");
+        server.Requests.Clear();
+        return (t.Client, server);
+    }
+
+    [Fact]
+    public async Task A_page_of_books_asks_for_that_page_in_that_order()
+    {
+        var (client, server) = await SignedIn(() => FakeServer.Json("""{"results":[{"id":"b1","mediaType":"book","media":{"metadata":{"title":"One"}}},{"id":"bad"}],"total":120}"""));
+        var page = await client.ItemsAsync("lib1", page: 2, limit: 50, sort: "addedAt", desc: true);
+
+        Assert.Equal(120, page.Total);
+        Assert.Equal("b1", Assert.Single(page.Results).Id);
+        var url = server.Requests.Single().Url;
+        Assert.Equal("/api/libraries/lib1/items", url.AbsolutePath);
+        var query = System.Web.HttpUtility.ParseQueryString(url.Query);
+        Assert.Equal(("50", "2", "addedAt", "1", "1"), (query["limit"], query["page"], query["sort"], query["desc"], query["minified"]));
+        Assert.Equal("Bearer access-1", server.Requests.Single().Authorization);
+    }
+
+    [Fact]
+    public async Task Search_returns_books_and_podcasts()
+    {
+        var (client, server) = await SignedIn(() => FakeServer.Json("""
+            {"book":[{"libraryItem":{"id":"b1","mediaType":"book","media":{"metadata":{"title":"Court"}}}}],
+             "podcast":[],"authors":[{"id":"a1","name":"Someone"}]}
+            """));
+        var results = await client.SearchAsync("lib1", "court & co");
+
+        Assert.Equal("b1", Assert.Single(results).Id);
+        var url = server.Requests.Single().Url;
+        Assert.Equal("/api/libraries/lib1/search", url.AbsolutePath);
+        Assert.Equal("court & co", System.Web.HttpUtility.ParseQueryString(url.Query)["q"]);
+    }
+}

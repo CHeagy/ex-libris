@@ -11,6 +11,7 @@
                     SelectionChanged="OnSelectionChanged">
         <NavigationView.MenuItems>
             <NavigationViewItem Content="Home" Tag="home" Icon="Home" />
+            <NavigationViewItem x:Name="BooksItem" Content="Books" Tag="books" Icon="Library" />
         </NavigationView.MenuItems>
 
         <NavigationView.PaneFooter>

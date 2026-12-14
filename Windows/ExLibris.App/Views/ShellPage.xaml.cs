@@ -15,7 +15,10 @@ public sealed partial class ShellPage : Page
         InitializeComponent();
         Loaded += (_, _) =>
         {
-            Nav.SelectedItem = Nav.MenuItems[0];
+            // --page=books opens on that page (for checking a page by snapshot).
+            var start = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--page=", StringComparison.Ordinal))?[7..];
+            Nav.SelectedItem = Nav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => (string)i.Tag == start) ?? Nav.MenuItems[0];
+            UpdateLibraryLabels();
             UpdateAccountInfo();
             State.PropertyChanged += OnStateChanged;
         };
@@ -25,7 +28,12 @@ public sealed partial class ShellPage : Page
     private void OnStateChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(AppState.AccountType) or nameof(AppState.ServerDisplay)) UpdateAccountInfo();
+        if (e.PropertyName is nameof(AppState.SelectedLibrary)) UpdateLibraryLabels();
     }
+
+    /// <summary>A podcast library lists podcasts, not books.</summary>
+    private void UpdateLibraryLabels() =>
+        BooksItem.Content = State.SelectedLibrary?.IsPodcastLibrary == true ? "Podcasts" : "Books";
 
     private void UpdateAccountInfo()
     {
@@ -37,6 +45,7 @@ public sealed partial class ShellPage : Page
     {
         var page = ((args.SelectedItem as NavigationViewItem)?.Tag as string) switch
         {
+            "books" => typeof(BooksPage),
             _ => typeof(HomePage),
         };
         if (ContentFrame.CurrentSourcePageType != page) ContentFrame.Navigate(page);

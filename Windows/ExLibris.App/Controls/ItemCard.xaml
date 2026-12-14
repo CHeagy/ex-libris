@@ -5,7 +5,7 @@
     xmlns:controls="using:ExLibris.App.Controls">
 
     <!-- Cover, title, author and how far you've got. Used on shelves and in grids. -->
-    <Button x:Name="Root" Padding="6" Background="Transparent" BorderThickness="0"
+    <Button x:Name="Root" Padding="6" Background="Transparent" BorderThickness="0" VerticalAlignment="Stretch"
             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" Click="OnClick">
         <StackPanel Spacing="6">
             <Grid x:Name="CoverBox">

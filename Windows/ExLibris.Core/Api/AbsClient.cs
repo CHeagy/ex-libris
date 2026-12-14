@@ -432,6 +432,32 @@ public sealed class AbsClient
     public List<HomeShelf>? CachedPersonalized(string libraryId) =>
         CachedValue<HomeShelfList>($"api/libraries/{libraryId}/personalized", PersonalizedQuery);
 
+    /// <summary>One page of a library's books (or podcasts), minified.</summary>
+    public Task<LibraryItemsResponse> ItemsAsync(string libraryId, int page, int limit = 50, string sort = "media.metadata.title",
+                                                 bool desc = false, string? filter = null, CancellationToken ct = default)
+    {
+        var query = new Dictionary<string, string>
+        {
+            ["limit"] = limit.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["sort"] = sort, ["desc"] = desc ? "1" : "0", ["minified"] = "1",
+        };
+        if (filter is not null) query["filter"] = filter;
+        return GetAsync<LibraryItemsResponse>($"api/libraries/{libraryId}/items", query, ct: ct);
+    }
+
+    /// <summary>Every book or podcast in the library in one request (minified), for filtering on this PC.</summary>
+    public async Task<List<LibraryItem>> AllItemsAsync(string libraryId, CancellationToken ct = default) =>
+        (await GetAsync<LibraryItemsResponse>($"api/libraries/{libraryId}/items", new Dictionary<string, string>
+        {
+            ["limit"] = "0", ["sort"] = "media.metadata.title", ["desc"] = "0", ["minified"] = "1",
+        }, ct: ct)).Results;
+
+    /// <summary>The server's search: titles, authors, series.</summary>
+    public async Task<List<LibraryItem>> SearchAsync(string libraryId, string query, CancellationToken ct = default) =>
+        (await GetAsync<SearchResponse>($"api/libraries/{libraryId}/search",
+            new Dictionary<string, string> { ["q"] = query, ["limit"] = "25" }, ct: ct)).Items.ToList();
+
     /// <summary>A cover (or other picture) as JPEG bytes, at most <paramref name="width"/> wide. Null if the book has none.</summary>
     public async Task<byte[]?> CoverAsync(string itemId, int? width = 600, CancellationToken ct = default)
     {

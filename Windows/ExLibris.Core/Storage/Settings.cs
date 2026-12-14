@@ -93,4 +93,6 @@ public static class SettingKeys
     public const string MayDelete = "mayDelete";
     public const string MayDownload = "mayDownload";
     public const string SelectedLibraryId = "selectedLibraryId";
+    /// <summary>The Books list's order: "Title", "Author", "Added" or "Duration".</summary>
+    public const string LibrarySort = "librarySort";
 }
