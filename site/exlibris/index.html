@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ex Libris: audiobooks and e-books from your Audiobookshelf server</title>
-<meta name="description" content="Ex Libris is an app for listening to and reading the books on your own Audiobookshelf server, on Mac, Windows and iPhone.">
+<title>Ex Libris</title>
+<meta name="description" content="An Audiobookshelf client for Mac, Windows and iPhone.">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="theme-color" content="#d9541a">
 <style>
@@ -110,22 +110,21 @@ footer a { color: inherit; }
         <img src="icon.png" alt="">
         <div>
             <h1>Ex Libris</h1>
-            <p>Listen to and read the books on your own Audiobookshelf server, with your place kept in step across every device.</p>
+            <p>An Audiobookshelf client for Mac, Windows and iPhone.</p>
         </div>
     </section>
 
     <section class="platforms" aria-label="Downloads">
         <article class="card" id="mac">
             <header><h2>Mac</h2><span class="tag">Your computer</span></header>
-            <p class="meta" data-meta>Checking for the latest version…</p>
+            <p class="meta" data-meta>Checking version…</p>
             <p class="notes" data-notes></p>
             <a class="button" data-download aria-disabled="true">Download for Mac</a>
             <details>
                 <summary>Installing</summary>
                 <ol>
-                    <li>Open the downloaded zip to unpack Ex Libris.</li>
-                    <li>Drag Ex Libris into your Applications folder and open it.</li>
-                    <li>It updates itself from then on (Ex Libris → Check for Updates…).</li>
+                    <li>Unzip the download.</li>
+                    <li>Drag Ex Libris to Applications.</li>
                 </ol>
                 <p data-requires>Needs macOS 14 Sonoma or later.</p>
             </details>
@@ -133,44 +132,43 @@ footer a { color: inherit; }
 
         <article class="card" id="windows">
             <header><h2>Windows</h2><span class="tag">Your computer</span></header>
-            <p class="meta" data-meta>Checking for the latest version…</p>
+            <p class="meta" data-meta>Checking version…</p>
             <p class="notes" data-notes></p>
             <a class="button" data-download aria-disabled="true">Download for Windows</a>
             <details>
                 <summary>Installing</summary>
                 <ol>
-                    <li>Run the downloaded installer. No administrator rights needed.</li>
-                    <li>If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>. The installer isn't code-signed yet.</li>
-                    <li>It updates itself from then on (Settings → Check for Updates).</li>
+                    <li>Run the installer.</li>
+                    <li>If Windows warns about it, choose <b>More info</b>, then <b>Run anyway</b>.</li>
                 </ol>
-                <p>For 64-bit Windows 10 and 11.</p>
+                <p>Windows 10 or 11, 64-bit.</p>
             </details>
         </article>
 
         <article class="card" id="iphone">
             <header><h2>iPhone</h2><span class="tag">Your phone</span></header>
-            <p class="meta">Testing on TestFlight</p>
-            <p class="notes">The iPhone app, with CarPlay, widgets and the Lock Screen player, is available to testers through Apple's TestFlight app. Ask for an invitation to join.</p>
+            <p class="meta">TestFlight</p>
+            <p class="notes">Available by invitation.</p>
             <a class="button quiet" href="https://apps.apple.com/app/testflight/id899247664">Get TestFlight</a>
         </article>
     </section>
 
     <section class="features">
-        <h2>What it does</h2>
+        <h2>Features</h2>
         <ul>
-            <li><b>Your library</b>: books, series, authors, collections and playlists, with search and filters.</li>
-            <li><b>A proper player</b>: chapters, speed, sleep timer, bookmarks, and controls from the keyboard, lock screen or headphones.</li>
-            <li><b>E-books</b>: read EPUB and PDF books, with your place synced with the Audiobookshelf web reader.</li>
-            <li><b>Offline</b>: download books and episodes, and your progress is sent once you're back online.</li>
-            <li><b>Live</b>: progress, bookmarks and library changes from your other devices show up as they happen.</li>
-            <li><b>Podcasts</b>: podcast libraries, episodes and playlists.</li>
-            <li><b>Editing</b>: fix a book's details or cover, or match it with Audible, Google Books or Open Library.</li>
-            <li><b>Administration</b>: scan libraries, manage users and listening sessions, for admin accounts.</li>
+            <li>Books, series, authors, collections and playlists</li>
+            <li>Chapters, speed, sleep timer and bookmarks</li>
+            <li>EPUB and PDF reading</li>
+            <li>Offline downloads</li>
+            <li>Progress synced across devices</li>
+            <li>Podcasts</li>
+            <li>Book editing and metadata matching</li>
+            <li>Server administration</li>
         </ul>
     </section>
 </main>
 <footer>
-    Ex Libris works with a server running <a href="https://www.audiobookshelf.org">Audiobookshelf</a>, which you host yourself. It is an independent app, not made by the Audiobookshelf project.
+    Requires an <a href="https://www.audiobookshelf.org">Audiobookshelf</a> server. Not affiliated with the Audiobookshelf project.
 </footer>
 
 <script>
@@ -197,7 +195,7 @@ footer a { color: inherit; }
 
     function unavailable(card) {
         document.getElementById(card).querySelector("[data-meta]").textContent =
-            "Couldn't check for the latest version. Try reloading the page.";
+            "Version unavailable.";
     }
 
     async function mac() {
