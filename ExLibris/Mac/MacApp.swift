@@ -19,6 +19,7 @@ struct ExLibrisMacApp: App {
             SidebarCommands()
             NavigationCommands()
             PlaybackCommands()
+            UpdateCommands()
         }
 
         Window("Administration", id: "admin") {
@@ -50,6 +51,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = DownloadManager.shared // reconnect to downloads left running at quit
         _ = NetworkMonitor.shared
+        _ = MacUpdater.shared // starts Sparkle's daily update check
         installSpaceBarShortcut()
         AppIconChoice.updateDockIcon()
         // The "Automatic" Dock icon follows the Mac switching between light and dark mode.

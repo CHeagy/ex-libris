@@ -5,6 +5,11 @@ options:
     iOS: "17.0"
     macOS: "14.0"
   createIntermediateGroups: true
+packages:
+  # In-app updates for the Mac app (ExLibris/Mac/MacUpdater.swift).
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: "2.6.0"
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -94,6 +99,8 @@ targets:
           - "**/*.entitlements"
           - "Info.plist"
           - "CarPlay/**"
+    dependencies:
+      - package: Sparkle
     postBuildScripts:
       - name: Set Build Number
         script: "\"$SRCROOT/scripts/set-build-number.sh\""

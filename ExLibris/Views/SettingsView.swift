@@ -141,6 +141,10 @@ struct SettingsView: View {
             }
             #endif
 
+            #if os(macOS)
+            UpdateSettingsSection()
+            #endif
+
             Section {
                 LabeledContent("Version", value: Self.versionText)
             }

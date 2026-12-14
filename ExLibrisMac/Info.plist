@@ -26,6 +26,18 @@
 	<string>public.app-category.books</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<!-- In-app updates (Sparkle; ExLibris/Mac/MacUpdater.swift). The public half of the release key;
+	     the private half is in the release Mac's keychain (generate_keys --account exlibris). -->
+	<key>SUFeedURL</key>
+	<string>https://lyfa.in/updates/exlibris/mac/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>Lt5wxredj7NL5F4jBYpb99jqZLPZW+jIXHRgZPiQpE4=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<!-- Self-hosted Audiobookshelf servers are often plain HTTP, on a home network or otherwise -->

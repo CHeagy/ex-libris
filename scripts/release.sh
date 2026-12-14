@@ -1,9 +1,15 @@
 #!/bin/bash
-# Archives Ex Libris for iPhone and Mac and uploads both to TestFlight.
+# Releases Ex Libris: the iPhone app to TestFlight, the Mac app as a direct download that
+# updates itself (Sparkle).
 #
-#   scripts/release.sh             archive and upload both
-#   scripts/release.sh --ios       only the iPhone app (--mac: only the Mac app)
-#   scripts/release.sh --dry-run   do the checks and archive, but don't upload
+#   scripts/release.sh --notes "What's new"   both
+#   scripts/release.sh --ios                  only the iPhone app (--mac: only the Mac app)
+#   scripts/release.sh --dry-run              do the checks and archive, but upload nothing
+#
+# The Mac app is signed with Developer ID, notarized by Apple, and zipped with a signed appcast.xml
+# in build/release/<build>/upload/mac/. Upload both into updates/exlibris/mac/ on lyfa.in, the zip
+# first. The appcast is signed with the Sparkle key in this Mac's keychain (account "exlibris";
+# made once with generate_keys, its public half is SUPublicEDKey in ExLibrisMac/Info.plist).
 #
 # Needs an App Store Connect API key (App Store Connect → Users and Access → Integrations).
 # Set these in your shell profile; nothing about the key is kept in the repository:
@@ -25,12 +31,16 @@ cd "$(dirname "$0")/.."
 ios=0
 mac=0
 upload=1
+notes=""
+expect_notes=0
 for arg in "$@"; do
+    if [ $expect_notes -eq 1 ]; then notes=$arg; expect_notes=0; continue; fi
     case "$arg" in
         --ios) ios=1 ;;
         --mac) mac=1 ;;
+        --notes) expect_notes=1 ;;
         --dry-run) upload=0 ;;
-        -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "Unknown option: $arg (try --help)" >&2; exit 1 ;;
     esac
 done
@@ -58,12 +68,25 @@ version=$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([^"]*\)"\{0,1\} *$/\1/p' pr
 commit=$(git rev-parse --short HEAD)
 echo "Ex Libris $version ($build), commit $commit"
 
-echo "Checking App Store Connect for the newest build…"
-latest=$(swift scripts/testflight-latest.swift) || stop "couldn't check App Store Connect (see above)"
-if [ "$build" -le "$latest" ]; then
-    stop "build $build isn't higher than $latest, the newest on App Store Connect. Make a new commit, then run this again."
+if [ $ios -eq 1 ]; then
+    echo "Checking App Store Connect for the newest build…"
+    latest=$(swift scripts/testflight-latest.swift) || stop "couldn't check App Store Connect (see above)"
+    if [ "$build" -le "$latest" ]; then
+        stop "build $build isn't higher than $latest, the newest on App Store Connect. Make a new commit, then run this again."
+    fi
+    echo "Newest on App Store Connect is $latest, so $build is new."
 fi
-echo "Newest on App Store Connect is $latest, so $build is new."
+
+feed="https://lyfa.in/updates/exlibris/mac"
+if [ $mac -eq 1 ]; then
+    [ -n "$notes" ] || [ $upload -eq 0 ] || stop "say what's new for the Mac update: --notes \"…\""
+    # Sparkle offers a build only if its number is higher than the installed one.
+    published=$(curl -fsS "$feed/appcast.xml" 2>/dev/null \
+        | sed -n 's/.*<sparkle:version>\([0-9]*\)<\/sparkle:version>.*/\1/p' | sort -n | tail -1 || true)
+    if [ -n "$published" ] && [ "$build" -le "$published" ]; then
+        stop "build $build isn't higher than $published, the newest Mac update on lyfa.in. Make a new commit, then run this again."
+    fi
+fi
 
 out="build/release/$build"
 rm -rf "$out"
@@ -93,10 +116,27 @@ cat > "$out/ExportOptions.plist" <<'EOF'
 </plist>
 EOF
 
+cat > "$out/ExportOptions-DeveloperID.plist" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>developer-id</string>
+	<key>destination</key>
+	<string>export</string>
+	<key>teamID</key>
+	<string>45A9XWT5JD</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+</dict>
+</plist>
+EOF
+
 # --- Archive and upload ---------------------------------------------------------------------
 
-# release <name> <scheme> <destination>
-release() {
+# archive <name> <scheme> <destination>
+archive() {
     local name=$1 scheme=$2 destination=$3
     local archive="$out/ExLibris-$name.xcarchive"
 
@@ -111,6 +151,13 @@ release() {
     local archived
     archived=$(/usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleVersion" "$archive/Info.plist")
     [ "$archived" = "$build" ] || stop "[$name] the archive is build $archived, expected $build"
+}
+
+# testflight <name> <scheme> <destination>
+testflight() {
+    local name=$1
+    local archive="$out/ExLibris-$name.xcarchive"
+    archive "$@"
 
     if [ $upload -eq 0 ]; then
         echo "[$name] Archived $version ($build). Not uploading (--dry-run)."
@@ -126,11 +173,73 @@ release() {
     echo "[$name] Uploaded $version ($build)."
 }
 
-[ $ios -eq 1 ] && release iOS ExLibris "generic/platform=iOS"
-[ $mac -eq 1 ] && release Mac ExLibrisMac "generic/platform=macOS"
+# The Mac app: Developer ID, notarized, zipped, and listed in a signed appcast.
+direct_mac() {
+    local archive="$out/ExLibris-Mac.xcarchive"
+    archive Mac ExLibrisMac "generic/platform=macOS"
+
+    echo "[Mac] Signing with Developer ID… (log: $out/export-mac.log)"
+    if ! xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$out/ExportOptions-DeveloperID.plist" \
+            -exportPath "$out/export-mac" "${auth[@]}" > "$out/export-mac.log" 2>&1; then
+        grep -E "error:" "$out/export-mac.log" | head -20 >&2 || true
+        stop "[Mac] Developer ID export failed; the full log is $out/export-mac.log"
+    fi
+    local app="$out/export-mac/Ex Libris.app"
+    [ -d "$app" ] || stop "[Mac] no app in $out/export-mac"
+
+    if [ $upload -eq 0 ]; then
+        echo "[Mac] Signed $version ($build). Not notarizing (--dry-run)."
+        return
+    fi
+
+    echo "[Mac] Notarizing (usually a few minutes)… (log: $out/notarize-mac.log)"
+    ditto -c -k --keepParent "$app" "$out/notarize-mac.zip"
+    if ! xcrun notarytool submit "$out/notarize-mac.zip" --key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" \
+            --issuer "$ASC_ISSUER_ID" --wait > "$out/notarize-mac.log" 2>&1 \
+            || ! grep -q "status: Accepted" "$out/notarize-mac.log"; then
+        cat "$out/notarize-mac.log" >&2
+        stop "[Mac] notarization failed; 'xcrun notarytool log <id>' with the same key shows why"
+    fi
+    xcrun stapler staple "$app" > "$out/staple-mac.log" 2>&1 || stop "[Mac] stapling failed; see $out/staple-mac.log"
+
+    # Sparkle's tools come with the package, which xcodebuild fetched into the archive's build folder.
+    local bin
+    bin=$(find "$HOME/Library/Developer/Xcode/DerivedData" build -path "*artifacts/sparkle/Sparkle/bin/generate_appcast" 2>/dev/null | head -1)
+    [ -n "$bin" ] || stop "[Mac] couldn't find Sparkle's generate_appcast"
+
+    local dir="$out/upload/mac" zipname="ExLibris-$version-$build.zip"
+    mkdir -p "$dir"
+    ditto -c -k --sequesterRsrc --keepParent "$app" "$dir/$zipname"
+    # The published appcast, so earlier versions stay listed.
+    curl -fsS "$feed/appcast.xml" -o "$dir/appcast.xml" 2>/dev/null || rm -f "$dir/appcast.xml"
+    # Release notes beside the zip, with the same name, become the update's notes.
+    local escaped=${notes//&/&amp;}
+    escaped=${escaped//</&lt;}
+    escaped=${escaped//>/&gt;}
+    printf '<p>%s</p>\n' "$escaped" > "$dir/${zipname%.zip}.html"
+
+    echo "[Mac] Making the appcast… (the keychain may ask to let generate_appcast use the key)"
+    if ! "$bin" --account exlibris --download-url-prefix "$feed/" --embed-release-notes \
+            "$dir" > "$out/appcast-mac.log" 2>&1; then
+        cat "$out/appcast-mac.log" >&2
+        stop "[Mac] generate_appcast failed"
+    fi
+    rm -f "$dir/${zipname%.zip}.html"
+    rm -rf "$dir/old_updates" 2>/dev/null || true
+    grep -q "<sparkle:version>$build</sparkle:version>" "$dir/appcast.xml" || stop "[Mac] build $build isn't in the appcast"
+    echo "[Mac] Ready: upload $dir/$zipname, then $dir/appcast.xml, into updates/exlibris/mac/ on lyfa.in."
+}
+
+if [ $ios -eq 1 ]; then testflight iOS ExLibris "generic/platform=iOS"; fi
+if [ $mac -eq 1 ]; then direct_mac; fi
 
 if [ $upload -eq 1 ]; then
-    echo "Done. App Store Connect usually takes 10–30 minutes to process the upload before TestFlight offers it."
+    if [ $ios -eq 1 ]; then
+        echo "Done. App Store Connect usually takes 10–30 minutes to process the upload before TestFlight offers it."
+    fi
+    if [ $mac -eq 1 ]; then
+        echo "Upload the Mac files to lyfa.in (above); installed copies find the update within a day, or at once with Check for Updates."
+    fi
 else
     echo "Done (dry run). Archives are in $out."
 fi
