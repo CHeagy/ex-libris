@@ -29,4 +29,9 @@
     <!-- The EPUB reader page and its libraries, copied unchanged from ExLibris/Reader/Web. -->
     <Content Include="Reader\Web\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- Publishing an unpackaged app leaves out its own resource index (ExLibris.pri), which holds
+       the compiled pages; without it the app closes at launch. -->
+  <Target Name="CopyAppPriToPublish" AfterTargets="Publish">
+    <Copy SourceFiles="$(OutDir)$(TargetName).pri" DestinationFolder="$(PublishDir)" />
+  </Target>
 </Project>

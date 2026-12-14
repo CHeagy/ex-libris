@@ -156,5 +156,11 @@ reload progress after a gap since events sent meanwhile are lost.
 
 ## Releasing
 
-Not decided yet. Simplest: an unpackaged build zipped up, or an MSIX installed with a self-signed
-certificate. The Microsoft Store is an option later.
+An unpackaged, self-contained build in a zip with a small per-user installer (no administrator
+rights, no certificate). `powershell -ExecutionPolicy Bypass -File Windows\build-release.ps1` makes
+`Windows\dist\ExLibris-Windows-<version>-x64.zip`. Inside, "Install Ex Libris" copies the app to
+`%LOCALAPPDATA%\Programs\Ex Libris`, adds a Start menu shortcut and a Settings > Apps entry whose
+Uninstall asks whether to remove your data too. Running a newer zip's installer updates in place.
+The scripts are in `Windows/Installer/` and must stay plain ASCII (Windows PowerShell 5.1 misreads
+UTF-8 without a BOM). Bump `<Version>` in ExLibris.App.csproj for each release. An MSIX or the
+Microsoft Store are options later.
