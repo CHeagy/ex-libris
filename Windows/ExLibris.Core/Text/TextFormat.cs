@@ -31,6 +31,19 @@ public static partial class TextFormat
     public static string Count(int n, string noun) =>
         n == 1 ? $"1 {noun}" : $"{n.ToString("N0", CultureInfo.CurrentCulture)} {noun}s";
 
+    public static string Relative(DateTimeOffset? date, DateTimeOffset now)
+    {
+        if (date is not { } d) return "never";
+        var ago = now - d;
+        if (ago < TimeSpan.FromMinutes(1)) return "just now";
+        if (ago < TimeSpan.FromHours(1)) return $"{(int)ago.TotalMinutes} min ago";
+        if (ago < TimeSpan.FromDays(1)) return $"{(int)ago.TotalHours} hr ago";
+        if (ago < TimeSpan.FromDays(2)) return "yesterday";
+        if (ago < TimeSpan.FromDays(31)) return $"{(int)ago.TotalDays} days ago";
+        if (ago < TimeSpan.FromDays(365)) return ago.TotalDays < 61 ? "1 month ago" : $"{(int)(ago.TotalDays / 30.4)} months ago";
+        return ago.TotalDays < 730 ? "1 year ago" : $"{(int)(ago.TotalDays / 365.25)} years ago";
+    }
+
     public static string Dot(params string?[] parts) => string.Join(" · ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
 
     public static string StripHtml(string? html)

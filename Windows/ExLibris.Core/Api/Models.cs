@@ -32,6 +32,7 @@ public sealed class UserPermissions
     public bool? Upload { get; init; }
     public bool? Delete { get; init; }
     public bool? Download { get; init; }
+    public bool? AccessExplicitContent { get; init; }
 }
 
 internal sealed class TokensResponse

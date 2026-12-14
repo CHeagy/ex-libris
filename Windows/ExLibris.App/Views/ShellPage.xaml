@@ -27,6 +27,9 @@
             </NavigationViewItem>
         </NavigationView.MenuItems>
         <NavigationView.FooterMenuItems>
+            <NavigationViewItem x:Name="AdminItem" Content="Administration" Tag="admin" Visibility="Collapsed">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE7EF;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
             <NavigationViewItem Content="Settings" Tag="settings" Icon="Setting" />
         </NavigationView.FooterMenuItems>
 

@@ -9,6 +9,7 @@ public static class Accessible
 
     public static string Join2(string? a, string? b) => Join(a, b);
     public static string Join3(string? a, string? b, string? c) => Join(a, b, c);
+    public static string Prefix(string action, string? title) => Join(action + " " + title);
     public static string Open(string? title) => Join("Open " + title);
     public static string Play(string? title) => Join("Play " + title);
     public static string Speed(string? rate) => Join("Speed", rate);

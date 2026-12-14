@@ -24,6 +24,7 @@ public sealed partial class ShellPage : Page
         ["lists"] = typeof(ListsPage),
         ["downloads"] = typeof(DownloadsPage),
         ["settings"] = typeof(SettingsPage),
+        ["admin"] = typeof(AdminPage),
     };
 
     public ShellPage()
@@ -33,6 +34,8 @@ public sealed partial class ShellPage : Page
         {
             var start = Helpers.TestHooks.Value("--page");
             UpdateLibraryLabels();
+            UpdateAccountInfo();
+            AdminPage.StartSection = Helpers.TestHooks.Value("--admin");
             Go(start is not null && ItemFor(start) is { Visibility: Visibility.Visible } ? start : "home");
             UpdateAccountInfo();
             State.PropertyChanged += OnStateChanged;
@@ -95,6 +98,8 @@ public sealed partial class ShellPage : Page
     {
         AccountInfoItem.Text = string.Join(" · ", new[] { State.AccountTypeLabel, State.ServerDisplay }
             .Where(s => !string.IsNullOrEmpty(s)));
+        AdminItem.Visibility = State.IsAdmin ? Visibility.Visible : Visibility.Collapsed;
+        if (!State.IsAdmin && ContentFrame.CurrentSourcePageType == typeof(AdminPage)) Go("home", force: true);
     }
 
     private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)

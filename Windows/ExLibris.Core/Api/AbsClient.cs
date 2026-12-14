@@ -605,6 +605,55 @@ public sealed class AbsClient
     public Task DeleteBookmarkAsync(string itemId, string timeParameter, CancellationToken ct = default) =>
         SendAsync("DELETE", $"api/me/item/{itemId}/bookmark/{timeParameter}", ct: ct);
 
+    public Task ScanLibraryAsync(string libraryId, bool force = false, CancellationToken ct = default) =>
+        SendAsync("POST", $"api/libraries/{libraryId}/scan",
+                  query: force ? new Dictionary<string, string> { ["force"] = "1" } : null, ct: ct);
+
+    public async Task<List<AdminUser>> UsersAsync(CancellationToken ct = default) =>
+        (await GetAsync<UsersResponse>("api/users", cached: false, ct: ct)).Users;
+
+    public Task CreateUserAsync(string username, string password, string type, Dictionary<string, bool> permissions,
+                                CancellationToken ct = default) =>
+        SendAsync("POST", "api/users", body: new Dictionary<string, object>
+        {
+            ["username"] = username,
+            ["password"] = password,
+            ["type"] = type,
+            ["isActive"] = true,
+            ["permissions"] = permissions,
+        }, ct: ct);
+
+    public Task UpdateUserAsync(string userId, UserChanges changes, CancellationToken ct = default) =>
+        SendAsync("PATCH", $"api/users/{userId}", body: changes.Body(), ct: ct);
+
+    public Task DeleteUserAsync(string userId, CancellationToken ct = default) =>
+        SendAsync("DELETE", $"api/users/{userId}", ct: ct);
+
+    public Task<SessionsPage> ListeningSessionsAsync(int page, string? userId = null, int perPage = 50, CancellationToken ct = default)
+    {
+        var query = new Dictionary<string, string>
+        {
+            ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["itemsPerPage"] = perPage.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["sort"] = "updatedAt",
+            ["desc"] = "1",
+        };
+        if (userId is not null) query["user"] = userId;
+        return GetAsync<SessionsPage>("api/sessions", query, cached: false, ct: ct);
+    }
+
+    public Task DeleteSessionsAsync(IReadOnlyList<string> sessionIds, CancellationToken ct = default) =>
+        SendAsync("POST", "api/sessions/batch/delete", body: new Dictionary<string, object> { ["sessions"] = sessionIds }, ct: ct);
+
+    public async Task<List<ServerBackup>> BackupsAsync(CancellationToken ct = default) =>
+        (await GetAsync<BackupsResponse>("api/backups", cached: false, ct: ct)).Backups;
+
+    public Task CreateBackupAsync(CancellationToken ct = default) =>
+        SendAsync("POST", "api/backups", timeout: TimeSpan.FromMinutes(10), ct: ct);
+
+    public Task DeleteBackupAsync(string backupId, CancellationToken ct = default) =>
+        SendAsync("DELETE", $"api/backups/{backupId}", ct: ct);
+
     public Task SendBookmarkChangeAsync(Playback.BookmarkChange change, CancellationToken ct = default) => change.Kind switch
     {
         Playback.BookmarkChangeKind.Create => CreateBookmarkAsync(change.Bookmark.LibraryItemId, change.Bookmark.Time, change.Bookmark.Title, ct),
