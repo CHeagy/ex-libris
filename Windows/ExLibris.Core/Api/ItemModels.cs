@@ -162,7 +162,7 @@ public sealed class AuthorRef
 
 public sealed class PodcastEpisode
 {
-    public required string Id { get; init; }
+    [JsonRequired] public string Id { get; init; } = "";
     public string? LibraryItemId { get; init; }
     public string? Title { get; init; }
     public string? Subtitle { get; init; }
@@ -188,10 +188,12 @@ public sealed class PodcastEpisode
 
 public sealed class Chapter
 {
-    public required int Id { get; init; }
-    public required double Start { get; init; }
-    public required double End { get; init; }
-    public required string Title { get; init; }
+    [JsonRequired] public int Id { get; init; }
+    [JsonRequired] public double Start { get; init; }
+    [JsonRequired] public double End { get; init; }
+    [JsonRequired] public string Title { get; init; } = "";
+
+    [JsonIgnore] public double Length => Math.Max(0, End - Start);
 }
 
 public sealed class AudioTrack

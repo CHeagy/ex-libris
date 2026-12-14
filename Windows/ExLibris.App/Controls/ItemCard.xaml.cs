@@ -12,6 +12,9 @@ public sealed partial class ItemCard : UserControl
     {
         InitializeComponent();
         CoverBox.SizeChanged += (_, _) => UpdateProgressWidth();
+        // Redraw the badge and progress bar when progress changes (Mark as Finished, playback).
+        Loaded += (_, _) => AppServices.State.ProgressChanged += Update;
+        Unloaded += (_, _) => AppServices.State.ProgressChanged -= Update;
     }
 
     public static readonly DependencyProperty ItemProperty = DependencyProperty.Register(

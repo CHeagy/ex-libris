@@ -519,6 +519,15 @@ public sealed class AbsClient
     public Task<BookCollection> CollectionAsync(string id, CancellationToken ct = default) =>
         GetAsync<BookCollection>($"api/collections/{id}", ct: ct);
 
+    /// <summary>A whole book or podcast: chapters, tracks, authors and series with their ids, episodes.</summary>
+    public Task<LibraryItem> ItemAsync(string itemId, CancellationToken ct = default) =>
+        GetAsync<LibraryItem>($"api/items/{itemId}", new Dictionary<string, string> { ["expanded"] = "1" }, ct: ct);
+
+    /// <summary>Marks a book (or an episode) finished or not finished.</summary>
+    public Task SetFinishedAsync(string itemId, string? episodeId, bool finished, CancellationToken ct = default) =>
+        SendAsync("PATCH", episodeId is null ? $"api/me/progress/{itemId}" : $"api/me/progress/{itemId}/{episodeId}",
+                  body: new Dictionary<string, bool> { ["isFinished"] = finished }, ct: ct);
+
     /// <summary>A cover (or other picture) as JPEG bytes, at most <paramref name="width"/> wide. Null if the book has none.</summary>
     public async Task<byte[]?> CoverAsync(string itemId, int? width = 600, CancellationToken ct = default)
     {

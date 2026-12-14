@@ -201,6 +201,17 @@ public sealed partial class AppState : ObservableObject
             if (!map.TryGetValue(p.Key, out var old) || (p.LastUpdate ?? 0) > (old.LastUpdate ?? 0)) map[p.Key] = p;
         _progress = map;
         OnPropertyChanged(nameof(ProgressCount));
+        ProgressChanged?.Invoke();
+    }
+
+    /// <summary>Raised on the UI thread when anyone's progress may have changed, so cards and pages can redraw.</summary>
+    public event Action? ProgressChanged;
+
+    /// <summary>Marks a book (or episode) finished or not, then reloads progress so every page agrees.</summary>
+    public async Task SetFinishedAsync(string itemId, string? episodeId, bool finished)
+    {
+        await _api.SetFinishedAsync(itemId, episodeId, finished);
+        await RefreshProgressAsync();
     }
 
     /// <summary>How many books and episodes the server has progress for (shown while the app is young).</summary>

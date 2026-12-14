@@ -206,3 +206,54 @@ public class BrowseListRequestTests
         Assert.Equal(["A", "B"], (await t.Client.AllSeriesAsync("lib1")).Select(s => s.Name));
     }
 }
+
+public class BookPageTests
+{
+    private static async Task<(AbsClient Client, FakeServer Server)> SignedIn(Func<FakeServer.Seen, HttpResponseMessage> answer)
+    {
+        var server = new FakeServer(s => s.Url.AbsolutePath == "/login" ? FakeServer.Json(FakeServer.LoginJson()) : answer(s));
+        var t = new TestClient(server);
+        await t.Client.LoginAsync("https://abs.example.com", "claire", "pw");
+        server.Requests.Clear();
+        return (t.Client, server);
+    }
+
+    [Theory]
+    [InlineData(0, "0:00")]
+    [InlineData(65.9, "1:05")]
+    [InlineData(3723, "1:02:03")]
+    [InlineData(36000, "10:00:00")]
+    public void Clock_times(double seconds, string expected) => Assert.Equal(expected, ExLibris.Core.Text.TextFormat.Clock(seconds));
+
+    [Fact]
+    public async Task A_book_is_fetched_expanded_with_chapters_and_links()
+    {
+        var (client, server) = await SignedIn(_ => FakeServer.Json("""
+            {"id":"b1","libraryId":"lib1","mediaType":"book","media":{"duration":7200,
+              "chapters":[{"id":0,"start":0,"end":1800.5,"title":"Opening"},{"id":1,"start":1800.5,"end":7200,"title":"The rest"},{"title":"broken"}],
+              "metadata":{"title":"One","authors":[{"id":"a1","name":"Ann"}],"narrators":["Nora","Ned"],
+                          "series":[{"id":"s1","name":"Saga","sequence":2}],"genres":["Fantasy"],"publishedYear":2020}}}
+            """));
+        var item = await client.ItemAsync("b1");
+
+        Assert.Equal("expanded=1", server.Requests.Single().Url.Query.TrimStart('?'));
+        Assert.Equal(["Opening", "The rest"], item.Media.Chapters.Select(c => c.Title));
+        Assert.Equal(1800.5, item.Media.Chapters[0].Length);
+        Assert.Equal("Ann", item.Media.Metadata.Authors.Single().Name);
+        Assert.Equal("2", item.Media.Metadata.Series.Single().Sequence);
+        Assert.Equal("2020", item.Media.Metadata.PublishedYear);
+    }
+
+    [Fact]
+    public async Task Marking_finished_patches_the_progress()
+    {
+        var (client, server) = await SignedIn(_ => FakeServer.Status(System.Net.HttpStatusCode.OK));
+        await client.SetFinishedAsync("b1", null, true);
+        await client.SetFinishedAsync("pod1", "ep1", false);
+
+        Assert.Equal(("PATCH", "/api/me/progress/b1", """{"isFinished":true}"""),
+            (server.Requests[0].Method, server.Requests[0].Url.AbsolutePath, server.Requests[0].Body));
+        Assert.Equal("/api/me/progress/pod1/ep1", server.Requests[1].Url.AbsolutePath);
+        Assert.Equal("""{"isFinished":false}""", server.Requests[1].Body);
+    }
+}

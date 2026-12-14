@@ -15,13 +15,11 @@ public sealed record ListTarget(string Id, bool IsPlaylist, string Name);
 /// </summary>
 public static class Navigation
 {
-    /// <summary>Raised when a book (or podcast) should be shown. The book page arrives in step 3.</summary>
-    public static event Action<LibraryItem>? ItemRequested;
-
     /// <summary>Raised when a page should be shown, with what to pass it.</summary>
     public static event Action<Type, object?>? PageRequested;
 
-    public static void OpenItem(LibraryItem item) => ItemRequested?.Invoke(item);
+    /// <summary>A book or podcast's page. It opens with what the card knew, then loads the rest.</summary>
+    public static void OpenItem(LibraryItem item) => PageRequested?.Invoke(typeof(ItemPage), item);
 
     public static void OpenSeries(string id, string libraryId, string name) =>
         PageRequested?.Invoke(typeof(SeriesDetailPage), new SeriesTarget(id, libraryId, name));

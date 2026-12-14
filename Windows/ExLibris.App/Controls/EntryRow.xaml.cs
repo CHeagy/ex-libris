@@ -19,6 +19,8 @@ public sealed partial class EntryRow : UserControl
     public EntryRow()
     {
         InitializeComponent();
+        Loaded += (_, _) => AppServices.State.ProgressChanged += Update;
+        Unloaded += (_, _) => AppServices.State.ProgressChanged -= Update;
     }
 
     public static readonly DependencyProperty EntryProperty = DependencyProperty.Register(

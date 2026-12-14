@@ -21,4 +21,7 @@ public static class Cards
     public static string BookCount(int? count) => count is { } n ? TextFormat.Count(n, "book") : "";
 
     public static bool HasText(string? text) => !string.IsNullOrEmpty(text);
+
+    /// <summary>"Saga #2", or just "Saga" without a number.</summary>
+    public static string SeriesLabel(string name, string? sequence) => string.IsNullOrEmpty(sequence) ? name : $"{name} #{sequence}";
 }

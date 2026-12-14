@@ -15,6 +15,14 @@ public static partial class TextFormat
         return m > 0 ? $"{m}m" : "<1m";
     }
 
+    /// <summary>"4:05" or "1:02:03", for chapter lengths and positions.</summary>
+    public static string Clock(double seconds)
+    {
+        if (!double.IsFinite(seconds) || seconds < 0) seconds = 0;
+        var t = TimeSpan.FromSeconds(Math.Floor(seconds));
+        return t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes}:{t.Seconds:00}";
+    }
+
     /// <summary>"1 book", "3 books".</summary>
     public static string Count(int n, string noun) =>
         n == 1 ? $"1 {noun}" : $"{n.ToString("N0", CultureInfo.CurrentCulture)} {noun}s";
