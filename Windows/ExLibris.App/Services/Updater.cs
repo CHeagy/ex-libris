@@ -61,12 +61,12 @@ public sealed partial class Updater : ObservableObject
         _timer.Interval = TimeSpan.FromHours(1);
         _timer.Tick += (_, _) => { if (CheckIsDue()) _ = CheckAsync(manual: false); };
         _timer.Start();
-        if (CheckIsDue()) _ = CheckAfterLaunchAsync();
+        _ = CheckAfterLaunchAsync();
     }
 
     private async Task CheckAfterLaunchAsync()
     {
-        await Task.Delay(TimeSpan.FromSeconds(10));
+        await Task.Delay(TimeSpan.FromSeconds(5));
         await CheckAsync(manual: false);
     }
 
