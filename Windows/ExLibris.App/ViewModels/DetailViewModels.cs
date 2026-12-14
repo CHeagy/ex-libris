@@ -65,6 +65,17 @@ public abstract partial class DetailViewModel : ObservableObject
 
     protected abstract Task FetchAsync();
 
+    /// <summary>Which live changes make this page out of date.</summary>
+    protected virtual LiveTargets ReloadOn => LiveTargets.Library;
+
+    public void Attach() => AppServices.State.LiveRefresh += OnLiveRefresh;
+    public void Detach() => AppServices.State.LiveRefresh -= OnLiveRefresh;
+
+    private void OnLiveRefresh(LiveTargets targets)
+    {
+        if ((targets & ReloadOn) != 0 && !IsLoading) _ = LoadAsync();
+    }
+
     protected void SetRows(IEnumerable<RowItem> rows)
     {
         Rows.Clear();
@@ -97,6 +108,8 @@ public sealed class SeriesDetailViewModel(SeriesTarget target) : DetailViewModel
 /// <summary>A collection or a playlist: its items in order. Like CollectionView and PlaylistView.</summary>
 public sealed class ListDetailViewModel(ListTarget target) : DetailViewModel
 {
+    protected override LiveTargets ReloadOn => LiveTargets.Lists;
+
     public bool IsPlaylist => target.IsPlaylist;
 
     protected override async Task FetchAsync()

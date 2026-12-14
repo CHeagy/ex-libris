@@ -60,6 +60,9 @@ public sealed partial class Player : ObservableObject
 
     /// <summary>The server's playback session, which progress is sent to.</summary>
     private Core.Api.PlaybackSession? _session;
+
+    /// <summary>The server's listening session in use, so the live connection can tell this PC's own syncs apart.</summary>
+    public string? ServerSessionId => _session?.Id;
     private int _trackIndex;
     private MediaSource? _source;
     /// <summary>A file is opening: its position doesn't mean anything yet.</summary>

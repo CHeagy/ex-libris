@@ -51,13 +51,24 @@ public abstract partial class BrowseListViewModel<T> : ObservableObject where T 
     {
         State.PropertyChanged += OnStateChanged;
         State.ConnectionRestored += OnConnectionRestored;
-        if (State.SelectedLibrary?.Id != _libraryId || !Loaded) _ = LoadAsync();
+        State.LiveRefresh += OnLiveRefresh;
+        if (State.SelectedLibrary?.Id != _libraryId || !Loaded || _version != State.VersionOf(ReloadOn)) _ = LoadAsync();
+    }
+
+    /// <summary>Which live changes make this list out of date.</summary>
+    protected virtual LiveTargets ReloadOn => LiveTargets.Library;
+    private int _version;
+
+    private void OnLiveRefresh(LiveTargets targets)
+    {
+        if ((targets & ReloadOn) != 0) _ = LoadAsync();
     }
 
     public void Detach()
     {
         State.PropertyChanged -= OnStateChanged;
         State.ConnectionRestored -= OnConnectionRestored;
+        State.LiveRefresh -= OnLiveRefresh;
     }
 
     private void OnStateChanged(object? sender, PropertyChangedEventArgs e)
@@ -76,6 +87,7 @@ public abstract partial class BrowseListViewModel<T> : ObservableObject where T 
     {
         if (State.SelectedLibrary is not { } library) return;
         var number = ++_loadNumber;
+        _version = State.VersionOf(ReloadOn);
         if (library.Id != _libraryId)
         {
             _libraryId = library.Id;
@@ -171,6 +183,7 @@ public sealed partial class ListsViewModel : BrowseListViewModel<ListCard>
     [ObservableProperty] public partial bool ShowHeadings { get; private set; }
 
     public override string Title => "Lists";
+    protected override LiveTargets ReloadOn => LiveTargets.Lists;
     public override string SearchPrompt => "Search collections and playlists";
     protected override string EmptyTitleText => "No lists";
     protected override string EmptyMessageText => State.SelectedLibrary?.IsPodcastLibrary == true

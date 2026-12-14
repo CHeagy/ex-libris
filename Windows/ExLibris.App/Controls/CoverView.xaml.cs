@@ -11,6 +11,13 @@ public sealed partial class CoverView : UserControl
     public CoverView()
     {
         InitializeComponent();
+        Loaded += (_, _) => CoverLoader.Changed += OnCoverChanged;
+        Unloaded += (_, _) => CoverLoader.Changed -= OnCoverChanged;
+    }
+
+    private void OnCoverChanged(string itemId)
+    {
+        if (itemId == ItemId) Load();
     }
 
     public static readonly DependencyProperty ItemIdProperty = DependencyProperty.Register(

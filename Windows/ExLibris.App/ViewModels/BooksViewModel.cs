@@ -73,10 +73,33 @@ public sealed partial class BooksViewModel : ObservableObject
     public void Attach()
     {
         State.PropertyChanged += OnStateChanged;
+        State.LiveRefresh += OnLiveRefresh;
         if (State.SelectedLibrary?.Id != _libraryId) _ = ResetAsync();
+        else if (_libraryVersion != State.LibraryVersion) _ = RefreshLibraryAsync();
     }
 
-    public void Detach() => State.PropertyChanged -= OnStateChanged;
+    public void Detach()
+    {
+        State.PropertyChanged -= OnStateChanged;
+        State.LiveRefresh -= OnLiveRefresh;
+    }
+
+    /// <summary>The library's books as of this live-change count.</summary>
+    private int _libraryVersion;
+
+    private void OnLiveRefresh(LiveTargets targets)
+    {
+        if (targets.HasFlag(LiveTargets.Library) && _libraryId is not null) _ = RefreshLibraryAsync();
+    }
+
+    /// <summary>Books were added or removed on the server: load the list again, and the filter data.</summary>
+    private async Task RefreshLibraryAsync()
+    {
+        _all = [];
+        _allLoading = null;
+        await ReloadAsync();
+        if (!IsPodcastLibrary) _ = EnsureAllItemsAsync();
+    }
 
     private void OnStateChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -116,6 +139,7 @@ public sealed partial class BooksViewModel : ObservableObject
     public async Task ReloadAsync()
     {
         _generation++;
+        _libraryVersion = State.LibraryVersion;
         _paged.Clear();
         _total = -1;
         _nextPage = 0;

@@ -41,6 +41,7 @@ public sealed partial class HomeViewModel : ObservableObject
     {
         State.PropertyChanged += OnStateChanged;
         State.ConnectionRestored += OnConnectionRestored;
+        State.LiveRefresh += OnLiveRefresh;
         AppServices.Downloads.Changed += OnDownloadsChanged;
         AppServices.Ebooks.Changed += OnDownloadsChanged;
         ShowShelves();
@@ -51,8 +52,15 @@ public sealed partial class HomeViewModel : ObservableObject
     {
         State.PropertyChanged -= OnStateChanged;
         State.ConnectionRestored -= OnConnectionRestored;
+        State.LiveRefresh -= OnLiveRefresh;
         AppServices.Downloads.Changed -= OnDownloadsChanged;
         AppServices.Ebooks.Changed -= OnDownloadsChanged;
+    }
+
+    /// <summary>Progress or books changed on the server: Continue Listening and the rest may differ.</summary>
+    private void OnLiveRefresh(LiveTargets targets)
+    {
+        if ((targets & (LiveTargets.Home | LiveTargets.Library)) != 0) _ = LoadAsync();
     }
 
     /// <summary>Only a download finishing or going matters here, not one moving along.</summary>

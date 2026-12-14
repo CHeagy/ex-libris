@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices.WindowsRuntime;
+using ExLibris.Core.Api;
 using ExLibris.Core.Diagnostics;
 using ExLibris.Core.Storage;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -58,6 +59,46 @@ public static class CoverLoader
         var task = LoadAsync(key, fetch, backdrop);
         InFlight[key] = task;
         return task;
+    }
+
+    /// <summary>Raised (on the UI thread) when a book's cover changed on the server and the new one is ready.</summary>
+    public static event Action<string>? Changed;
+
+    /// <summary>
+    /// A book was edited on the server: if its cover has been loaded, fetch it again, and if it's
+    /// different, use the new one everywhere it shows.
+    /// </summary>
+    public static async Task RefreshAsync(string itemId)
+    {
+        var file = FileFor(itemId);
+        if (!Memory.ContainsKey(itemId) && !File.Exists(file)) return;
+        try
+        {
+            var bytes = await AppServices.Api.CoverAsync(itemId);
+            if (bytes is null) return;
+            var old = await Task.Run(() => File.Exists(file) ? File.ReadAllBytes(file) : null);
+            if (old is not null && old.AsSpan().SequenceEqual(bytes)) return;
+            await Task.Run(() =>
+            {
+                Directory.CreateDirectory(AppPaths.CoverCacheFolder);
+                File.WriteAllBytes(file, bytes);
+            });
+            var kept = AppServices.Downloads.CoverFile(itemId);
+            if (File.Exists(kept)) await Task.Run(() => File.WriteAllBytes(kept, bytes));
+            if (Memory.TryGetValue(itemId, out var node))
+            {
+                Recent.Remove(node);
+                Memory.Remove(itemId);
+            }
+            Missing.Remove(itemId);
+            await GetAsync(itemId);
+            Log.Info($"New cover for {itemId}");
+            Changed?.Invoke(itemId);
+        }
+        catch (Exception e) when (e is HttpRequestException or TimeoutException or IOException or ApiException)
+        {
+            Log.Info($"Couldn't refresh the cover of {itemId} ({e.Message})");
+        }
     }
 
     /// <summary>Forgets every saved cover (on sign-out).</summary>

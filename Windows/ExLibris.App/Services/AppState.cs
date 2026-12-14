@@ -92,8 +92,12 @@ public sealed partial class AppState : ObservableObject
 
     public string Initials => string.IsNullOrWhiteSpace(Username) ? "?" : Username.Trim()[..1].ToUpperInvariant();
 
+    /// <summary>Your account's id on the server (known once the account has been read this session).</summary>
+    public string? UserId { get; private set; }
+
     private void SetAccount(User user)
     {
+        UserId = user.Id;
         Username = user.Username;
         _settings.Set(SettingKeys.Username, user.Username);
         AccountType = user.Type;
@@ -220,6 +224,51 @@ public sealed partial class AppState : ObservableObject
 
     /// <summary>Raised on the UI thread when anyone's progress may have changed, so cards and pages can redraw.</summary>
     public event Action? ProgressChanged;
+
+    // ---- Live updates ----
+
+    /// <summary>Raised on the UI thread when the server says a book changed (edited, new cover, new episode).</summary>
+    public event Action<string>? ItemChanged;
+    /// <summary>Raised on the UI thread when changes on the server call for pages to reload.</summary>
+    public event Action<LiveTargets>? LiveRefresh;
+
+    public void RaiseItemChanged(string itemId) => ItemChanged?.Invoke(itemId);
+    public void RaiseLiveRefresh(LiveTargets targets)
+    {
+        if (targets.HasFlag(LiveTargets.Library)) LibraryVersion++;
+        if (targets.HasFlag(LiveTargets.Lists)) ListsVersion++;
+        LiveRefresh?.Invoke(targets);
+    }
+
+    /// <summary>
+    /// Counts live changes to the library and to lists, so a page that wasn't showing when one
+    /// arrived can tell it's out of date when it comes back.
+    /// </summary>
+    public int LibraryVersion { get; private set; }
+    public int ListsVersion { get; private set; }
+
+    public int VersionOf(LiveTargets targets) =>
+        (targets.HasFlag(LiveTargets.Library) ? LibraryVersion : 0) + (targets.HasFlag(LiveTargets.Lists) ? ListsVersion : 0);
+
+    /// <summary>One book's progress as the live connection sent it. Returns whether it was news.</summary>
+    public bool ApplyLiveProgress(MediaProgress progress)
+    {
+        if (_progress.TryGetValue(progress.Key, out var old) && (progress.LastUpdate ?? 0) <= (old.LastUpdate ?? 0)) return false;
+        _progress = new Dictionary<string, MediaProgress>(_progress) { [progress.Key] = progress };
+        OnPropertyChanged(nameof(ProgressCount));
+        ProgressChanged?.Invoke();
+        return true;
+    }
+
+    /// <summary>Your whole account as the live connection sent it. Returns whether any progress changed.</summary>
+    public bool ApplyLiveAccount(User user)
+    {
+        var before = _progress.ToDictionary(p => p.Key, p => p.Value.LastUpdate ?? 0);
+        SetAccount(user);
+        ApplyProgress(user.MediaProgress);
+        var after = _progress.ToDictionary(p => p.Key, p => p.Value.LastUpdate ?? 0);
+        return before.Count != after.Count || before.Any(p => !after.TryGetValue(p.Key, out var t) || t != p.Value);
+    }
 
     /// <summary>Marks a book (or episode) finished or not, then reloads progress so every page agrees.</summary>
     public async Task SetFinishedAsync(string itemId, string? episodeId, bool finished)

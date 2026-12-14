@@ -16,6 +16,8 @@ public sealed partial class ListDetailPage : Page
     public ListDetailPage()
     {
         InitializeComponent();
+        Loaded += (_, _) => ViewModel?.Attach();
+        Unloaded += (_, _) => ViewModel?.Detach();
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)

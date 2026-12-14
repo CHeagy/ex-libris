@@ -77,6 +77,7 @@ public sealed partial class ItemViewModel : ObservableObject
     public void Attach()
     {
         State.ProgressChanged += ShowProgressState;
+        State.ItemChanged += OnItemChanged;
         Player.PropertyChanged += OnPlayerChanged;
         AppServices.Downloads.Changed += ShowDownloadState;
         AppServices.Ebooks.Changed += ShowDownloadState;
@@ -87,9 +88,16 @@ public sealed partial class ItemViewModel : ObservableObject
     public void Detach()
     {
         State.ProgressChanged -= ShowProgressState;
+        State.ItemChanged -= OnItemChanged;
         Player.PropertyChanged -= OnPlayerChanged;
         AppServices.Downloads.Changed -= ShowDownloadState;
         AppServices.Ebooks.Changed -= ShowDownloadState;
+    }
+
+    /// <summary>The book was edited on the server (or got a new episode): show it as it is now.</summary>
+    private void OnItemChanged(string itemId)
+    {
+        if (itemId == ItemId && !IsLoading) _ = LoadAsync();
     }
 
     // ---- Downloading ----
