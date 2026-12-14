@@ -19,6 +19,7 @@ public static class AppServices
     public static EbookFiles Ebooks { get; private set; } = null!;
     public static EbookPositions EbookPositions { get; private set; } = null!;
     public static LiveUpdates Live { get; private set; } = null!;
+    public static Updater Updater { get; private set; } = null!;
     /// <summary>The UI thread's queue, for events that arrive on other threads.</summary>
     public static DispatcherQueue UI { get; private set; } = null!;
 
@@ -36,6 +37,7 @@ public static class AppServices
         Ebooks = new EbookFiles(Api, AppPaths.EbooksFolder);
         Player = new Player(Api, State, localProgress, Settings, Downloads, ui);
         Live = new LiveUpdates(Api, State, Player, ui);
+        Updater = new Updater(Settings);
         Preferences.WatchMeteredConnections();
         Downloads.ResumeIncomplete();
         State.ConnectionRestored += Downloads.ResumeIncomplete;

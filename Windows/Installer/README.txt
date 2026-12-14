@@ -4,7 +4,8 @@ Ex Libris for Windows
 To install: double-click "Install Ex Libris". It puts Ex Libris in your user folder
 (no administrator rights needed), adds it to the Start menu and opens it.
 
-To update: download the new version and run its "Install Ex Libris" the same way.
+To update: Ex Libris checks for new versions itself (once a day, or Settings > Check for
+Updates) and offers to install them. Or run a newer zip's "Install Ex Libris" the same way.
 Your sign-in, settings and downloads are kept.
 
 To uninstall: Windows Settings > Apps > Installed apps > Ex Libris > Uninstall.

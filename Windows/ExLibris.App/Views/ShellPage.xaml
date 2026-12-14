@@ -71,11 +71,19 @@
 
         <Grid>
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <Frame x:Name="ContentFrame" Navigated="OnNavigated" />
-            <controls:NowPlayingBar Grid.Row="1" />
+            <!-- A newer version is ready to install. -->
+            <InfoBar x:Name="UpdateBar" Severity="Informational" Title="Update available" Margin="24,12,24,0"
+                     IsOpen="{x:Bind Updater.ShowBanner, Mode=OneWay}" CloseButtonClick="OnUpdateLater">
+                <InfoBar.ActionButton>
+                    <Button Content="Install and Restart" Click="OnInstallUpdate" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+            <Frame x:Name="ContentFrame" Grid.Row="1" Navigated="OnNavigated" />
+            <controls:NowPlayingBar Grid.Row="2" />
         </Grid>
     </NavigationView>
 </Page>

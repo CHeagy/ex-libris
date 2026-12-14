@@ -113,4 +113,8 @@ public static class SettingKeys
     public const string Appearance = "appearance";
     /// <summary>Whether audiobooks download on a metered connection (off if unset).</summary>
     public const string AllowMeteredDownloads = "allowMeteredDownloads";
+    /// <summary>When the app last asked the update server (ISO 8601).</summary>
+    public const string LastUpdateCheck = "lastUpdateCheck";
+    /// <summary>A version whose "update available" bar was closed with Later.</summary>
+    public const string DismissedUpdate = "dismissedUpdate";
 }

@@ -1,4 +1,4 @@
-﻿using ExLibris.App.Services;
+using ExLibris.App.Services;
 using ExLibris.Core.Diagnostics;
 using ExLibris.Core.Downloads;
 using Microsoft.UI.Input;
@@ -14,6 +14,7 @@ namespace ExLibris.App.Views;
 public sealed partial class ShellPage : Page
 {
     public AppState State => AppServices.State;
+    public Updater Updater => AppServices.Updater;
 
     /// <summary>The sidebar's pages.</summary>
     private static readonly Dictionary<string, Type> Sections = new()
@@ -40,6 +41,8 @@ public sealed partial class ShellPage : Page
             State.PropertyChanged += OnStateChanged;
             Navigation.PageRequested += OnPageRequested;
             Navigation.SectionRequested += OnSectionRequested;
+            Updater.PropertyChanged += OnUpdaterChanged;
+            UpdateUpdateBar();
             // --open-item=ID opens that book's page (for checking by snapshot).
             if (Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--open-item=", StringComparison.Ordinal))?[12..] is { } itemId)
                 _ = OpenItemForTestingAsync(itemId);
@@ -51,6 +54,7 @@ public sealed partial class ShellPage : Page
             State.PropertyChanged -= OnStateChanged;
             Navigation.PageRequested -= OnPageRequested;
             Navigation.SectionRequested -= OnSectionRequested;
+            Updater.PropertyChanged -= OnUpdaterChanged;
         };
 
         // Back: Alt+Left, and the mouse's back button.
@@ -122,6 +126,11 @@ public sealed partial class ShellPage : Page
 
     private void OnSectionRequested(string tag) => Go(tag);
 
+    private void OnUpdaterChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(Services.Updater.Available)) UpdateUpdateBar();
+    }
+
     private void OnBackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args) => GoBack();
 
     private bool GoBack()
@@ -137,6 +146,17 @@ public sealed partial class ShellPage : Page
         // Keep the sidebar showing which section you're in.
         var tag = Sections.FirstOrDefault(s => s.Value == e.SourcePageType).Key;
         if (tag is not null && ItemFor(tag) is { } item && !ReferenceEquals(Nav.SelectedItem, item)) Nav.SelectedItem = item;
+    }
+
+    private void OnInstallUpdate(object sender, RoutedEventArgs e) => _ = Updater.InstallAsync();
+
+    private void OnUpdateLater(InfoBar sender, object args) => Updater.Dismiss();
+
+    private void UpdateUpdateBar()
+    {
+        if (Updater.Available is not { } update) return;
+        UpdateBar.Message = $"Ex Libris {update.Version} is ready to install. It saves your place and reopens."
+            + (update.Notes.Length > 0 ? $" New: {update.Notes}" : "");
     }
 
     private void OnSignOut(object sender, RoutedEventArgs e) => _ = AccountActions.SignOutAsync(XamlRoot);

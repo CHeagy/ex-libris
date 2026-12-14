@@ -14,6 +14,7 @@ namespace ExLibris.App.Views;
 public sealed partial class SettingsPage : Page
 {
     private static AppState State => AppServices.State;
+    public Updater Updater => AppServices.Updater;
     private bool _loading;
 
     public SettingsPage()
@@ -59,6 +60,8 @@ public sealed partial class SettingsPage : Page
         StorageText.Text = TextFormat.FileSize(downloads.TotalBytes + ebooks.TotalBytes);
         RemoveAllRow.Visibility = downloads.All.Count + ebooks.Saved.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    private void OnUpdateAction(object sender, RoutedEventArgs e) => _ = Updater.ActAsync();
 
     // ---- Account ----
 

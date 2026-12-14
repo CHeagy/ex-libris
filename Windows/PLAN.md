@@ -157,10 +157,27 @@ reload progress after a gap since events sent meanwhile are lost.
 ## Releasing
 
 An unpackaged, self-contained build in a zip with a small per-user installer (no administrator
-rights, no certificate). `powershell -ExecutionPolicy Bypass -File Windows\build-release.ps1` makes
-`Windows\dist\ExLibris-Windows-<version>-x64.zip`. Inside, "Install Ex Libris" copies the app to
-`%LOCALAPPDATA%\Programs\Ex Libris`, adds a Start menu shortcut and a Settings > Apps entry whose
-Uninstall asks whether to remove your data too. Running a newer zip's installer updates in place.
-The scripts are in `Windows/Installer/` and must stay plain ASCII (Windows PowerShell 5.1 misreads
-UTF-8 without a BOM). Bump `<Version>` in ExLibris.App.csproj for each release. An MSIX or the
-Microsoft Store are options later.
+rights, no certificate), which updates itself from https://lyfa.in/updates/exlibris/.
+
+- **Making a release:** raise `<Version>` in ExLibris.App.csproj, then run
+  `powershell -ExecutionPolicy Bypass -File Windows\build-release.ps1 -Notes "What's new"`. It makes
+  `Windows\dist\upload\windows\ExLibris-Windows-<version>-x64.zip` and the signed
+  `latest-x64.json`. Upload both into `updates/exlibris/windows/` on the server: the zip first.
+- **Installing:** "Install Ex Libris" in the zip copies the app to `%LOCALAPPDATA%\Programs\Ex Libris`
+  and adds a Start menu shortcut and a Settings > Apps entry, whose Uninstall asks whether to remove
+  your data too. The scripts are in `Windows/Installer/` and must stay plain ASCII (Windows
+  PowerShell 5.1 misreads UTF-8 without a BOM).
+- **Updating:** the installed app reads `windows/latest-<x64|arm64>.json` at launch (at most once a
+  day) and from Settings. It offers a version only if it is newer, made for this platform, and signed
+  by the release key; the zip must match the signed size and SHA-256. Installing saves your place,
+  runs the zip's installer with `-Update` and closes; the installer replaces the app and reopens it
+  (log: `%LOCALAPPDATA%\ExLibris\Logs\update.log`). `mac/` on the server is left for the Mac app,
+  with its own files.
+- **The signing key** (ECDSA P-256) is in `%USERPROFILE%\.exlibris-release`, encrypted to the Windows
+  account that made it; never in the repository. `Windows/Tools/ReleaseSigner` makes it (`keygen`,
+  once) and signs releases; the app has the public half in `Services/UpdateConfig.cs`. If it's lost,
+  make a new key, put its public half in UpdateConfig.cs, and install that release by hand once.
+- **Testing updates:** the `EXLIBRIS_UPDATE_FEED` environment variable points the app at another
+  update file (plain http:// only on this PC); signatures are still checked.
+
+An MSIX or the Microsoft Store are options later.

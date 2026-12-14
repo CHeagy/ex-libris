@@ -6,13 +6,22 @@
 param(
     [string]$Destination = (Join-Path $env:LOCALAPPDATA 'Programs\Ex Libris'),
     [switch]$Quiet,          # no message boxes, no launch (for testing)
-    [switch]$NoShortcuts     # skip the Start menu and Settings > Apps entries (for testing)
+    [switch]$NoShortcuts,    # skip the Start menu and Settings > Apps entries (for testing)
+    [switch]$Update,         # run by the app to update itself: no messages unless it fails, reopen after
+    [int]$WaitForPid = 0     # with -Update: the app's process, which closes by itself first
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 
+$logFile = Join-Path $env:LOCALAPPDATA 'ExLibris\Logs\update.log'
+function Write-Log([string]$Text) {
+    if (-not $Update) { return }
+    try { Add-Content -Path $logFile -Value ("{0:yyyy-MM-dd HH:mm:ss} {1}" -f (Get-Date), $Text) } catch { }
+}
+
 function Show-Message([string]$Text, [string]$Icon = 'Information') {
-    if ($Quiet) { Write-Output $Text; return }
+    Write-Log $Text
+    if ($Quiet -or ($Update -and $Icon -eq 'Information')) { Write-Output $Text; return }
     [void][System.Windows.Forms.MessageBox]::Show($Text, 'Ex Libris', 'OK', $Icon)
 }
 
@@ -25,6 +34,13 @@ if (-not (Test-Path (Join-Path $source 'ExLibris.exe'))) {
 }
 
 try {
+    Write-Log "Updating $Destination from $source"
+    # In an update, the app closes itself after starting this: wait for it.
+    if ($WaitForPid -gt 0) {
+        $app = Get-Process -Id $WaitForPid -ErrorAction SilentlyContinue
+        if ($app -and -not $app.WaitForExit(60000)) { Stop-Process -Id $WaitForPid -Force; Start-Sleep 1 }
+    }
+
     # A copy running from the install folder would lock its files: close it the normal
     # way, which saves your place in what's playing.
     $running = Get-Process ExLibris -ErrorAction SilentlyContinue |
@@ -73,6 +89,7 @@ try {
 
     Show-Message "Ex Libris $version is installed. It's in the Start menu, and it will open now."
     if (-not $Quiet) { Start-Process $exe -WorkingDirectory $Destination }
+    Write-Log 'Done'
 }
 catch {
     Show-Message "Ex Libris couldn't be installed:`n`n$($_.Exception.Message)" 'Error'

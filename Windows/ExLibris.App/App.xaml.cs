@@ -28,6 +28,7 @@ public partial class App : Application
         _window.Activate();
         Helpers.Snapshot.ScheduleFromCommandLine(_window);
 
+        AppServices.Updater.Start(DispatcherQueue.GetForCurrentThread());
         await AppServices.State.BootstrapAsync();
     }
 }

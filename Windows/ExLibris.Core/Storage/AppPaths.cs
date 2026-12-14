@@ -18,4 +18,6 @@ public static class AppPaths
     /// <summary>epub.js's page maps, which take a while to work out.</summary>
     public static string EpubLocationsFolder => Path.Combine(Root, "Cache", "epub-locations");
     public static string WebViewFolder => Path.Combine(Root, "WebView2");
+    /// <summary>Update zips while they're downloaded and installed; emptied at the next launch.</summary>
+    public static string UpdatesFolder => Path.Combine(Root, "Updates");
 }
