@@ -1,0 +1,14 @@
+<Window
+    x:Class="ExLibris.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Ex Libris">
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+    <Grid>
+        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Style="{StaticResource TitleTextBlockStyle}"
+                   Text="Ex Libris for Windows" />
+    </Grid>
+</Window>
