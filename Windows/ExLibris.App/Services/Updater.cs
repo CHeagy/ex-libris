@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.IO.Compression;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ExLibris.Core.Api;
 using ExLibris.Core.Diagnostics;
@@ -13,9 +12,8 @@ namespace ExLibris.App.Services;
 
 /// <summary>
 /// Checks the update server (at launch, at most once a day, and from Settings) and installs a
-/// newer version: downloads and checks the signed zip, saves your place, starts the zip's own
-/// installer in update mode and closes, so the installer can replace the app and reopen it.
-/// Only the installed copy (the one with Uninstall.ps1 beside it) installs updates.
+/// newer version: downloads and checks the signed installer, saves your place, starts it quietly
+/// and closes, so it can replace the app and reopen it. Only an installed copy installs updates.
 /// </summary>
 public sealed partial class Updater : ObservableObject
 {
@@ -41,8 +39,12 @@ public sealed partial class Updater : ObservableObject
 
     public bool IsConfigured => _checker is not null;
 
-    /// <summary>The installed copy has its uninstaller next to it; a development build doesn't.</summary>
-    public static bool IsInstalledCopy => File.Exists(Path.Combine(AppContext.BaseDirectory, "Uninstall.ps1"));
+    /// <summary>
+    /// The installed copy has its uninstaller next to it (Setup's, or the 0.2.0 zip installer's);
+    /// a development build doesn't.
+    /// </summary>
+    public static bool IsInstalledCopy =>
+        File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe")) || File.Exists(Path.Combine(AppContext.BaseDirectory, "Uninstall.ps1"));
 
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(ActionLabel), nameof(Notes), nameof(HasNotes))]
     public partial UpdateManifest? Available { get; private set; }
@@ -108,7 +110,7 @@ public sealed partial class Updater : ObservableObject
             {
                 Log.Info($"Update check: version {offered.Version} is available");
                 StatusText = IsInstalledCopy ? $"Version {offered.Version} is available."
-                    : $"Version {offered.Version} is available. This is a development copy, so it can't install updates; install the zip instead.";
+                    : $"Version {offered.Version} is available. This is a development copy, so it can't install updates; run the installer instead.";
             }
             ShowBanner = offered is not null && IsInstalledCopy && _settings.GetString(SettingKeys.DismissedUpdate) != offered.Version;
         }
@@ -144,32 +146,22 @@ public sealed partial class Updater : ObservableObject
                 DownloadPercent = p * 100;
                 StatusText = $"Downloading version {update.Version}… {p * 100:0}% of {TextFormat.FileSize(update.Size)}";
             });
-            var zip = await _checker.DownloadAsync(update, AppPaths.UpdatesFolder, progress);
+            var setup = await _checker.DownloadAsync(update, AppPaths.UpdatesFolder, progress);
             IsDownloading = false;
-
-            StatusText = "Getting the update ready…";
-            var unpacked = Path.Combine(AppPaths.UpdatesFolder, $"unpacked-{update.Version}");
-            await Task.Run(() =>
-            {
-                if (Directory.Exists(unpacked)) Directory.Delete(unpacked, recursive: true);
-                ZipFile.ExtractToDirectory(zip, unpacked);
-            });
-            var installer = Directory.GetFiles(unpacked, "Install.ps1", SearchOption.AllDirectories).FirstOrDefault()
-                ?? throw new UpdateException("The update has no installer in it.");
-            if (!File.Exists(Path.Combine(Path.GetDirectoryName(installer)!, "app", "ExLibris.exe")))
-                throw new UpdateException("The update is missing the app's files.");
+            if (!setup.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) throw new UpdateException("The update isn't an installer.");
 
             StatusText = "Saving your place…";
             await Task.WhenAny(Task.WhenAll(AppServices.Player.StopAsync(wait: true), AppServices.State.FlushEbookPlacesAsync()),
                                Task.Delay(TimeSpan.FromSeconds(8)));
 
-            var destination = AppContext.BaseDirectory.TrimEnd('\\');
-            var standard = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Ex Libris");
-            var arguments = $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{installer}\" -Update " +
-                            $"-WaitForPid {Environment.ProcessId} -Destination \"{destination}\"" +
-                            (string.Equals(destination, standard, StringComparison.OrdinalIgnoreCase) ? "" : " -NoShortcuts");
+            // Installs quietly over this copy (into its own folder, which also covers a copy the
+            // 0.2.0 zip installed), closing it if it's still open, and reopens it (/UPDATE=1).
+            // Its log goes with the app's.
+            var log = Path.Combine(AppPaths.LogFolder, "update.log");
+            var folder = AppContext.BaseDirectory.TrimEnd('\\');
             Log.Info($"Installing update {update.Version}; closing for the installer");
-            Process.Start(new ProcessStartInfo("powershell.exe", arguments) { UseShellExecute = false, CreateNoWindow = true });
+            Process.Start(new ProcessStartInfo(setup,
+                $"/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /UPDATE=1 /DIR=\"{folder}\" /LOG=\"{log}\"") { UseShellExecute = false });
             StatusText = "Installing… Ex Libris will reopen in a moment.";
             Application.Current.Exit();
         }
@@ -182,7 +174,7 @@ public sealed partial class Updater : ObservableObject
         }
     }
 
-    /// <summary>Removes zips and unpacked updates from an earlier install, once its installer is done.</summary>
+    /// <summary>Removes the installer of an earlier update, once it's done.</summary>
     private static async Task ClearOldDownloadsAsync()
     {
         await Task.Delay(TimeSpan.FromSeconds(30));

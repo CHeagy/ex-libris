@@ -106,6 +106,21 @@ public sealed class UpdateTests : IDisposable
     }
 
     [Fact]
+    public async Task An_installer_is_kept_under_its_own_name_and_odd_names_are_refused()
+    {
+        var manifest = new UpdateManifest
+        {
+            Platform = "windows-x64", Version = "0.3.0", Url = "ExLibris-Setup-0.3.0-x64.exe",
+            Sha256 = Convert.ToHexString(SHA256.HashData(Zip)), Size = Zip.Length,
+        };
+        var file = await Checker(s => Serve(s, "{}")).DownloadAsync(manifest, _folder);
+        Assert.Equal("ExLibris-Setup-0.3.0-x64.exe", Path.GetFileName(file));
+
+        var odd = new UpdateManifest { Platform = "windows-x64", Version = "0.3.0", Url = "script.ps1", Sha256 = manifest.Sha256, Size = Zip.Length };
+        await Assert.ThrowsAsync<UpdateException>(() => Checker(s => Serve(s, "{}")).DownloadAsync(odd, _folder));
+    }
+
+    [Fact]
     public async Task A_different_zip_is_thrown_away()
     {
         var manifest = Manifest();

@@ -83,14 +83,17 @@ public sealed class UpdateChecker
     public Uri ZipUrl(UpdateManifest manifest) => Checked(new Uri(Feed, manifest.Url));
 
     /// <summary>
-    /// Downloads the update's zip into <paramref name="folder"/> and checks it is exactly the signed
-    /// one (size and SHA-256). Returns its path. <paramref name="progress"/> gets 0 to 1.
+    /// Downloads the update's file (the installer) into <paramref name="folder"/> and checks it is
+    /// exactly the signed one (size and SHA-256). Returns its path. <paramref name="progress"/> gets 0 to 1.
     /// </summary>
     public async Task<string> DownloadAsync(UpdateManifest manifest, string folder, IProgress<double>? progress = null,
                                             CancellationToken ct = default)
     {
         Directory.CreateDirectory(folder);
-        var file = Path.Combine(folder, $"ExLibris-Windows-{UpdateManifest.ParseVersion(manifest.Version)}.zip");
+        var name = Path.GetFileName(ZipUrl(manifest).LocalPath);
+        if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || !(name.EndsWith(".exe") || name.EndsWith(".zip")))
+            throw new UpdateException("The update's file name isn't one Ex Libris uses.");
+        var file = Path.Combine(folder, name);
         var part = file + ".part";
         try
         {

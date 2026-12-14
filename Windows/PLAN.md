@@ -156,28 +156,40 @@ reload progress after a gap since events sent meanwhile are lost.
 
 ## Releasing
 
-An unpackaged, self-contained build in a zip with a small per-user installer (no administrator
-rights, no certificate), which updates itself from https://lyfa.in/updates/exlibris/.
+An unpackaged, self-contained build in an installer, `ExLibris-Setup-<version>-x64.exe` (Inno
+Setup 6; per-user, no administrator rights), which updates itself from
+https://lyfa.in/updates/exlibris/.
 
 - **Making a release:** raise `<Version>` in ExLibris.App.csproj, then run
-  `powershell -ExecutionPolicy Bypass -File Windows\build-release.ps1 -Notes "What's new"`. It makes
-  `Windows\dist\upload\windows\ExLibris-Windows-<version>-x64.zip` and the signed
-  `latest-x64.json`. Upload both into `updates/exlibris/windows/` on the server: the zip first.
-- **Installing:** "Install Ex Libris" in the zip copies the app to `%LOCALAPPDATA%\Programs\Ex Libris`
-  and adds a Start menu shortcut and a Settings > Apps entry, whose Uninstall asks whether to remove
-  your data too. The scripts are in `Windows/Installer/` and must stay plain ASCII (Windows
-  PowerShell 5.1 misreads UTF-8 without a BOM).
-- **Updating:** the installed app reads `windows/latest-<x64|arm64>.json` at launch (at most once a
+  `powershell -ExecutionPolicy Bypass -File Windows\build-release.ps1 -Notes "What's new"`. It needs
+  Inno Setup 6 (`winget install JRSoftware.InnoSetup`) and makes, in `Windows\dist\upload\windows\`,
+  the installer and its signed `setup-x64.json`. Upload both into `updates/exlibris/windows/` on the
+  server: the installer first.
+- **Installing:** the installer (`Windows/Installer/ExLibris.iss`) puts the app in
+  `%LOCALAPPDATA%\Programs\Ex Libris`, adds a Start menu shortcut (desktop optional) and a Settings >
+  Apps entry; uninstalling closes the app first and asks whether to remove your data too. Keep its
+  AppId: it's how a new version replaces the old one.
+- **Updating:** the installed app reads `windows/setup-<x64|arm64>.json` at launch (at most once a
   day) and from Settings. It offers a version only if it is newer, made for this platform, and signed
-  by the release key; the zip must match the signed size and SHA-256. Installing saves your place,
-  runs the zip's installer with `-Update` and closes; the installer replaces the app and reopens it
-  (log: `%LOCALAPPDATA%\ExLibris\Logs\update.log`). `mac/` on the server is left for the Mac app,
-  with its own files.
+  by the release key; the download must match the signed size and SHA-256. Installing saves your
+  place, runs the installer with `/VERYSILENT /UPDATE=1 /DIR=<its own folder>` and closes; the
+  installer replaces the app and reopens it (log: `%LOCALAPPDATA%\ExLibris\Logs\update.log`).
+  `mac/` on the server is left for the Mac app, with its own files.
+- **The 0.2.0 zip:** copies installed from it read `windows/latest-x64.json` and expect a zip with
+  `Install.ps1` (`Windows/Installer/*.ps1`, `*.cmd`, `README.txt`, kept for this). 0.3.0 was also
+  published that way (`build-release.ps1 -LegacyZip`), so they update to 0.3.0, which then reads
+  `setup-x64.json`; installing over a zip copy removes the zip installer's leftovers. No need to
+  publish zips again. These scripts must stay plain ASCII (Windows PowerShell 5.1 misreads UTF-8
+  without a BOM), as must ExLibris.iss.
 - **The signing key** (ECDSA P-256) is in `%USERPROFILE%\.exlibris-release`, encrypted to the Windows
   account that made it; never in the repository. `Windows/Tools/ReleaseSigner` makes it (`keygen`,
   once) and signs releases; the app has the public half in `Services/UpdateConfig.cs`. If it's lost,
   make a new key, put its public half in UpdateConfig.cs, and install that release by hand once.
 - **Testing updates:** the `EXLIBRIS_UPDATE_FEED` environment variable points the app at another
-  update file (plain http:// only on this PC); signatures are still checked.
+  update file (plain http:// only on this PC); signatures are still checked. Setup's `/DIR=` installs
+  a test copy elsewhere.
+- **Not code-signed:** a downloaded installer gets Windows' "unrecognised app" warning (More info >
+  Run anyway). In-app updates don't, as the app downloads them itself. A code-signing certificate
+  would remove the warning.
 
 An MSIX or the Microsoft Store are options later.

@@ -5,8 +5,9 @@ public static class UpdateConfig
 {
     /// <summary>
     /// The update server's folder for Ex Libris. Each platform has its own folder in it: Windows
-    /// builds read windows/latest-x64.json (or latest-arm64.json), with the zips beside it; mac/
-    /// is left for the Mac app. Empty: no update checking in this build.
+    /// builds read windows/setup-x64.json (or setup-arm64.json), with the installers beside it;
+    /// mac/ is left for the Mac app. (windows/latest-x64.json is the older zip-based file, read by
+    /// copies installed from the 0.2.0 zip.) Empty: no update checking in this build.
     /// </summary>
     public const string BaseUrl = "https://lyfa.in/updates/exlibris/";
 
@@ -26,5 +27,5 @@ public static class UpdateConfig
     /// </summary>
     public static string? Feed =>
         Environment.GetEnvironmentVariable("EXLIBRIS_UPDATE_FEED") is { Length: > 0 } test ? test
-            : BaseUrl.Length > 0 ? $"{BaseUrl.TrimEnd('/')}/windows/latest-{Platform["windows-".Length..]}.json" : null;
+            : BaseUrl.Length > 0 ? $"{BaseUrl.TrimEnd('/')}/windows/setup-{Platform["windows-".Length..]}.json" : null;
 }
