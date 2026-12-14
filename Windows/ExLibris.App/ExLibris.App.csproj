@@ -14,7 +14,7 @@
     <!-- Carries its own copy of the Windows App SDK, so no separate runtime install. -->
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <ApplicationIcon>Assets\ExLibris.ico</ApplicationIcon>
-    <Version>0.3.1</Version>
+    <Version>0.4.0</Version>
   </PropertyGroup>
   <!-- Releases trim the unused parts of .NET's own libraries (TrimMode partial: only libraries
        marked trimmable; Ex Libris's own code stays whole, so its JSON reading by reflection is

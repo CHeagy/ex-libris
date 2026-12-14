@@ -43,8 +43,15 @@ Install on the PC: Visual Studio 2022 Community with the "WinUI application deve
 6. **E-books:** EPUB and PDF reader with your place synced.
 7. **Live updates:** the server's live connection (see below).
 
-Later: editing details and covers, collection and playlist editing, bookmarks, listening stats,
-admin screens, podcasts, a tray icon and mini player.
+Since: right-click menus, Settings and Change Password, the installer and in-app updates, and
+**bookmarks** (as in the Apple app: the player bar's bookmark button or Ctrl+B saves the moment,
+named after the chapter; the player's Chapters and Bookmarks list and the book page list them;
+rename and delete from the right-click or keyboard menu. Kept with your account on the server, so
+they match the Apple app and web player; made offline, they wait in `bookmarks.json` and are sent
+in order. Podcast episodes can't have them).
+
+Later: editing details and covers, collection and playlist editing, listening stats, admin
+screens, podcasts, a tray icon and mini player.
 
 ## How the server works (what the Apple apps rely on)
 

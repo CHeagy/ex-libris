@@ -61,6 +61,11 @@ public sealed partial class ShellPage : Page
         var altLeft = new KeyboardAccelerator { Key = VirtualKey.Left, Modifiers = VirtualKeyModifiers.Menu };
         altLeft.Invoked += (_, e) => e.Handled = GoBack();
         KeyboardAccelerators.Add(altLeft);
+
+        // Ctrl+B: bookmark what's playing, from anywhere in the app.
+        var ctrlB = new KeyboardAccelerator { Key = VirtualKey.B, Modifiers = VirtualKeyModifiers.Control };
+        ctrlB.Invoked += (_, e) => e.Handled = BookmarkActions.AddAtCurrentPosition() is not null;
+        KeyboardAccelerators.Add(ctrlB);
         PointerPressed += (_, e) =>
         {
             if (e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.XButton1Pressed) e.Handled = GoBack();

@@ -18,6 +18,7 @@ public static class AppServices
     public static DownloadManager Downloads { get; private set; } = null!;
     public static EbookFiles Ebooks { get; private set; } = null!;
     public static EbookPositions EbookPositions { get; private set; } = null!;
+    public static BookmarkStore Bookmarks { get; private set; } = null!;
     public static LiveUpdates Live { get; private set; } = null!;
     public static Updater Updater { get; private set; } = null!;
     /// <summary>The UI thread's queue, for events that arrive on other threads.</summary>
@@ -32,6 +33,7 @@ public static class AppServices
         Api = new AbsClient(Settings, new PasswordVaultTokenStore(), Cache, new Connectivity());
         var localProgress = new LocalProgressStore(AppPaths.LocalProgressFile);
         EbookPositions = new EbookPositions(AppPaths.EbookPositionsFile, AppPaths.EpubLocationsFolder);
+        Bookmarks = new BookmarkStore(AppPaths.BookmarksFile);
         State = new AppState(Api, Settings, Cache, localProgress);
         Downloads = new DownloadManager(Api, AppPaths.DownloadsFolder, OnUI);
         Ebooks = new EbookFiles(Api, AppPaths.EbooksFolder);

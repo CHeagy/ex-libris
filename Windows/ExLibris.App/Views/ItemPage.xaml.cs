@@ -171,6 +171,19 @@ public sealed partial class ItemPage : Page
         if (Clicked.Item<ChapterRow>(sender) is { } row) _ = ViewModel?.PlayFromAsync(row.Seconds);
     }
 
+    private void OnBookmarkClick(object sender, RoutedEventArgs e)
+    {
+        if (Clicked.Item<BookmarkRow>(sender) is { } row) _ = ViewModel?.PlayFromAsync(row.Bookmark.Time);
+    }
+
+    /// <summary>Right-click, the Menu key or Shift+F10: Rename… and Delete.</summary>
+    private void OnBookmarkContextRequested(UIElement sender, ContextRequestedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: BookmarkRow row } element) return;
+        e.Handled = true;
+        BookmarkActions.ShowMenu(row.Bookmark, element, e, () => XamlRoot);
+    }
+
     private void OnEpisodeClick(object sender, RoutedEventArgs e)
     {
         if (Clicked.Item<EpisodeRow>(sender) is { } row) _ = ViewModel?.PlayEpisodeAsync(row.Id);

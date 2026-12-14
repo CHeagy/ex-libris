@@ -96,7 +96,7 @@
                 </Grid>
             </StackPanel>
 
-            <!-- Speed, sleep timer, chapters, close. -->
+            <!-- Speed, sleep timer, bookmarks, chapters, close. -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="2">
                 <Button Style="{StaticResource BarButton}" ToolTipService.ToolTip="Speed" MinWidth="52">
                     <TextBlock Text="{x:Bind Player.RateText, Mode=OneWay}" FontWeight="SemiBold" />
@@ -115,36 +115,104 @@
                         <MenuFlyout x:Name="SleepMenu" Placement="Top" Opening="OnSleepMenuOpening" />
                     </Button.Flyout>
                 </Button>
-                <Button x:Name="ChaptersButton" Style="{StaticResource BarButton}" ToolTipService.ToolTip="Chapters">
+                <!-- Click to bookmark this moment; right-click for the book's bookmarks. -->
+                <Button x:Name="BookmarkButton" Style="{StaticResource BarButton}" Click="OnAddBookmark"
+                        ToolTipService.ToolTip="Add bookmark (Ctrl+B)" AutomationProperties.Name="Add bookmark">
+                    <Grid Width="16" Height="16">
+                        <!-- A ribbon: an outline, filled for a moment after adding one. -->
+                        <PathIcon x:Name="BookmarkGlyph" Data="F0 M3.5,1.5 L12.5,1.5 L12.5,15 L8,11.6 L3.5,15 Z M4.75,2.75 L4.75,12.5 L8,10.05 L11.25,12.5 L11.25,2.75 Z" />
+                        <PathIcon x:Name="BookmarkGlyphFilled" Data="M3.5,1.5 L12.5,1.5 L12.5,15 L8,11.6 L3.5,15 Z" Visibility="Collapsed"
+                                  Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                    </Grid>
+                    <Button.ContextFlyout>
+                        <MenuFlyout x:Name="BookmarkMenu" Opening="OnBookmarkMenuOpening" />
+                    </Button.ContextFlyout>
+                    <FlyoutBase.AttachedFlyout>
+                        <Flyout x:Name="BookmarkToast" Placement="Top">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Data="M3.5,1.5 L12.5,1.5 L12.5,15 L8,11.6 L3.5,15 Z" Width="16" Height="16" VerticalAlignment="Center"
+                                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock x:Name="BookmarkToastText" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                <HyperlinkButton Content="Rename" Padding="6,2" Click="OnRenameJustAdded" />
+                            </StackPanel>
+                        </Flyout>
+                    </FlyoutBase.AttachedFlyout>
+                </Button>
+                <!-- Chapters and bookmarks, in one list with a switch between them. -->
+                <Button x:Name="ChaptersButton" Style="{StaticResource BarButton}" ToolTipService.ToolTip="Chapters and bookmarks">
                     <FontIcon Glyph="&#xE8FD;" FontSize="16" />
                     <Button.Flyout>
                         <Flyout x:Name="ChaptersFlyout" Placement="Top" Opening="OnChaptersOpening" Opened="OnChaptersOpened">
                             <Flyout.FlyoutPresenterStyle>
                                 <Style TargetType="FlyoutPresenter">
                                     <Setter Property="Padding" Value="0" />
-                                    <Setter Property="MaxHeight" Value="520" />
+                                    <Setter Property="MaxHeight" Value="560" />
                                 </Style>
                             </Flyout.FlyoutPresenterStyle>
-                            <ListView x:Name="ChapterList" Width="380" MaxHeight="500" SelectionMode="Single"
-                                      IsItemClickEnabled="True" ItemClick="OnChapterClick">
-                                <ListView.ItemTemplate>
-                                    <DataTemplate x:DataType="controls:ChapterChoice">
-                                        <Grid ColumnSpacing="10" Padding="0,6">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="28" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{x:Bind Number}" FontSize="12" TextAlignment="Right" VerticalAlignment="Center"
-                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                            <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis"
-                                                       VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="2" Text="{x:Bind Length}" FontSize="12" VerticalAlignment="Center"
-                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ListView.ItemTemplate>
-                            </ListView>
+                            <Grid Width="380">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <SelectorBar x:Name="ListTabs" SelectionChanged="OnListTabChanged" Margin="4,0">
+                                    <SelectorBarItem x:Name="ChaptersTab" Text="Chapters" />
+                                    <SelectorBarItem x:Name="BookmarksTab" Text="Bookmarks" />
+                                </SelectorBar>
+                                <ListView x:Name="ChapterList" Grid.Row="1" MaxHeight="500" SelectionMode="Single"
+                                          IsItemClickEnabled="True" ItemClick="OnChapterClick">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="controls:ChapterChoice">
+                                            <Grid ColumnSpacing="10" Padding="0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="28" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{x:Bind Number}" FontSize="12" TextAlignment="Right" VerticalAlignment="Center"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="2" Text="{x:Bind Length}" FontSize="12" VerticalAlignment="Center"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                                <StackPanel x:Name="BookmarksPane" Grid.Row="1" Visibility="Collapsed">
+                                    <Button x:Name="AddBookmarkButton" Click="OnAddBookmarkInList" Margin="12,8,12,4"
+                                            HorizontalAlignment="Stretch">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="&#xE710;" FontSize="14" />
+                                            <TextBlock x:Name="AddBookmarkText" />
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock x:Name="NoBookmarksText" Margin="16,12,16,16" TextWrapping="Wrap"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               Text="No bookmarks in this book yet. Press Ctrl+B or the bookmark button while listening to save the moment." />
+                                    <ListView x:Name="BookmarkList" MaxHeight="440" SelectionMode="None"
+                                              IsItemClickEnabled="True" ItemClick="OnBookmarkClick"
+                                              ContextRequested="OnBookmarkContextRequested">
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate x:DataType="controls:BookmarkChoice">
+                                                <Grid ColumnSpacing="10" Padding="0,6" Background="Transparent"
+                                                      ToolTipService.ToolTip="Right-click to rename or delete">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <PathIcon Data="M3.5,1.5 L12.5,1.5 L12.5,15 L8,11.6 L3.5,15 Z" Width="16" Height="16" VerticalAlignment="Center"
+                                                              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                                    <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextWrapping="Wrap" MaxLines="2"
+                                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="2" Text="{x:Bind Time}" FontSize="12" VerticalAlignment="Center"
+                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                </StackPanel>
+                            </Grid>
                         </Flyout>
                     </Button.Flyout>
                 </Button>

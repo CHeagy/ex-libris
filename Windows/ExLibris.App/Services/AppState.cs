@@ -44,6 +44,7 @@ public sealed partial class AppState : ObservableObject
         {
             ConnectionRestored?.Invoke();
             _ = FlushPendingProgressAsync();
+            _ = BookmarkActions.FlushAsync();
         });
     }
 
@@ -119,6 +120,7 @@ public sealed partial class AppState : ObservableObject
         var response = await _api.LoginAsync(server, username, password);
         SetAccount(response.User);
         ApplyProgress(response.User.MediaProgress);
+        ApplyBookmarks(response.User);
         if (SelectedLibraryId is null && response.UserDefaultLibraryId is { } id) SelectLibrary(id);
         OnPropertyChanged(nameof(ServerDisplay));
         IsSignedIn = true;
@@ -148,6 +150,7 @@ public sealed partial class AppState : ObservableObject
         // Saved e-books belong to the account; downloaded audio stays (the sign-out dialog says so).
         AppServices.Ebooks.RemoveAll();
         AppServices.EbookPositions.RemoveAll();
+        AppServices.Bookmarks.Reset();
         _cache.RemoveAll();
         CoverLoader.Clear();
         foreach (var key in new[] { SettingKeys.AccountType, SettingKeys.MayUpdate, SettingKeys.MayUpload,
@@ -161,6 +164,8 @@ public sealed partial class AppState : ObservableObject
     public async Task BootstrapAsync()
     {
         if (!IsSignedIn) return;
+        // Bookmarks made while away go first, so the account read next already has them.
+        await BookmarkActions.FlushAsync();
         await Task.WhenAll(RefreshProgressAsync(), LoadLibrariesAsync());
         await FlushPendingProgressAsync();
     }
@@ -201,6 +206,7 @@ public sealed partial class AppState : ObservableObject
             var me = await _api.MeAsync();
             SetAccount(me);
             ApplyProgress(me.MediaProgress);
+            ApplyBookmarks(me);
         }
         catch (ApiException e) when (e.Kind == ApiErrorKind.Unauthorized)
         {
@@ -220,6 +226,12 @@ public sealed partial class AppState : ObservableObject
         _progress = map;
         OnPropertyChanged(nameof(ProgressCount));
         ProgressChanged?.Invoke();
+    }
+
+    /// <summary>Your bookmarks as the server has them (when it sent them), with changes not yet sent laid over.</summary>
+    private static void ApplyBookmarks(User user)
+    {
+        if (user.Bookmarks is { } list) AppServices.Bookmarks.ApplyServer(list);
     }
 
     /// <summary>Raised on the UI thread when anyone's progress may have changed, so cards and pages can redraw.</summary>
@@ -266,6 +278,7 @@ public sealed partial class AppState : ObservableObject
         var before = _progress.ToDictionary(p => p.Key, p => p.Value.LastUpdate ?? 0);
         SetAccount(user);
         ApplyProgress(user.MediaProgress);
+        ApplyBookmarks(user);
         var after = _progress.ToDictionary(p => p.Key, p => p.Value.LastUpdate ?? 0);
         return before.Count != after.Count || before.Any(p => !after.TryGetValue(p.Key, out var t) || t != p.Value);
     }

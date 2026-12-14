@@ -12,6 +12,7 @@ public static class AppPaths
     public static string CoverCacheFolder => Path.Combine(Root, "Cache", "covers");
     public static string LogFolder => Path.Combine(Root, "Logs");
     public static string LocalProgressFile => Path.Combine(Root, "local-progress.json");
+    public static string BookmarksFile => Path.Combine(Root, "bookmarks.json");
     public static string DownloadsFolder => Path.Combine(Root, "Downloads");
     public static string EbooksFolder => Path.Combine(Root, "Ebooks");
     public static string EbookPositionsFile => Path.Combine(Root, "ebook-positions.json");

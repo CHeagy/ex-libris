@@ -6,6 +6,7 @@ using ExLibris.App.Services;
 using ExLibris.Core.Api;
 using ExLibris.Core.Diagnostics;
 using ExLibris.Core.Downloads;
+using ExLibris.Core.Playback;
 using ExLibris.Core.Text;
 
 namespace ExLibris.App.ViewModels;
@@ -15,6 +16,13 @@ public sealed record DetailLine(string Label, string Value);
 
 /// <summary>A chapter as listed on the book page.</summary>
 public sealed record ChapterRow(int Number, string Title, string Start, string Length, double Seconds);
+
+/// <summary>A bookmark as listed on the book page.</summary>
+public sealed record BookmarkRow(Bookmark Bookmark, string Title, string Time)
+{
+    /// <summary>What a screen reader says for the row.</summary>
+    public string AccessibleName => $"Bookmark: {Title}, at {Time}";
+}
 
 /// <summary>An episode as listed on a podcast's page.</summary>
 public sealed record EpisodeRow(string Id, string Date, string Title, string Status, bool Finished);
@@ -64,6 +72,7 @@ public sealed partial class ItemViewModel : ObservableObject
     [ObservableProperty] public partial string PlainAuthor { get; private set; } = "";
     public ObservableCollection<SeriesRef> Series { get; } = [];
     [ObservableProperty] public partial string PlainSeries { get; private set; } = "";
+    public ObservableCollection<BookmarkRow> Bookmarks { get; } = [];
     public ObservableCollection<ChapterRow> Chapters { get; } = [];
     public ObservableCollection<EpisodeRow> Episodes { get; } = [];
     public ObservableCollection<DetailLine> Details { get; } = [];
@@ -72,6 +81,7 @@ public sealed partial class ItemViewModel : ObservableObject
     public bool HasActionError => ActionError is not null;
     public string FinishLabel => IsFinished ? "Mark as Not Finished" : "Mark as Finished";
     public string ChaptersHeading => Chapters.Count == 0 ? "" : $"Chapters ({Chapters.Count})";
+    public string BookmarksHeading => Bookmarks.Count == 0 ? "" : $"Bookmarks ({Bookmarks.Count})";
     public string EpisodesHeading => Episodes.Count == 0 ? "" : $"Episodes ({Episodes.Count})";
 
     public void Attach()
@@ -81,7 +91,9 @@ public sealed partial class ItemViewModel : ObservableObject
         Player.PropertyChanged += OnPlayerChanged;
         AppServices.Downloads.Changed += ShowDownloadState;
         AppServices.Ebooks.Changed += ShowDownloadState;
+        AppServices.Bookmarks.Changed += ShowBookmarks;
         ShowPlayState();
+        ShowBookmarks();
         ShowDownloadState();
     }
 
@@ -92,6 +104,17 @@ public sealed partial class ItemViewModel : ObservableObject
         Player.PropertyChanged -= OnPlayerChanged;
         AppServices.Downloads.Changed -= ShowDownloadState;
         AppServices.Ebooks.Changed -= ShowDownloadState;
+        AppServices.Bookmarks.Changed -= ShowBookmarks;
+    }
+
+    /// <summary>Your bookmarks in this book, in listening order (books only: podcasts can't have them).</summary>
+    private void ShowBookmarks()
+    {
+        Bookmarks.Clear();
+        if (!IsPodcast)
+            foreach (var b in AppServices.Bookmarks.ForItem(ItemId))
+                Bookmarks.Add(new BookmarkRow(b, b.DisplayTitle, TextFormat.Clock(b.Time)));
+        OnPropertyChanged(nameof(BookmarksHeading));
     }
 
     /// <summary>The book was edited on the server (or got a new episode): show it as it is now.</summary>
@@ -320,6 +343,7 @@ public sealed partial class ItemViewModel : ObservableObject
         CanRead = EbookFiles.CanRead(item) && !item.IsPodcast;
         if (AppServices.Downloads is not null) ShowDownloadState();
 
+        ShowBookmarks();
         Chapters.Clear();
         var number = 0;
         foreach (var c in item.Media.Chapters.OrderBy(c => c.Start))

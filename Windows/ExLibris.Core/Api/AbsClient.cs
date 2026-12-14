@@ -693,6 +693,25 @@ public sealed class AbsClient
     }
 
     /// <summary>Takes a started book or episode off Continue Listening without touching its progress.</summary>
+    // ---- Bookmarks (kept with your account; see Playback/Bookmarks.cs) ----
+
+    public Task CreateBookmarkAsync(string itemId, double time, string title, CancellationToken ct = default) =>
+        SendAsync("POST", $"api/me/item/{itemId}/bookmark", body: new { time, title }, ct: ct);
+
+    public Task RenameBookmarkAsync(string itemId, double time, string title, CancellationToken ct = default) =>
+        SendAsync("PATCH", $"api/me/item/{itemId}/bookmark", body: new { time, title }, ct: ct);
+
+    public Task DeleteBookmarkAsync(string itemId, string timeParameter, CancellationToken ct = default) =>
+        SendAsync("DELETE", $"api/me/item/{itemId}/bookmark/{timeParameter}", ct: ct);
+
+    /// <summary>Sends one bookmark change made on this PC.</summary>
+    public Task SendBookmarkChangeAsync(Playback.BookmarkChange change, CancellationToken ct = default) => change.Kind switch
+    {
+        Playback.BookmarkChangeKind.Create => CreateBookmarkAsync(change.Bookmark.LibraryItemId, change.Bookmark.Time, change.Bookmark.Title, ct),
+        Playback.BookmarkChangeKind.Rename => RenameBookmarkAsync(change.Bookmark.LibraryItemId, change.Bookmark.Time, change.Bookmark.Title, ct),
+        _ => DeleteBookmarkAsync(change.Bookmark.LibraryItemId, change.Bookmark.TimeParameter, ct),
+    };
+
     public Task HideFromContinueListeningAsync(string progressId, CancellationToken ct = default) =>
         SendAsync("GET", $"api/me/progress/{progressId}/remove-from-continue-listening", ct: ct);
 

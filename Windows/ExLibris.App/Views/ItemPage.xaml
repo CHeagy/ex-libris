@@ -184,6 +184,39 @@
                     </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>
 
+                <!-- Bookmarks: click to play from there; right-click to rename or delete. -->
+                <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.BookmarksHeading), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
+                    <TextBlock Text="{x:Bind ViewModel.BookmarksHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.Bookmarks}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="0" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="vm:BookmarkRow">
+                                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
+                                        Background="Transparent" BorderThickness="0" CornerRadius="0" Tag="{x:Bind}"
+                                        Click="OnBookmarkClick" ContextRequested="OnBookmarkContextRequested"
+                                        AutomationProperties.Name="{x:Bind AccessibleName}"
+                                        ToolTipService.ToolTip="Play from here (right-click to rename or delete)">
+                                <Grid ColumnSpacing="14" Padding="0,7" BorderThickness="0,0,0,1"
+                                      BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="28" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="80" />
+                                    </Grid.ColumnDefinitions>
+                                    <PathIcon Data="M3.5,1.5 L12.5,1.5 L12.5,15 L8,11.6 L3.5,15 Z" Width="16" Height="16" HorizontalAlignment="Right"
+                                              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{x:Bind Time}" TextAlignment="Right"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </StackPanel>
+
                 <!-- Chapters -->
                 <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.ChaptersHeading), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
                     <TextBlock Text="{x:Bind ViewModel.ChaptersHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />

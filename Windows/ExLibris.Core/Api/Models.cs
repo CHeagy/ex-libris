@@ -23,6 +23,10 @@ public sealed class User
     [JsonConverter(typeof(LossyListConverter<MediaProgress>))]
     public List<MediaProgress> MediaProgress { get; init; } = [];
 
+    /// <summary>Your bookmarks in every book; null when the server didn't send them.</summary>
+    [JsonConverter(typeof(LossyListConverter<Playback.Bookmark>))]
+    public List<Playback.Bookmark>? Bookmarks { get; init; }
+
     /// <summary>JWT access token (server 2.26+). Short lived; refreshed with <see cref="RefreshToken"/>.</summary>
     public string? AccessToken { get; init; }
     /// <summary>Only returned when signing in sends "x-return-tokens: true".</summary>
