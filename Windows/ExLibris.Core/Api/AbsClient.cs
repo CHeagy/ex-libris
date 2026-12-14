@@ -422,4 +422,23 @@ public sealed class AbsClient
         (await GetAsync<LibrariesResponse>("api/libraries", ct: ct)).Libraries;
 
     public List<Library>? CachedLibraries() => CachedValue<LibrariesResponse>("api/libraries")?.Libraries;
+
+    private static readonly Dictionary<string, string> PersonalizedQuery = new() { ["limit"] = "12" };
+
+    /// <summary>Home's shelves for a library.</summary>
+    public async Task<List<HomeShelf>> PersonalizedAsync(string libraryId, CancellationToken ct = default) =>
+        await GetAsync<HomeShelfList>($"api/libraries/{libraryId}/personalized", PersonalizedQuery, ct: ct);
+
+    public List<HomeShelf>? CachedPersonalized(string libraryId) =>
+        CachedValue<HomeShelfList>($"api/libraries/{libraryId}/personalized", PersonalizedQuery);
+
+    /// <summary>A cover (or other picture) as JPEG bytes, at most <paramref name="width"/> wide. Null if the book has none.</summary>
+    public async Task<byte[]?> CoverAsync(string itemId, int? width = 600, CancellationToken ct = default)
+    {
+        var query = width is { } w
+            ? new Dictionary<string, string> { ["width"] = w.ToString(System.Globalization.CultureInfo.InvariantCulture), ["format"] = "jpeg" }
+            : null;
+        try { return await SendAsync("GET", $"api/items/{itemId}/cover", query, ct: ct); }
+        catch (ApiException e) when (e.Status == 404) { return null; }
+    }
 }

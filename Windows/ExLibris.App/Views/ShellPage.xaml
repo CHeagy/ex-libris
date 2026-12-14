@@ -15,9 +15,6 @@
 
         <NavigationView.PaneFooter>
             <StackPanel>
-                <InfoBar Severity="Warning" IsClosable="False" Margin="8,0,8,4"
-                         Title="Offline" Message="The server can't be reached."
-                         IsOpen="{x:Bind helpers:Show.Not(State.IsOnline), Mode=OneWay}" />
                 <Button x:Name="AccountButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                         Background="Transparent" BorderThickness="0" Padding="8,6" Margin="4,0,4,8"
                         ToolTipService.ToolTip="Account">

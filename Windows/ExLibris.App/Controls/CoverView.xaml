@@ -1,0 +1,18 @@
+<UserControl
+    x:Class="ExLibris.App.Controls.CoverView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Square covers fill the frame. Others are shown whole over a soft wash of their own colours. -->
+    <Grid>
+        <Border CornerRadius="{x:Bind Corner, Mode=OneWay}" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+            <FontIcon x:Name="Placeholder" Glyph="&#xE736;" FontSize="28"
+                      Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+        </Border>
+        <Border x:Name="Art" CornerRadius="{x:Bind Corner, Mode=OneWay}">
+            <Border x:Name="Shade" CornerRadius="{x:Bind Corner, Mode=OneWay}" Background="#26000000" Visibility="Collapsed">
+                <Image x:Name="Picture" Stretch="Uniform" />
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

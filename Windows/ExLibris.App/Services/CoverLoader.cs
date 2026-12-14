@@ -1,0 +1,165 @@
+using System.Runtime.InteropServices.WindowsRuntime;
+using ExLibris.Core.Diagnostics;
+using ExLibris.Core.Storage;
+using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.Graphics.Imaging;
+using Windows.Storage.Streams;
+
+namespace ExLibris.App.Services;
+
+/// <summary>A cover ready to show: the picture, and for covers that aren't square, a soft backdrop.</summary>
+public sealed class CoverArt(BitmapImage image, BitmapImage? backdrop)
+{
+    public BitmapImage Image { get; } = image;
+    /// <summary>A tiny copy of the cover, stretched behind a cover that isn't square. Null for square covers.</summary>
+    public BitmapImage? Backdrop { get; } = backdrop;
+    public bool IsSquare => Backdrop is null;
+}
+
+/// <summary>
+/// Loads covers (which need the sign-in token, so a plain image address won't do), keeping them on
+/// disk under %LOCALAPPDATA%\ExLibris\Cache\covers and the most recent few hundred in memory.
+/// Mirrors ExLibris/API/ImageCache.swift. Used from the UI thread.
+/// </summary>
+public static class CoverLoader
+{
+    private const int MemoryLimit = 400;
+    private static readonly Dictionary<string, LinkedListNode<(string Id, CoverArt Art)>> Memory = [];
+    private static readonly LinkedList<(string Id, CoverArt Art)> Recent = new();
+    private static readonly Dictionary<string, Task<CoverArt?>> InFlight = [];
+    /// <summary>Books known to have no cover, so they aren't asked for again this session.</summary>
+    private static readonly HashSet<string> Missing = [];
+    /// <summary>A few at a time, so a page of covers doesn't open dozens of connections.</summary>
+    private static readonly SemaphoreSlim Downloads = new(6);
+
+    public static CoverArt? Cached(string itemId)
+    {
+        if (!Memory.TryGetValue(itemId, out var node)) return null;
+        Recent.Remove(node);
+        Recent.AddFirst(node);
+        return node.Value.Art;
+    }
+
+    public static Task<CoverArt?> GetAsync(string itemId)
+    {
+        if (Cached(itemId) is { } art) return Task.FromResult<CoverArt?>(art);
+        if (Missing.Contains(itemId)) return Task.FromResult<CoverArt?>(null);
+        if (InFlight.TryGetValue(itemId, out var running)) return running;
+        var task = LoadAsync(itemId);
+        InFlight[itemId] = task;
+        return task;
+    }
+
+    /// <summary>Forgets every saved cover (on sign-out).</summary>
+    public static void Clear()
+    {
+        Memory.Clear();
+        Recent.Clear();
+        Missing.Clear();
+        try { if (Directory.Exists(AppPaths.CoverCacheFolder)) Directory.Delete(AppPaths.CoverCacheFolder, recursive: true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log.Error("Couldn't clear saved covers", e); }
+    }
+
+    private static string FileFor(string itemId) =>
+        Path.Combine(AppPaths.CoverCacheFolder, string.Concat(itemId.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_')) + ".jpg");
+
+    private static async Task<CoverArt?> LoadAsync(string itemId)
+    {
+        try
+        {
+            var file = FileFor(itemId);
+            var bytes = await Task.Run(() => File.Exists(file) ? File.ReadAllBytes(file) : null);
+            if (bytes is null)
+            {
+                await Downloads.WaitAsync();
+                try { bytes = await AppServices.Api.CoverAsync(itemId); }
+                finally { Downloads.Release(); }
+                if (bytes is null)
+                {
+                    Missing.Add(itemId);
+                    return null;
+                }
+                var data = bytes;
+                _ = Task.Run(() =>
+                {
+                    try
+                    {
+                        Directory.CreateDirectory(AppPaths.CoverCacheFolder);
+                        File.WriteAllBytes(file, data);
+                    }
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                });
+            }
+
+            var backdropBytes = await Task.Run(() => MakeBackdropAsync(bytes));
+            var art = new CoverArt(await ToBitmapAsync(bytes), backdropBytes is null ? null : await ToBitmapAsync(backdropBytes));
+            Remember(itemId, art);
+            return art;
+        }
+        catch (Exception e)
+        {
+            // Offline, or a picture Windows can't read: show the placeholder, try again next time.
+            if (e is not HttpRequestException and not TimeoutException) Log.Error($"Couldn't load the cover of {itemId}", e);
+            return null;
+        }
+        finally
+        {
+            InFlight.Remove(itemId);
+        }
+    }
+
+    private static void Remember(string itemId, CoverArt art)
+    {
+        if (Memory.TryGetValue(itemId, out var old)) Recent.Remove(old);
+        Memory[itemId] = Recent.AddFirst((itemId, art));
+        while (Recent.Count > MemoryLimit)
+        {
+            Memory.Remove(Recent.Last!.Value.Id);
+            Recent.RemoveLast();
+        }
+    }
+
+    private static async Task<BitmapImage> ToBitmapAsync(byte[] bytes)
+    {
+        using var stream = new InMemoryRandomAccessStream();
+        await stream.WriteAsync(bytes.AsBuffer());
+        stream.Seek(0);
+        var image = new BitmapImage();
+        await image.SetSourceAsync(stream);
+        return image;
+    }
+
+    /// <summary>
+    /// For a cover that isn't square: an 8-pixel-wide copy, which stretched up becomes a soft wash
+    /// of the cover's own colours. Null for square covers (within 4%).
+    /// </summary>
+    private static async Task<byte[]?> MakeBackdropAsync(byte[] bytes)
+    {
+        using var input = new InMemoryRandomAccessStream();
+        await input.WriteAsync(bytes.AsBuffer());
+        input.Seek(0);
+        var decoder = await BitmapDecoder.CreateAsync(input);
+        double w = decoder.PixelWidth, h = decoder.PixelHeight;
+        if (w <= 0 || h <= 0 || Math.Abs(w / h - 1) < 0.04) return null;
+
+        const uint tinyWidth = 8;
+        var tinyHeight = (uint)Math.Max(1, Math.Round(tinyWidth * h / w));
+        var transform = new BitmapTransform
+        {
+            ScaledWidth = tinyWidth, ScaledHeight = tinyHeight, InterpolationMode = BitmapInterpolationMode.Fant,
+        };
+        // The server re-encodes covers, so there's no rotation flag to respect.
+        var pixels = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, transform,
+            ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.ColorManageToSRgb);
+
+        using var output = new InMemoryRandomAccessStream();
+        var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, output);
+        encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, tinyWidth, tinyHeight, 96, 96,
+                             pixels.DetachPixelData());
+        await encoder.FlushAsync();
+        var result = new byte[output.Size];
+        output.Seek(0);
+        await output.ReadAsync(result.AsBuffer(), (uint)output.Size, InputStreamOptions.None);
+        return result;
+    }
+}

@@ -38,7 +38,11 @@ public sealed partial class AppState : ObservableObject
 
         api.SignedOut += () => AppServices.OnUI(ResetSignedOutState);
         api.Connectivity.Changed += () => AppServices.OnUI(() => IsOnline = _api.Connectivity.IsOnline);
+        api.Connectivity.Restored += () => AppServices.OnUI(() => ConnectionRestored?.Invoke());
     }
+
+    /// <summary>Raised on the UI thread when the server can be reached again after being out of reach.</summary>
+    public event Action? ConnectionRestored;
 
     [ObservableProperty] public partial bool IsSignedIn { get; private set; }
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(AccountSummary), nameof(Initials))]
@@ -128,6 +132,7 @@ public sealed partial class AppState : ObservableObject
         OnPropertyChanged(nameof(SelectedLibrary));
         _progress = [];
         _cache.RemoveAll();
+        CoverLoader.Clear();
         foreach (var key in new[] { SettingKeys.AccountType, SettingKeys.MayUpdate, SettingKeys.MayUpload,
                                     SettingKeys.MayDelete, SettingKeys.MayDownload, SettingKeys.SelectedLibraryId })
             _settings.Remove(key);
