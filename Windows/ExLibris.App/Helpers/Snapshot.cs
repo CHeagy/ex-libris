@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices.WindowsRuntime;
+﻿using System.Runtime.InteropServices.WindowsRuntime;
 using ExLibris.Core.Diagnostics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -14,6 +14,9 @@ namespace ExLibris.App.Helpers;
 /// </summary>
 public static class Snapshot
 {
+    // Held here so the garbage collector can't drop the timer before it fires.
+    private static Microsoft.UI.Dispatching.DispatcherQueueTimer? _timer;
+
     public static void ScheduleFromCommandLine(Window window)
     {
         var args = Environment.GetCommandLineArgs();
@@ -22,11 +25,12 @@ public static class Snapshot
         var delayArg = args.FirstOrDefault(a => a.StartsWith("--snapshot-delay=", StringComparison.Ordinal));
         var delay = delayArg is not null && int.TryParse(delayArg["--snapshot-delay=".Length..], out var s) ? s : 4;
 
-        var timer = window.DispatcherQueue.CreateTimer();
+        var timer = _timer = window.DispatcherQueue.CreateTimer();
         timer.Interval = TimeSpan.FromSeconds(delay);
         timer.IsRepeating = false;
         timer.Tick += async (_, _) =>
         {
+            Log.Info("Taking snapshot");
             try { await SaveAsync(window, path); Log.Info($"Snapshot saved to {path}"); }
             catch (Exception e) { Log.Error("Snapshot failed", e); }
         };

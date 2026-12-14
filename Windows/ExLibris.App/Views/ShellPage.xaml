@@ -6,12 +6,21 @@
 
     <NavigationView x:Name="Nav"
                     PaneDisplayMode="Left" OpenPaneLength="240"
-                    IsBackButtonVisible="Collapsed" IsSettingsVisible="False"
+                    IsBackButtonVisible="Auto" BackRequested="OnBackRequested" ItemInvoked="OnItemInvoked" IsSettingsVisible="False"
                     IsPaneToggleButtonVisible="True"
                     SelectionChanged="OnSelectionChanged">
         <NavigationView.MenuItems>
             <NavigationViewItem Content="Home" Tag="home" Icon="Home" />
             <NavigationViewItem x:Name="BooksItem" Content="Books" Tag="books" Icon="Library" />
+            <NavigationViewItem x:Name="SeriesItem" Content="Series" Tag="series">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE81E;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItem x:Name="AuthorsItem" Content="Authors" Tag="authors">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE716;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItem Content="Lists" Tag="lists">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE8FD;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
         </NavigationView.MenuItems>
 
         <NavigationView.PaneFooter>
@@ -48,6 +57,6 @@
             </StackPanel>
         </NavigationView.PaneFooter>
 
-        <Frame x:Name="ContentFrame" />
+        <Frame x:Name="ContentFrame" Navigated="OnNavigated" />
     </NavigationView>
 </Page>

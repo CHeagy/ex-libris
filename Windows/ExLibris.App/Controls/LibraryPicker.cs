@@ -16,7 +16,7 @@ public sealed partial class LibraryPicker : DropDownButton
 
     public LibraryPicker()
     {
-        Content = new FontIcon { Glyph = "", FontSize = 14 };
+        Content = new FontIcon { Glyph = "\uE8F1", FontSize = 14 };
         Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
         BorderThickness = new Thickness(0);
         ToolTipService.SetToolTip(this, "Choose a library");

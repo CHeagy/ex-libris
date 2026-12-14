@@ -458,6 +458,67 @@ public sealed class AbsClient
         (await GetAsync<SearchResponse>($"api/libraries/{libraryId}/search",
             new Dictionary<string, string> { ["q"] = query, ["limit"] = "25" }, ct: ct)).Items.ToList();
 
+    /// <summary>Every series in the library, alphabetically, each with its books.</summary>
+    public async Task<List<SeriesSummary>> AllSeriesAsync(string libraryId, CancellationToken ct = default)
+    {
+        var all = new List<SeriesSummary>();
+        for (var page = 0; page <= 50; page++)
+        {
+            var result = await GetAsync<SeriesPage>($"api/libraries/{libraryId}/series", new Dictionary<string, string>
+            {
+                ["limit"] = "100", ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture), ["sort"] = "name",
+            }, ct: ct);
+            all.AddRange(result.Results);
+            if (result.Results.Count == 0 || all.Count >= result.Total) break;
+        }
+        return all;
+    }
+
+    /// <summary>A series' books in reading order. The server wants the series id in base64 in the filter.</summary>
+    public async Task<List<LibraryItem>> SeriesBooksAsync(string libraryId, string seriesId, CancellationToken ct = default)
+    {
+        var encoded = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(seriesId));
+        return (await ItemsAsync(libraryId, 0, 200, "sequence", false, $"series.{encoded}", ct)).Results;
+    }
+
+    /// <summary>Every author in the library with at least one book, alphabetically.</summary>
+    public async Task<List<AuthorSummary>> AllAuthorsAsync(string libraryId, CancellationToken ct = default)
+    {
+        var response = await GetAsync<AuthorsResponse>($"api/libraries/{libraryId}/authors",
+            new Dictionary<string, string> { ["sort"] = "name" }, ct: ct);
+        var natural = StringComparer.Create(System.Globalization.CultureInfo.CurrentCulture,
+            System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.NumericOrdering);
+        return response.Authors.Where(a => (a.NumBooks ?? 1) > 0).OrderBy(a => a.Name, natural).ToList();
+    }
+
+    public Task<AuthorDetail> AuthorAsync(string authorId, CancellationToken ct = default) =>
+        GetAsync<AuthorDetail>($"api/authors/{authorId}", new Dictionary<string, string> { ["include"] = "items" }, ct: ct);
+
+    /// <summary>The author's photo as JPEG bytes, or null when there isn't one.</summary>
+    public async Task<byte[]?> AuthorImageAsync(string authorId, CancellationToken ct = default)
+    {
+        try
+        {
+            return await SendAsync("GET", $"api/authors/{authorId}/image",
+                new Dictionary<string, string> { ["width"] = "400", ["format"] = "jpeg" }, ct: ct);
+        }
+        catch (ApiException e) when (e.Status == 404) { return null; }
+    }
+
+    /// <summary>Your own playlists in this library.</summary>
+    public async Task<List<Playlist>> PlaylistsAsync(string libraryId, CancellationToken ct = default) =>
+        (await GetAsync<PlaylistsPage>($"api/libraries/{libraryId}/playlists", ct: ct)).Results;
+
+    public Task<Playlist> PlaylistAsync(string id, CancellationToken ct = default) =>
+        GetAsync<Playlist>($"api/playlists/{id}", ct: ct);
+
+    /// <summary>The collections shared in this library.</summary>
+    public async Task<List<BookCollection>> CollectionsAsync(string libraryId, CancellationToken ct = default) =>
+        (await GetAsync<CollectionsPage>($"api/libraries/{libraryId}/collections", ct: ct)).Results;
+
+    public Task<BookCollection> CollectionAsync(string id, CancellationToken ct = default) =>
+        GetAsync<BookCollection>($"api/collections/{id}", ct: ct);
+
     /// <summary>A cover (or other picture) as JPEG bytes, at most <paramref name="width"/> wide. Null if the book has none.</summary>
     public async Task<byte[]?> CoverAsync(string itemId, int? width = 600, CancellationToken ct = default)
     {

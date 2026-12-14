@@ -119,3 +119,90 @@ public class BrowseRequestTests
         Assert.Equal("court & co", System.Web.HttpUtility.ParseQueryString(url.Query)["q"]);
     }
 }
+
+public class BrowseModelTests
+{
+    private static T Read<T>(string json) => System.Text.Json.JsonSerializer.Deserialize<T>(json, Json.Options)!;
+    private const string Book = """{"id":"b1","mediaType":"book","media":{"duration":3600,"metadata":{"title":"One","authorName":"Ann"}}}""";
+
+    [Fact]
+    public void Series_authors_and_lists_skip_entries_that_do_not_fit()
+    {
+        var series = Read<SeriesPage>($$"""{"results":[{"id":"s1","name":"Saga","books":[{{Book}},{"id":"x"}]},{"name":"no id"}],"total":2}""");
+        Assert.Equal("Saga", Assert.Single(series.Results).Name);
+        Assert.Single(series.Results[0].Books);
+
+        var authors = Read<AuthorsResponse>("""{"authors":[{"id":"a1","name":"Ann","numBooks":2,"imagePath":"/x.jpg"},{"id":"a2"}]}""");
+        Assert.Equal("Ann", Assert.Single(authors.Authors).Name);
+
+        var playlist = Read<Playlist>("""
+            {"id":"p1","name":"Road trip","items":[
+              {"libraryItemId":"b1","libraryItem":BOOK},
+              {"libraryItemId":"pod1","episodeId":"e1",
+               "libraryItem":{"id":"pod1","mediaType":"podcast","media":{"metadata":{"title":"A Podcast"}}},
+               "episode":{"id":"e1","title":"Episode One","audioFile":{"duration":600}}},
+              {"episodeId":"broken"}]}
+            """.Replace("BOOK", Book));
+        Assert.Equal(2, playlist.Items.Count);
+        Assert.Equal(("One", "Ann"), (playlist.Items[0].Title, playlist.Items[0].Subtitle));
+        Assert.Equal(("Episode One", "A Podcast"), (playlist.Items[1].Title, playlist.Items[1].Subtitle));
+        Assert.Equal("pod1-e1", playlist.Items[1].Key);
+
+        var collection = Read<BookCollection>($$"""{"id":"c1","name":"Favourites","description":null,"books":[{{Book}},{{Book}}]}""");
+        Assert.Equal(7200, collection.TotalDuration);
+    }
+
+    [Theory]
+    [InlineData(0, "")]
+    [InlineData(20, "<1m")]
+    [InlineData(45 * 60, "45m")]
+    [InlineData(3 * 3600, "3h")]
+    [InlineData(12 * 3600 + 5 * 60 + 30, "12h 5m")]
+    [InlineData(double.NaN, "")]
+    public void Durations_are_short(double seconds, string expected) => Assert.Equal(expected, ExLibris.Core.Text.TextFormat.ShortDuration(seconds));
+
+    [Fact]
+    public void Bios_lose_their_html()
+    {
+        Assert.Equal("First line\nSecond & more\n\nNext para",
+            ExLibris.Core.Text.TextFormat.StripHtml("<p>First line<br/>Second &amp; <b>more</b></p><p>Next para</p>"));
+        Assert.Equal("AB", ExLibris.Core.Text.TextFormat.Initials("ann  brown carter"));
+        Assert.Equal("1 book · 2h", ExLibris.Core.Text.TextFormat.Dot(ExLibris.Core.Text.TextFormat.Count(1, "book"), "", "2h"));
+    }
+}
+
+public class BrowseListRequestTests
+{
+    [Fact]
+    public async Task A_series_asks_for_its_books_by_base64_id_in_reading_order()
+    {
+        var server = new FakeServer(s => s.Url.AbsolutePath == "/login"
+            ? FakeServer.Json(FakeServer.LoginJson())
+            : FakeServer.Json("""{"results":[],"total":0}"""));
+        var t = new TestClient(server);
+        await t.Client.LoginAsync("https://abs.example.com", "claire", "pw");
+        server.Requests.Clear();
+
+        await t.Client.SeriesBooksAsync("lib1", "ser_1/x");
+
+        var query = System.Web.HttpUtility.ParseQueryString(server.Requests.Single().Url.Query);
+        Assert.Equal("series." + Convert.ToBase64String("ser_1/x"u8.ToArray()), query["filter"]);
+        Assert.Equal("sequence", query["sort"]);
+    }
+
+    [Fact]
+    public async Task Every_page_of_series_is_fetched()
+    {
+        var server = new FakeServer(s =>
+        {
+            if (s.Url.AbsolutePath == "/login") return FakeServer.Json(FakeServer.LoginJson());
+            var page = System.Web.HttpUtility.ParseQueryString(s.Url.Query)["page"];
+            var name = page == "0" ? "A" : "B";
+            return FakeServer.Json($$"""{"results":[{"id":"{{name}}","name":"{{name}}"}],"total":2}""");
+        });
+        var t = new TestClient(server);
+        await t.Client.LoginAsync("https://abs.example.com", "claire", "pw");
+
+        Assert.Equal(["A", "B"], (await t.Client.AllSeriesAsync("lib1")).Select(s => s.Name));
+    }
+}

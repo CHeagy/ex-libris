@@ -40,13 +40,23 @@ public static class CoverLoader
         return node.Value.Art;
     }
 
-    public static Task<CoverArt?> GetAsync(string itemId)
+    public static Task<CoverArt?> GetAsync(string itemId) =>
+        Get(itemId, () => AppServices.Api.CoverAsync(itemId), backdrop: true);
+
+    /// <summary>Key in the caches for an author's photo.</summary>
+    public static string AuthorKey(string authorId) => "author-" + authorId;
+
+    /// <summary>An author's photo (always filled to a circle, so no backdrop is made).</summary>
+    public static Task<CoverArt?> GetAuthorAsync(string authorId) =>
+        Get(AuthorKey(authorId), () => AppServices.Api.AuthorImageAsync(authorId), backdrop: false);
+
+    private static Task<CoverArt?> Get(string key, Func<Task<byte[]?>> fetch, bool backdrop)
     {
-        if (Cached(itemId) is { } art) return Task.FromResult<CoverArt?>(art);
-        if (Missing.Contains(itemId)) return Task.FromResult<CoverArt?>(null);
-        if (InFlight.TryGetValue(itemId, out var running)) return running;
-        var task = LoadAsync(itemId);
-        InFlight[itemId] = task;
+        if (Cached(key) is { } art) return Task.FromResult<CoverArt?>(art);
+        if (Missing.Contains(key)) return Task.FromResult<CoverArt?>(null);
+        if (InFlight.TryGetValue(key, out var running)) return running;
+        var task = LoadAsync(key, fetch, backdrop);
+        InFlight[key] = task;
         return task;
     }
 
@@ -63,7 +73,7 @@ public static class CoverLoader
     private static string FileFor(string itemId) =>
         Path.Combine(AppPaths.CoverCacheFolder, string.Concat(itemId.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_')) + ".jpg");
 
-    private static async Task<CoverArt?> LoadAsync(string itemId)
+    private static async Task<CoverArt?> LoadAsync(string itemId, Func<Task<byte[]?>> fetch, bool backdrop)
     {
         try
         {
@@ -72,7 +82,7 @@ public static class CoverLoader
             if (bytes is null)
             {
                 await Downloads.WaitAsync();
-                try { bytes = await AppServices.Api.CoverAsync(itemId); }
+                try { bytes = await fetch(); }
                 finally { Downloads.Release(); }
                 if (bytes is null)
                 {
@@ -91,7 +101,7 @@ public static class CoverLoader
                 });
             }
 
-            var backdropBytes = await Task.Run(() => MakeBackdropAsync(bytes));
+            var backdropBytes = backdrop ? await Task.Run(() => MakeBackdropAsync(bytes)) : null;
             var art = new CoverArt(await ToBitmapAsync(bytes), backdropBytes is null ? null : await ToBitmapAsync(backdropBytes));
             Remember(itemId, art);
             return art;

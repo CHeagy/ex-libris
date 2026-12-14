@@ -105,7 +105,7 @@ public sealed partial class BooksPage : Page
         if (filter.IsActive)
         {
             FilterMenu.Items.Add(new MenuFlyoutSeparator());
-            var clear = new MenuFlyoutItem { Text = "Clear Filters", Icon = new FontIcon { Glyph = "" } };
+            var clear = new MenuFlyoutItem { Text = "Clear Filters", Icon = new FontIcon { Glyph = "\uE894" } };
             clear.Click += OnClearFilters;
             FilterMenu.Items.Add(clear);
         }
@@ -160,7 +160,7 @@ public sealed partial class BooksPage : Page
                 Children =
                 {
                     new TextBlock { Text = text },
-                    new FontIcon { Glyph = "", FontSize = 10 },
+                    new FontIcon { Glyph = "\uE711", FontSize = 10 },
                 },
             },
         };
