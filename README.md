@@ -80,11 +80,30 @@ With the app running in the iOS Simulator, choose **I/O → External Displays �
 
 ### Put it on your iPhone
 Plug in the phone, select it as the run destination, and press Run.
-Builds are signed with the paid developer account, so an installed build keeps working for a year (the free account's 7-day limit no longer applies). TestFlight is the other way to install it.
+Builds are signed with the paid developer account, so an installed build keeps working for a year (the free account's 7-day limit no longer applies). TestFlight is the other way to install it. The Mac app is installed from its download and then updates itself (see Release).
 
-### Release to TestFlight
-On the Mac, from the repository root, run `scripts/release.sh`. It archives the iPhone and Mac apps and uploads both to TestFlight. `--ios` or `--mac` releases just one, and `--dry-run` archives without uploading.
-It needs an App Store Connect API key. Put the `.p8` file in `~/.appstoreconnect/private_keys/` and set `ASC_KEY_ID` and `ASC_ISSUER_ID` in your shell profile (`scripts/release.sh --help` explains them). Each release needs a new commit, because the build number is the commit count. The script refuses to run with uncommitted changes, or if App Store Connect already has that build number.
+### Release
+On the Mac, from the repository root, run `scripts/release.sh --notes "What's new"`. `--ios` or `--mac` releases just one app, and `--dry-run` archives without uploading or notarizing.
+
+- **iPhone:** the script archives the app and uploads it to TestFlight.
+- **Mac:** the Mac app is a direct download that updates itself through [Sparkle](https://sparkle-project.org), not TestFlight. The script:
+  - signs it with the Developer ID Application certificate (it must be in the login keychain, not cloud-managed);
+  - has Apple notarize it;
+  - writes `ExLibris-<version>-<build>.zip` and a signed `appcast.xml` to `build/release/<build>/upload/mac/`. Your `--notes` text becomes the update's notes.
+
+  Upload both files into `updates/exlibris/mac/` on lyfa.in: the zip first, then `appcast.xml`. Installed copies check https://lyfa.in/updates/exlibris/mac/appcast.xml once a day, and at once with **Ex Libris → Check for Updates…** or **Settings → Updates**. Sparkle installs an update only if it is signed with the release key and with the same Developer ID.
+- **Mac release key:** an EdDSA key in this Mac's login keychain, under the account `exlibris`, made once with Sparkle's `generate_keys --account exlibris`. Its public half is `SUPublicEDKey` in `ExLibrisMac/Info.plist`. It is never in the repository. If it's lost, make a new one, put its public half in Info.plist, and install that release by hand once.
+
+The script needs an App Store Connect API key, which uploads to TestFlight and notarizes the Mac app:
+
+- Put the `.p8` file in `~/.appstoreconnect/private_keys/`.
+- Set `ASC_KEY_ID` and `ASC_ISSUER_ID` in your shell profile. `scripts/release.sh --help` explains them.
+
+Each release needs a new commit, because the build number is the commit count. The script refuses to run:
+
+- with uncommitted changes;
+- if App Store Connect already has that build number (for the iPhone);
+- if the published appcast already has it (for the Mac).
 
 ### CarPlay in your real car
 Apple has granted the CarPlay Audio entitlement, and every build (simulator, iPhone and TestFlight) includes it, so Ex Libris appears on the car's CarPlay screen.
