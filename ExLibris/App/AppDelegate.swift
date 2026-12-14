@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         _ = DownloadManager.shared
         _ = NetworkMonitor.shared
+        WatchBridge.shared.activate()
         return true
     }
 

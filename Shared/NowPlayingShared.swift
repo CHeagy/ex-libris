@@ -1,4 +1,6 @@
+#if os(iOS)
 import ActivityKit
+#endif
 import Foundation
 
 enum WidgetKinds {
@@ -59,6 +61,7 @@ struct NowPlayingSnapshot: Codable, Equatable {
     }
 }
 
+#if os(iOS)
 struct ListeningActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var chapter: String?
@@ -74,6 +77,7 @@ struct ListeningActivityAttributes: ActivityAttributes {
     var title: String
     var author: String
 }
+#endif
 
 extension Double {
     var widgetDuration: String {

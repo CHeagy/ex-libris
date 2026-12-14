@@ -243,11 +243,13 @@ extension PlayerManager {
 }
 
 struct SleepTimerItems: View {
+    static let minutes = [5, 10, 15, 30, 45, 60]
+
     @Environment(PlayerManager.self) private var player
 
     var body: some View {
         Button("Off") { player.setSleepTimer(minutes: nil) }
-        ForEach([5, 10, 15, 30, 45, 60], id: \.self) { m in
+        ForEach(Self.minutes, id: \.self) { m in
             Button("\(m) minutes") { player.setSleepTimer(minutes: m) }
         }
         if player.currentChapter != nil {

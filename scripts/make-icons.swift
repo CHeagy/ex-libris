@@ -56,6 +56,27 @@ func macIcon(_ art: CGImage, size: Int) -> CGImage {
     return ctx.makeImage()!
 }
 
+func watchIcon(_ art: CGImage, size: Int) -> CGImage {
+    let ctx = context(size, opaque: true)
+    ctx.interpolationQuality = .high
+    let column = art.cropping(to: CGRect(x: art.width / 100, y: 0, width: 1, height: art.height))!
+    ctx.draw(column, in: CGRect(x: 0, y: 0, width: size, height: size))
+    let inner = Int(Double(size) * 0.84)
+    let side = CGFloat(inner)
+    let gray = CGColorSpaceCreateDeviceGray()
+    let mask = CGContext(data: nil, width: inner, height: inner, bitsPerComponent: 8, bytesPerRow: 0,
+                         space: gray, bitmapInfo: CGImageAlphaInfo.none.rawValue)!
+    let fade = CGGradient(colorsSpace: gray, colors: [CGColor(gray: 1, alpha: 1), CGColor(gray: 0, alpha: 1)] as CFArray,
+                          locations: [0, 1])!
+    let centre = CGPoint(x: side / 2, y: side / 2)
+    mask.drawRadialGradient(fade, startCenter: centre, startRadius: side * 0.37, endCenter: centre, endRadius: side * 0.5,
+                            options: [.drawsBeforeStartLocation])
+    let rect = CGRect(x: CGFloat(size - inner) / 2, y: CGFloat(size - inner) / 2, width: side, height: side)
+    ctx.clip(to: rect, mask: mask.makeImage()!)
+    ctx.draw(art, in: rect)
+    return ctx.makeImage()!
+}
+
 func diagonal(_ light: CGImage, _ dark: CGImage, size: Int) -> CGImage {
     let ctx = context(size, opaque: true)
     ctx.interpolationQuality = .high
@@ -102,6 +123,18 @@ let macDir = assets.appendingPathComponent("AppIconMac.appiconset")
 for size in [16, 32, 64, 128, 256, 512, 1024] {
     write(macIcon(light, size: size), to: macDir.appendingPathComponent("mac-\(size).png"))
 }
+
+let watchDir = root.appendingPathComponent("ExLibrisWatch/Assets.xcassets/AppIcon.appiconset")
+write(watchIcon(light, size: 1024), to: watchDir.appendingPathComponent("icon-1024.png"))
+writeJSON("""
+{
+  "images" : [
+    { "filename" : "icon-1024.png", "idiom" : "universal", "platform" : "watchos", "size" : "1024x1024" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 }
+}
+
+""", to: watchDir.appendingPathComponent("Contents.json"))
 
 func imageSet(_ name: String, _ image: CGImage) {
     let dir = assets.appendingPathComponent("\(name).imageset")
