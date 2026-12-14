@@ -1,7 +1,6 @@
 #if os(macOS)
 import SwiftUI
 
-/// Bottom of the sidebar: who's signed in. Click for a panel with account options.
 struct MacAccountButton: View {
     @Environment(AppModel.self) private var model
     @State private var showPanel = false
@@ -97,7 +96,6 @@ private struct AccountPanel: View {
     }
 }
 
-/// A full-width row that highlights on hover, like a menu item.
 private struct PanelRow: View {
     let title: String
     let systemImage: String
@@ -125,7 +123,6 @@ private struct PanelRow: View {
     }
 }
 
-/// The Administration window: libraries, users, listening sessions and backups.
 struct MacAdminView: View {
     @Environment(AppModel.self) private var model
     @State private var section: AdminSection? = .libraries

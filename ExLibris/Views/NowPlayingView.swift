@@ -57,7 +57,6 @@ struct NowPlayingView: View {
                     }
 
                 VStack(spacing: 4) {
-                    // Tap the title or author to open their page.
                     Button { router.showFromPlayer(.item(current.itemId)) } label: {
                         Text(player.title).font(.title3.bold()).multilineTextAlignment(.center).lineLimit(2)
                     }
@@ -216,7 +215,6 @@ struct SleepTimerLabel: View {
     }
 }
 
-/// AirPlay / Bluetooth output picker.
 #if os(iOS)
 struct RoutePicker: UIViewRepresentable {
     func makeUIView(context: Context) -> AVRoutePickerView {
@@ -238,14 +236,12 @@ struct RoutePicker: NSViewRepresentable {
 #endif
 
 extension PlayerManager {
-    /// The scrubber covers the current chapter when there are chapters, otherwise the whole item.
     var scrubRange: ClosedRange<Double> {
         if let c = currentChapter, c.end > c.start { return c.start...c.end }
         return 0...max(duration, 1)
     }
 }
 
-/// Sleep timer choices, shared by the Now Playing screen, the Mac player bar and the Controls menu.
 struct SleepTimerItems: View {
     @Environment(PlayerManager.self) private var player
 

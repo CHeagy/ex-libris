@@ -1,13 +1,10 @@
 import SwiftUI
 
 extension Notification.Name {
-    /// A book's details or cover were edited; `object` is its item ID.
     static let exLibrisItemChanged = Notification.Name("exLibrisItemChanged")
-    /// A book's cover was fetched again after a change elsewhere; `object` is its item ID.
     static let exLibrisCoverChanged = Notification.Name("exLibrisCoverChanged")
 }
 
-/// Loads and caches cover art and author photos (the image endpoints need the auth header, so AsyncImage won't do).
 @MainActor
 final class ImageCache {
     static let shared = ImageCache()
@@ -22,7 +19,6 @@ final class ImageCache {
 
     func cached(itemId: String) -> PlatformImage? { memory.object(forKey: itemId as NSString) }
 
-    /// The soft backdrop for a cover that isn't square (see `tinyCopy`), made once per picture.
     func backdrop(itemId: String, for image: PlatformImage) -> PlatformImage? {
         let key = "backdrop-\(itemId)-\(ObjectIdentifier(image).hashValue)" as NSString
         if let made = memory.object(forKey: key) { return made }
@@ -31,14 +27,11 @@ final class ImageCache {
         return made
     }
 
-    /// The cover as uploaded, for viewing full screen. Not saved.
     func fullCover(itemId: String) async -> PlatformImage? {
         guard let data = try? await APIClient.shared.data("GET", "api/items/\(itemId)/cover") else { return nil }
         return PlatformImage(data: data)
     }
 
-    /// After a book's cover was changed: fetches the new one and replaces every saved copy, including
-    /// a download's own (so it shows offline too). Keeps the old copies if the new one can't be fetched.
     func refreshCover(itemId: String) async {
         guard let data = try? await APIClient.shared.data("GET", "api/items/\(itemId)/cover",
                                                           query: ["width": "600", "format": "jpeg"]),
@@ -51,8 +44,6 @@ final class ImageCache {
         memory.setObject(image, forKey: itemId as NSString)
     }
 
-    /// A book changed on the server (perhaps its cover). If its cover has been shown since launch,
-    /// fetch it again so it's current where it's on screen.
     func refreshCoverIfShown(itemId: String) async {
         guard memory.object(forKey: itemId as NSString) != nil else { return }
         await refreshCover(itemId: itemId)
@@ -60,7 +51,6 @@ final class ImageCache {
     }
 
     func cover(itemId: String) async -> PlatformImage? {
-        // Downloaded items keep their cover with the download, which iOS never purges.
         await image(key: itemId, path: "api/items/\(itemId)/cover",
                     localFallback: DownloadManager.coverURL(itemId: itemId))
     }
@@ -125,7 +115,6 @@ struct CoverView: View {
 struct AuthorPhoto: View {
     let authorId: String
     let name: String
-    /// False when the server has no photo, which skips the request and shows initials.
     var hasImage = true
     @State private var image: PlatformImage?
 

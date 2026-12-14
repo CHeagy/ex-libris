@@ -1,12 +1,7 @@
 import Foundation
 
-// Editing a book's details and cover, and Match (looking a book up on Audible, Google Books and
-// other providers through the server). Shapes follow Audiobookshelf 2.38. The server checks the
-// account's "update" permission for edits and "upload" for covers.
-
 // MARK: - Edits
 
-/// Everything the edit form changes, sent as one PATCH to `api/items/:id/media`.
 struct BookEdit: Encodable {
     var title: String
     var subtitle: String
@@ -33,12 +28,10 @@ struct BookEdit: Encodable {
         func encode(to encoder: Encoder) throws {
             var c = encoder.container(keyedBy: CodingKeys.self)
             try c.encode(name.trimmed, forKey: .name)
-            // The server stores no sequence as null.
             if sequence.trimmed.isEmpty { try c.encodeNil(forKey: .sequence) } else { try c.encode(sequence.trimmed, forKey: .sequence) }
         }
     }
 
-    /// The form's starting values, from an expanded item.
     init(_ item: LibraryItem) {
         let meta = item.media.metadata
         title = meta.title ?? ""
@@ -58,7 +51,6 @@ struct BookEdit: Encodable {
         abridged = meta.abridged ?? false
     }
 
-    /// "A, B" → ["A", "B"], dropping blanks and repeats.
     static func split(_ text: String) -> [String] {
         var seen = Set<String>()
         return text.split(separator: ",").map { String($0).trimmed }
@@ -76,7 +68,6 @@ struct BookEdit: Encodable {
         var root = encoder.container(keyedBy: Keys.self)
         try root.encode(tags.map(\.trimmed).filter { !$0.isEmpty }, forKey: .tags)
         var m = root.nestedContainer(keyedBy: Keys.self, forKey: .metadata)
-        // Blank text fields are sent as null, which clears them on the server.
         for (key, value) in [(Keys.title, title), (.subtitle, subtitle), (.publishedYear, publishedYear),
                              (.publisher, publisher), (.description, description), (.isbn, isbn),
                              (.asin, asin), (.language, language)] {
@@ -93,8 +84,6 @@ struct BookEdit: Encodable {
 
 // MARK: - Match results
 
-/// One book a provider found. Providers fill in different fields, and a few send lists as text, so
-/// everything is optional and lenient.
 struct BookMatch: Decodable, Identifiable, Hashable {
     let id = UUID()
     let title: String?
@@ -146,7 +135,6 @@ struct BookMatch: Decodable, Identifiable, Hashable {
     func hash(into h: inout Hasher) { h.combine(id) }
 }
 
-/// A list sent as `["A", "B"]` or as `"A, B"`.
 struct TextList: Decodable, Hashable {
     let items: [String]
     init(from decoder: Decoder) throws {
@@ -159,7 +147,6 @@ struct TextList: Decodable, Hashable {
     }
 }
 
-/// Series sent as `[{series, sequence}]` or as a name.
 struct MatchSeries: Decodable, Hashable {
     let items: [BookEdit.SeriesEntry]
     private struct Entry: Decodable { let series: String?; let sequence: FlexibleString? }
@@ -201,12 +188,10 @@ extension APIClient {
         try await send("PATCH", "api/items/\(id)/media", body: edit)
     }
 
-    /// The server downloads the picture at `url` and makes it the cover.
     func setCover(itemId: String, url: String) async throws {
         try await send("POST", "api/items/\(itemId)/cover", body: CoverURLBody(url: url))
     }
 
-    /// Providers for Match (books) and for cover search, as the server names them.
     func matchProviders() async throws -> (books: [MatchProvider], covers: [MatchProvider]) {
         let response: ProvidersResponse = try await get("api/search/providers", cached: false)
         return (response.providers.books?.elements ?? [], response.providers.booksCovers?.elements ?? [])

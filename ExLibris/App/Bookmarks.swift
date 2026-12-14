@@ -5,15 +5,10 @@ extension Notification.Name {
     static let exLibrisBookmarksChanged = Notification.Name("exLibrisBookmarksChanged")
 }
 
-/// A saved moment in a book. Stored on the server with the user's account, so bookmarks made here
-/// show up in the Audiobookshelf web player and other apps too. Podcast episodes can't have them:
-/// the server keys bookmarks by item and time only.
 struct Bookmark: Codable, Identifiable, Hashable {
     let libraryItemId: String
     var title: String
-    /// Seconds from the start of the book.
     let time: Double
-    /// Milliseconds since 1970.
     var createdAt: Double?
 
     var id: String { "\(libraryItemId)@\(time)" }
@@ -33,7 +28,6 @@ struct Bookmark: Codable, Identifiable, Hashable {
         createdAt = try c.decodeIfPresent(Double.self, forKey: .createdAt)
     }
 
-    /// The time as the server expects it in a URL: whole seconds without a trailing ".0".
     var timeParameter: String {
         time == time.rounded() ? String(Int(time)) : String(time)
     }
@@ -62,8 +56,6 @@ extension APIClient {
 
 // MARK: - Store
 
-/// All of the user's bookmarks. Changes show at once and are sent to the server in order;
-/// made offline (in the car, say), they wait on the device until the server can be reached.
 @MainActor
 @Observable
 final class BookmarkStore {
@@ -75,9 +67,7 @@ final class BookmarkStore {
         case delete(itemId: String, timeParameter: String)
     }
 
-    /// The server's bookmarks with changes not yet sent laid over them.
     private(set) var all: [Bookmark] = []
-    /// The bookmark just added, for a brief confirmation. Cleared by whoever shows it.
     var justAdded: Bookmark?
 
     @ObservationIgnored private var server: [Bookmark] = []
@@ -101,12 +91,10 @@ final class BookmarkStore {
         rebuild()
     }
 
-    /// A book's bookmarks, in listening order.
     func bookmarks(itemId: String) -> [Bookmark] {
         all.filter { $0.libraryItemId == itemId }.sorted { $0.time < $1.time }
     }
 
-    /// Whether the player can bookmark what's loaded: books only, not podcast episodes.
     static var canBookmarkCurrent: Bool {
         guard let current = PlayerManager.shared.current else { return false }
         return current.episodeId == nil
@@ -114,7 +102,6 @@ final class BookmarkStore {
 
     // MARK: Changes
 
-    /// Bookmarks the player's position, named after the chapter.
     @discardableResult
     func addAtCurrentPosition() -> Bookmark? {
         let player = PlayerManager.shared
@@ -128,7 +115,6 @@ final class BookmarkStore {
         return bookmark
     }
 
-    /// Adds a bookmark at a whole second. Returns the existing one if there's already a bookmark there.
     @discardableResult
     func add(itemId: String, time: Double, title: String) -> Bookmark {
         let time = max(0, time.rounded(.down))
@@ -160,15 +146,12 @@ final class BookmarkStore {
 
     // MARK: Server
 
-    /// Takes the bookmarks from the server's copy of the account (`/api/me`).
     func applyServer(_ bookmarks: [Bookmark]) {
         server = bookmarks
         rebuild()
         save()
     }
 
-    /// Sends waiting changes to the server, oldest first. Stops at the first one that fails
-    /// to reach it, and drops any the server refuses (a bookmark deleted elsewhere, say).
     func flush() async {
         guard !isFlushing, !queue.isEmpty, AppModel.shared.isSignedIn else { return }
         isFlushing = true
@@ -182,11 +165,9 @@ final class BookmarkStore {
                 case .delete(let itemId, let time): try await api.deleteBookmark(itemId: itemId, timeParameter: time)
                 }
             } catch APIError.http(let status, _) where (400..<500).contains(status) && status != 401 {
-                // Refused: skip it rather than retrying forever.
             } catch {
-                break // offline or the server is down; try again later
+                break
             }
-            // Signing out while the request was in flight clears the queue.
             guard !queue.isEmpty else { return }
             queue.removeFirst()
             server = Self.applying([change], to: server)

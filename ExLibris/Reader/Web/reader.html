@@ -1,13 +1,4 @@
 <!DOCTYPE html>
-<!--
-  The EPUB reader, shown in a web view by EpubReaderView.swift. The app serves this page, the two
-  libraries next to it and the book itself from its own exlibris-reader:// address, so nothing is
-  fetched from the network (the content policy below also blocks it, so a book can't load remote
-  images or scripts). Book scripts are never run.
-
-  The app calls window.reader.open({...}) and the other functions at the bottom; the page reports
-  back through window.webkit.messageHandlers.reader.
--->
 <html>
 <head>
 <meta charset="utf-8">
@@ -35,7 +26,7 @@
   "use strict";
 
   function post(message) {
-    try { window.webkit.messageHandlers.reader.postMessage(message); } catch (e) { /* not in the app */ }
+    try { window.webkit.messageHandlers.reader.postMessage(message); } catch (e) {}
   }
 
   var themes = {
@@ -58,7 +49,6 @@
     return out;
   }
 
-  /** The table-of-contents entry for a section, matching on the file part of its address. */
   function chapterFor(href) {
     if (!href) return null;
     var file = href.split("#")[0];
@@ -96,7 +86,6 @@
     else if (e.key === "ArrowLeft" || e.key === "PageUp" || (e.key === " " && e.shiftKey)) { e.preventDefault(); prev(); }
   }
 
-  /** Swipes and taps inside a chapter: swipe or tap the edges to turn the page, tap the middle for the controls. */
   function addGestures(contents) {
     var doc = contents.document;
     var startX = 0, startY = 0;
@@ -117,7 +106,7 @@
       if (link) {
         var href = link.getAttribute("href") || "";
         if (/^(https?:|mailto:)/i.test(href)) { e.preventDefault(); post({ type: "openLink", href: href }); }
-        return; // links inside the book are handled by epub.js
+        return;
       }
       var selection = doc.getSelection && doc.getSelection();
       if (selection && String(selection).length) return;
@@ -166,7 +155,6 @@
       setFontSize(options.fontSize || 100);
       rendition.hooks.content.register(addGestures);
       rendition.on("relocated", report);
-      // Key presses inside a chapter are caught in addGestures; these are the ones outside it.
       document.addEventListener("keydown", onKey);
 
       book.loaded.navigation.then(function (nav) {
@@ -178,12 +166,10 @@
       try {
         await rendition.display(options.location || undefined);
       } catch (e) {
-        await rendition.display(); // a saved position from another copy of the book: start at the beginning
+        await rendition.display();
       }
       post({ type: "ready" });
 
-      // Locations (for the percentage) take a while to work out on a long book, so they're saved by
-      // the app and handed back next time.
       await book.ready;
       if (options.locations) {
         book.locations.load(options.locations);
@@ -194,7 +180,6 @@
       locationsReady = true;
       report();
     } catch (e) {
-      // Only a book that can't be opened ends up here; the app shows the message instead of the page.
       post({ type: "error", message: String((e && e.message) || e) });
     }
   }

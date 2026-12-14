@@ -1,14 +1,11 @@
 #if os(macOS)
 import SwiftUI
 
-/// A sidebar row: Home, or one way of browsing the library.
 enum SidebarItem: Hashable {
     case home
     case library(LibraryKind)
 }
 
-/// The Mac window: a sidebar with Home and the library's Books, Series, Authors and Playlists,
-/// and the player along the bottom of the whole window.
 struct MacMainView: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayerManager.self) private var player
@@ -17,8 +14,6 @@ struct MacMainView: View {
     var body: some View {
         @Bindable var model = model
         @Bindable var router = router
-        // The player bar sits below the split view, not inside its detail column: opening a page
-        // replaces the whole detail column on the Mac, which took a bar placed there with it.
         VStack(spacing: 0) {
             NavigationSplitView {
                 List(selection: Binding<SidebarItem?>(

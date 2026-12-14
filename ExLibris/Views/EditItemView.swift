@@ -1,22 +1,16 @@
 import SwiftUI
 
-/// Edits a book's details on the server: title, people, series, genres and tags, publishing details,
-/// description and cover. Match fills the form from a provider (Audible, Google Books...) for you to
-/// check before saving. Shown from a book's page to accounts the server lets edit.
 struct EditItemView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) private var model
     let item: LibraryItem
-    /// Called after a save, so the book's page reloads.
     var onSaved: () -> Void = {}
 
     @State private var edit: BookEdit
-    // Lists are typed as "A, B" and split when saving, so a comma can be typed mid-entry.
     @State private var authors: String
     @State private var narrators: String
     @State private var genres: String
     @State private var tags: String
-    /// A new cover picked from a search or Match, set on the server when saving.
     @State private var newCoverURL: String?
     @State private var showMatch = false
     @State private var showCovers = false
@@ -54,7 +48,7 @@ struct EditItemView: View {
                         .buttonStyle(.borderless)
                     }
                     if let matchedFrom {
-                        Text("Filled in from \(matchedFrom). Check the details, then tap Save.")
+                        Text("Filled in from \(matchedFrom).")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
@@ -85,7 +79,7 @@ struct EditItemView: View {
                 } header: {
                     Text("Series")
                 } footer: {
-                    Text("The number is the book's place in the series, like 1 or 2.5. Swipe to remove a series.")
+                    Text("Swipe to remove a series.")
                 }
 
                 Section("Genres and tags") {
@@ -165,7 +159,6 @@ struct EditItemView: View {
         }
     }
 
-    /// Fills the form with what the provider found, leaving fields it had nothing for as they are.
     private func apply(_ match: BookMatch, from provider: String) {
         if let v = match.title { edit.title = v }
         if let v = match.subtitle { edit.subtitle = v }
@@ -210,11 +203,9 @@ struct EditItemView: View {
             }
         }
         NotificationCenter.default.post(name: .exLibrisItemChanged, object: item.id)
-        // Home and the library grids reload on this, so they show the new title and cover.
         NotificationCenter.default.post(name: .exLibrisProgressChanged, object: nil)
         onSaved()
         if let coverError {
-            // The details are saved; stay open so the cover can be tried again or dropped.
             newCoverURL = nil
             error = "The details were saved, but the cover couldn't be changed: \(coverError.localizedDescription)"
             return
@@ -225,7 +216,6 @@ struct EditItemView: View {
 
 // MARK: - Match
 
-/// Searches a provider for the book and lists what it found. Choosing one fills in the edit form.
 private struct MatchView: View {
     @Environment(\.dismiss) private var dismiss
     let itemId: String
@@ -354,8 +344,6 @@ private struct MatchRow: View {
 
 // MARK: - Cover search
 
-/// Covers the server finds for the book, or a picture's web address. Choosing one shows it in the
-/// edit form; it's set when you save.
 private struct CoverSearchView: View {
     @Environment(\.dismiss) private var dismiss
     @State var title: String

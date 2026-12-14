@@ -5,7 +5,6 @@ import UIKit
 import AppKit
 #endif
 
-/// The user's light/dark preference. "System" follows the iPhone's setting.
 enum AppAppearance: String, CaseIterable, Identifiable {
     case system, light, dark
 
@@ -33,9 +32,6 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         AppAppearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .system
     }
 
-    /// Applied at the window level (rather than SwiftUI's preferredColorScheme) so sheets
-    /// follow along and switching back to "System" takes effect immediately.
-    /// CarPlay always follows the car's own day/night setting.
     @MainActor
     func apply() {
         #if os(macOS)

@@ -1,8 +1,5 @@
 import SwiftUI
 
-// Server administration, for admin and root accounts. The same screens appear in the
-// Mac's Administration window and under Settings → Administration on the iPhone.
-
 enum AdminSection: String, CaseIterable, Identifiable, Hashable {
     case libraries, users, sessions, backups
 
@@ -37,7 +34,6 @@ enum AdminSection: String, CaseIterable, Identifiable, Hashable {
     }
 }
 
-/// The iPhone's Administration screen: a list of the four sections.
 struct AdminHomeView: View {
     var body: some View {
         List(AdminSection.allCases) { section in
@@ -48,8 +44,6 @@ struct AdminHomeView: View {
 }
 
 extension View {
-    /// An explanation under an admin list. The Mac shows it in a bar below the list, because list
-    /// section footers there are cut to one line; the iPhone uses the list's own footer instead.
     @ViewBuilder
     func adminNote(_ text: String) -> some View {
         #if os(macOS)
@@ -67,7 +61,6 @@ extension View {
         #endif
     }
 
-    /// Shows `message` as an alert and clears it when dismissed.
     func errorAlert(_ message: Binding<String?>) -> some View {
         alert("Something went wrong", isPresented: Binding(
             get: { message.wrappedValue != nil },
@@ -120,12 +113,12 @@ struct AdminLibrariesView: View {
                 }
             } footer: {
                 #if os(iOS)
-                Text("Scan looks for new, changed and removed files. New books show up once the server finishes, usually within a few minutes. Force Re-scan re-reads every book's details, which is slower.")
+                Text("Force Re-scan re-reads every book's details and is slower.")
                 #endif
             }
         }
         .navigationTitle("Libraries")
-        .adminNote("Scan looks for new, changed and removed files. New books show up once the server finishes, usually within a few minutes. Force Re-scan re-reads every book's details, which is slower.")
+        .adminNote("Force Re-scan re-reads every book's details and is slower.")
         .errorAlert($error)
     }
 
@@ -135,7 +128,7 @@ struct AdminLibrariesView: View {
             started.insert(library.id)
             try? await Task.sleep(for: .seconds(8))
             started.remove(library.id)
-            NotificationCenter.default.post(name: .exLibrisProgressChanged, object: nil) // refreshes Home
+            NotificationCenter.default.post(name: .exLibrisProgressChanged, object: nil)
         } catch {
             self.error = error.localizedDescription
         }
@@ -211,7 +204,6 @@ private struct UserRow: View {
     }
 }
 
-/// Creates a user (`user == nil`) or edits one.
 struct UserEditorView: View {
     let user: AdminUser?
     @Environment(AppModel.self) private var model
@@ -267,8 +259,8 @@ struct UserEditorView: View {
                     Text("Password")
                 } footer: {
                     if !isNew {
-                        Text(isSelf ? "Leave blank to keep the current password. Changing it here signs you out everywhere, so use Change Password for your own account instead."
-                                    : "Leave blank to keep the current password. Setting one signs this user out on all their devices.")
+                        Text(isSelf ? "Leave blank to keep the current password. Changing it signs you out everywhere."
+                                    : "Leave blank to keep the current password.")
                     }
                 }
 
@@ -282,7 +274,7 @@ struct UserEditorView: View {
                     } header: {
                         Text("Permissions")
                     } footer: {
-                        Text("Limits on which libraries or tags someone can see are set in the Audiobookshelf web app.")
+                        Text("Library and tag limits are set in the web app.")
                     }
                 }
 
@@ -313,7 +305,7 @@ struct UserEditorView: View {
             .confirmationDialog("Delete \(user?.username ?? "this user")?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete User", role: .destructive) { Task { await delete() } }
             } message: {
-                Text("Their progress, bookmarks and playlists are removed. This can't be undone.")
+                Text("Their progress, bookmarks and playlists are deleted. This can't be undone.")
             }
         }
         .onAppear(perform: fill)
@@ -334,7 +326,6 @@ struct UserEditorView: View {
         explicitContent = user.permissions?.accessExplicitContent ?? false
     }
 
-    /// The server's defaults for each account type.
     private func applyDefaults(for type: String) {
         let admin = type == "admin"
         canDownload = true
@@ -426,7 +417,7 @@ struct AdminSessionsView: View {
                 if total > 0 { Text("\(total) sessions, newest first") }
             } footer: {
                 #if os(iOS)
-                Text("Deleting a session removes its time from listening stats. It doesn't change anyone's progress in a book.")
+                Text("Deleting a session removes its time from stats. Progress isn't changed.")
                 #endif
             }
             if isLoading && !sessions.isEmpty {
@@ -438,7 +429,7 @@ struct AdminSessionsView: View {
             else if !isLoading && sessions.isEmpty { ContentUnavailableView("No Listening Sessions", systemImage: "clock") }
         }
         .navigationTitle("Listening Sessions")
-        .adminNote("Deleting a session removes its time from listening stats. It doesn't change anyone's progress in a book.")
+        .adminNote("Deleting a session removes its time from stats. Progress isn't changed.")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
@@ -473,7 +464,6 @@ struct AdminSessionsView: View {
                             isPresented: Binding(get: { !pendingDelete.isEmpty }, set: { if !$0 { pendingDelete = [] } }),
                             titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
-                // Read the ids now: closing the dialog clears pendingDelete before the task runs.
                 let ids = pendingDelete
                 Task { await delete(ids) }
             }
@@ -528,7 +518,6 @@ private struct SessionRow: View {
                 Text([session.user?.username, session.deviceDescription].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 if let start = session.startTime, let end = session.currentTime {
-                    // Where in the book it began and ended: shows a session that moved someone backwards.
                     Text("\(start.clock) → \(end.clock)")
                         .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
@@ -579,7 +568,7 @@ struct AdminBackupsView: View {
                 }
             } footer: {
                 #if os(iOS)
-                Text("Backups hold the server's database: users, progress, library details and settings, but not the audio files. To restore or download one, use the Audiobookshelf web app (Settings → Backups).")
+                Text("Backups contain the server's database, not audio files. Restore them in the web app.")
                 #endif
             }
         }
@@ -588,7 +577,7 @@ struct AdminBackupsView: View {
             else if !isLoading && backups.isEmpty { ContentUnavailableView("No Backups", systemImage: "archivebox") }
         }
         .navigationTitle("Backups")
-        .adminNote("Backups hold the server's database: users, progress, library details and settings, but not the audio files. To restore or download one, use the Audiobookshelf web app (Settings → Backups).")
+        .adminNote("Backups contain the server's database, not audio files. Restore them in the web app.")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if isBackingUp {

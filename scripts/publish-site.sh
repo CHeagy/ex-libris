@@ -1,10 +1,6 @@
 #!/bin/bash
-# Publishes the download page (site/exlibris/) to https://lyfa.in/exlibris/ with scp.
-# The page reads the newest Mac and Windows versions from the update files when it loads,
-# so it only needs publishing again when the page itself changes.
-#
-#   export EXLIBRIS_UPDATES_HOST=…   the server's ssh address, e.g. you@lyfa.in
-#   export EXLIBRIS_SITE_DIR=…       optional; defaults to /var/www/lyfa.in/exlibris
+# Usage: scripts/publish-site.sh
+# Environment: EXLIBRIS_UPDATES_HOST (required), EXLIBRIS_SITE_DIR
 
 set -euo pipefail
 cd "$(dirname "$0")/.."

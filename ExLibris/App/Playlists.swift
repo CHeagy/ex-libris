@@ -2,9 +2,6 @@ import Foundation
 import Observation
 import SwiftUI
 
-/// Your playlists in the selected library, shared by the Lists screen, playlist pages and the
-/// "Add to Playlist" menu. Playlists are your own (unlike collections), so any account can edit them.
-/// In a book library they hold books; in a podcast library, episodes.
 @MainActor
 @Observable
 final class PlaylistsModel {
@@ -13,7 +10,6 @@ final class PlaylistsModel {
     private(set) var playlists: [Playlist] = []
     private(set) var loaded = false
     private(set) var error: String?
-    /// Set to ask for a name for a new playlist that starts with this item.
     var pendingNewPlaylistItem: PlaylistItemRef?
 
     @ObservationIgnored private var libraryId: String?
@@ -46,7 +42,6 @@ final class PlaylistsModel {
         playlist.entries.contains { $0.ref == item }
     }
 
-    /// Adds the item, or takes it out if it's already there.
     func toggle(_ playlist: Playlist, _ item: PlaylistItemRef) async {
         if contains(playlist, item) {
             await remove(item, from: playlist.id)
@@ -57,7 +52,6 @@ final class PlaylistsModel {
         await load()
     }
 
-    /// Taking out the last item deletes the playlist (the server does that).
     func remove(_ item: PlaylistItemRef, from playlistId: String) async {
         do { try await APIClient.shared.removeFromPlaylist(playlistId, item) }
         catch { report("Couldn't change the playlist", error) }
@@ -80,7 +74,6 @@ final class PlaylistsModel {
         await load()
     }
 
-    /// `items` is the whole playlist in its new order.
     func reorder(_ id: String, items: [PlaylistItemRef]) async {
         do { try await APIClient.shared.reorderPlaylist(id, items: items) }
         catch { report("Couldn't reorder the playlist", error) }
@@ -105,8 +98,6 @@ final class PlaylistsModel {
     }
 }
 
-/// "Add to Playlist" in a book's or episode's menu: each playlist with a checkmark if the item is in
-/// it (choose it again to take it out), and New Playlist.
 struct AddToPlaylistMenu: View {
     @Environment(PlaylistsModel.self) private var playlists
     let item: PlaylistItemRef
@@ -138,7 +129,6 @@ struct AddToPlaylistMenu: View {
 }
 
 extension View {
-    /// Asks for the name of a new playlist. Attach once near the top of each window.
     func newPlaylistPrompt() -> some View {
         modifier(NewPlaylistPrompt())
     }

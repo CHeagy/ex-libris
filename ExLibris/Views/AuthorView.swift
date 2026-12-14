@@ -59,7 +59,6 @@ struct AuthorView: View {
     }
 }
 
-/// Opens a book's author directly, or lets you pick when the book has several.
 struct AuthorsOfItemView: View {
     let itemId: String
     @State private var authors: [AuthorRef]?

@@ -3,9 +3,6 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-/// The Lock Screen banner and Dynamic Island while a book plays. While playing, the progress bar
-/// and the time left run on their own from the chapter's start and end times; paused, they show
-/// fixed values and a play button.
 struct ListeningLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ListeningActivityAttributes.self) { context in
@@ -101,7 +98,6 @@ private struct LockScreenView: View {
     }
 }
 
-/// Progress through the chapter (or the whole book when it has no chapters).
 private struct ChapterProgress: View {
     let state: ListeningActivityAttributes.ContentState
 
@@ -129,7 +125,6 @@ private struct TimeLeft: View {
         let label = state.chapter == nil ? "left" : "left in chapter"
         if state.isPlaying, state.chapterEnd > Date() {
             HStack(spacing: 3) {
-                // A timer text takes all the width it's offered, so give it just enough.
                 Text(timerInterval: Date()...state.chapterEnd, countsDown: true)
                     .frame(width: timerWidth(until: state.chapterEnd), alignment: .leading)
                 Text(label)
@@ -140,7 +135,6 @@ private struct TimeLeft: View {
     }
 }
 
-/// Room for "mm:ss", or "h:mm:ss" when there's an hour or more to go.
 private func timerWidth(until end: Date) -> CGFloat {
     end.timeIntervalSinceNow >= 3600 ? 50 : 36
 }

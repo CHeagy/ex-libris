@@ -1,11 +1,6 @@
 import AppIntents
 import Foundation
 
-// Siri and Shortcuts actions. Both are audio-playback intents, so they can start
-// playing without opening the app: from Siri in the car, the lock screen, or a
-// Shortcuts automation such as "when CarPlay connects".
-
-/// "Hey Siri, resume my book in Ex Libris"
 struct ResumeListeningIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Resume Listening"
     static let description = IntentDescription("Continues the book or episode you were last listening to.")
@@ -28,7 +23,6 @@ struct ResumeListeningIntent: AudioPlaybackIntent {
     }
 }
 
-/// "Hey Siri, play Dragondrums in Ex Libris"
 struct PlayBookIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play Book"
     static let description = IntentDescription("Plays a book from your library, picking up where you left off.")
@@ -125,7 +119,7 @@ struct BookQuery: EntityStringQuery {
             if let item = try? await APIClient.shared.item(id) {
                 result.append(BookEntity(item))
             } else if let record = DownloadManager.shared.record(itemId: id) {
-                result.append(BookEntity(id: id, title: record.title, author: record.author)) // offline
+                result.append(BookEntity(id: id, title: record.title, author: record.author))
             }
         }
         return result
@@ -142,7 +136,6 @@ struct BookQuery: EntityStringQuery {
         return books + downloaded.filter { d in !books.contains { $0.id == d.id } }
     }
 
-    /// What Siri listens for by name: books in progress and books on the phone.
     @MainActor
     func suggestedEntities() async throws -> [BookEntity] {
         var books = AppModel.shared.continueListening((try? await APIClient.shared.itemsInProgress()) ?? [])
@@ -158,8 +151,6 @@ struct BookQuery: EntityStringQuery {
 // MARK: - Most recent listening
 
 enum RecentListening {
-    /// The newest unfinished position, from the server or saved on the phone. With no
-    /// connection, only downloaded items count, since nothing else can play.
     @MainActor
     static func mostRecent() async -> (itemId: String, episodeId: String?)? {
         await AppModel.shared.refreshProgress()

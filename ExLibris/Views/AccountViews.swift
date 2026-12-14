@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Round badge with the user's first initial, used on the Mac account button and in admin lists.
 struct AccountAvatar: View {
     let name: String
     var size: CGFloat = 28
@@ -17,7 +16,6 @@ struct AccountAvatar: View {
     }
 }
 
-/// Changes the signed-in user's own password. Shown as a sheet.
 struct ChangePasswordView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -62,7 +60,7 @@ struct ChangePasswordView: View {
                     if let message = error ?? problem {
                         Text(message).foregroundStyle(.red)
                     } else {
-                        Text("Other devices signed in to this account will need to sign in again with the new password.")
+                        Text("Other devices will need to sign in again.")
                     }
                 }
             }
@@ -81,8 +79,6 @@ struct ChangePasswordView: View {
             }
             .alert("Password changed", isPresented: $done) {
                 Button("OK") { dismiss() }
-            } message: {
-                Text("Use your new password next time you sign in on another device.")
             }
         }
         #if os(macOS)

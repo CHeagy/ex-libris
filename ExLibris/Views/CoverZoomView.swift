@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// A cover in a square: filling it when the cover is square (or nearly), otherwise shown whole
-/// over a blurred wash of its own colours, as the Audiobookshelf web app does.
 struct CoverImage: View {
     let itemId: String
     let image: PlatformImage
@@ -12,8 +10,6 @@ struct CoverImage: View {
         if abs(ratio - 1) < 0.04 {
             Image(platformImage: image).resizable().scaledToFill()
         } else {
-            // Sized by the square it's given (Color.clear), not by the backdrop: a filled image
-            // in a ZStack would grow the stack past the square and the cover would be cropped.
             Color.clear
                 .overlay {
                     if let backdrop = ImageCache.shared.backdrop(itemId: itemId, for: image) {
@@ -33,8 +29,6 @@ struct CoverImage: View {
     }
 }
 
-/// A book's cover full screen: pinch or double-tap to zoom, drag to look around, and tap Done (or
-/// swipe down when not zoomed in) to close. Shows the saved cover at once, then the full-size one.
 struct CoverZoomView: View {
     let itemId: String
     @Environment(\.dismiss) private var dismiss
@@ -98,7 +92,6 @@ struct CoverZoomView: View {
                     offset = CGSize(width: lastOffset.width + value.translation.width,
                                     height: lastOffset.height + value.translation.height)
                 } else {
-                    // Not zoomed in: follows a downward swipe, which closes it.
                     offset = CGSize(width: 0, height: max(0, value.translation.height))
                 }
             }

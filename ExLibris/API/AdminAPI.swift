@@ -1,8 +1,5 @@
 import Foundation
 
-// Server administration (admin and root accounts only): library scans, users,
-// listening sessions and backups. Shapes follow Audiobookshelf 2.38.
-
 // MARK: - Models
 
 struct AdminUser: Decodable, Identifiable, Hashable {
@@ -12,7 +9,6 @@ struct AdminUser: Decodable, Identifiable, Hashable {
     let type: String
     let isActive: Bool
     let isLocked: Bool?
-    /// Milliseconds since 1970.
     let lastSeen: Double?
     let createdAt: Double?
     let permissions: Permissions?
@@ -40,7 +36,6 @@ struct AdminUser: Decodable, Identifiable, Hashable {
 
 private struct UsersResponse: Decodable { let users: [AdminUser] }
 
-/// Fields an admin can set on a user. Nil fields are left out of the request, so they stay unchanged.
 struct UserChanges: Encodable {
     var username: String?
     var password: String?
@@ -66,13 +61,10 @@ struct ListeningSession: Decodable, Identifiable, Hashable {
     let displayAuthor: String?
     let libraryItemId: String?
     let episodeId: String?
-    /// Seconds listened in this session.
     let timeListening: Double?
-    /// Where in the book the session started and where it was last, in seconds.
     let startTime: Double?
     let currentTime: Double?
     let duration: Double?
-    /// Milliseconds since 1970.
     let startedAt: Double?
     let updatedAt: Double?
     let deviceInfo: Device?
@@ -100,7 +92,6 @@ struct ServerBackup: Decodable, Identifiable, Hashable {
     let id: String
     let filename: String?
     let fileSize: Int64?
-    /// Milliseconds since 1970.
     let createdAt: Double?
     let serverVersion: String?
 
@@ -112,10 +103,6 @@ private struct BackupsResponse: Decodable { let backups: [ServerBackup] }
 // MARK: - Endpoints
 
 extension APIClient {
-    // Admin answers are never cached on disk: the user list carries other accounts' API tokens,
-    // and sessions carry devices and IP addresses.
-
-    /// Starts a scan for new and changed files. The server answers at once and scans in the background.
     func scanLibrary(_ id: String, force: Bool = false) async throws {
         _ = try await data("POST", "api/libraries/\(id)/scan", query: force ? ["force": "1"] : [:])
     }
@@ -130,7 +117,7 @@ extension APIClient {
             let username: String
             let password: String
             let type: String
-            let isActive = true // the server creates disabled accounts unless told otherwise
+            let isActive = true
             let permissions: [String: Bool]
         }
         try await send("POST", "api/users", body: Body(username: username, password: password, type: type, permissions: permissions))
@@ -144,7 +131,6 @@ extension APIClient {
         try await send("DELETE", "api/users/\(id)")
     }
 
-    /// Listening sessions for every user, newest first.
     func listeningSessions(page: Int, userId: String? = nil, perPage: Int = 50) async throws -> SessionsPage {
         var query = ["page": "\(page)", "itemsPerPage": "\(perPage)", "sort": "updatedAt", "desc": "1"]
         if let userId { query["user"] = userId }
@@ -160,7 +146,6 @@ extension APIClient {
         return response.backups
     }
 
-    /// Runs a backup and waits for it to finish, which can take a few minutes on a big library.
     func createBackup() async throws {
         _ = try await data("POST", "api/backups", timeout: 600)
     }

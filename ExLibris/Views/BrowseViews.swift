@@ -1,10 +1,7 @@
 import SwiftUI
 
-// Series, Authors and Lists (collections and playlists): the other ways to browse a library, next to Books.
-
 private let gridColumns = [GridItem(.adaptive(minimum: 150), spacing: 16)]
 
-/// Loads a list for the selected library, with the offline and error states every browse screen needs.
 private struct BrowseState<Element> {
     var items: [Element] = []
     var isLoading = false
@@ -12,8 +9,6 @@ private struct BrowseState<Element> {
     var loaded = false
 }
 
-/// The last list loaded for each library, so switching between Series, Authors and Playlists
-/// shows it straight away while a fresh copy loads in the background. Memory only.
 @MainActor
 private enum BrowseCache {
     static var series: [String: [SeriesSummary]] = [:]
@@ -25,7 +20,6 @@ private func matches(_ name: String, _ query: String) -> Bool {
     return q.isEmpty || name.localizedCaseInsensitiveContains(q)
 }
 
-/// Shared empty, offline, loading and error states under a browse grid.
 private struct BrowseStatus: View {
     @Environment(NetworkMonitor.self) private var network
     let isEmpty: Bool
@@ -100,7 +94,6 @@ struct SeriesGridView: View {
     }
 }
 
-/// The first few covers of a series, fanned out, with its name and progress.
 private struct SeriesCard: View {
     @Environment(AppModel.self) private var model
     let series: SeriesSummary
@@ -126,7 +119,6 @@ private struct SeriesCard: View {
     }
 }
 
-/// Up to three covers stacked like books on a table: the first in front, the rest peeking out behind.
 struct CoverStack: View {
     let itemIds: [String]
 
@@ -212,7 +204,6 @@ struct AuthorsGridView: View {
 
 // MARK: - Playlists
 
-/// Collections (shared, made by an admin) and the user's own playlists.
 struct ListsGridView: View {
     @Environment(AppModel.self) private var model
     @Environment(CollectionsModel.self) private var collections
@@ -281,8 +272,8 @@ struct ListsGridView: View {
             return "Start a playlist from any episode's menu with Add to Playlist."
         }
         return collections.canEdit
-            ? "Start a playlist or a collection from any book's menu with Add to Playlist or Add to Collection."
-            : "Start a playlist from any book's menu with Add to Playlist. Collections shared with you show up here too."
+            ? "Use Add to Playlist or Add to Collection in a book's menu."
+            : "Use Add to Playlist in a book's menu."
     }
 
     private func load() async {
@@ -292,7 +283,6 @@ struct ListsGridView: View {
     }
 }
 
-/// A 2×2 grid of the first four covers, or a single cover for shorter playlists.
 struct PlaylistArtwork: View {
     let itemIds: [String]
     var cornerRadius: CGFloat = 8
@@ -317,9 +307,6 @@ struct PlaylistArtwork: View {
     }
 }
 
-/// One playlist: its artwork, a Play button for the next unfinished item, and the items in order.
-/// Rename or delete it from the toolbar; swipe or use the menu to take items out; drag to reorder
-/// (on the iPhone, after tapping Edit).
 struct PlaylistView: View {
     let playlistId: String
     @Environment(AppModel.self) private var model
@@ -327,7 +314,6 @@ struct PlaylistView: View {
     @Environment(PlaylistsModel.self) private var playlists
     @Environment(Router.self) private var router
     @State private var playlist: Playlist?
-    /// The items as shown: moved at once when you drag, before the server confirms.
     @State private var entries: [Playlist.Entry] = []
     @State private var error: String?
     @State private var renaming = false
@@ -387,7 +373,7 @@ struct PlaylistView: View {
                 }
             }
         } message: {
-            Text("The books and episodes stay in your library, with their progress.")
+            Text("The items stay in your library.")
         }
         .task { await load() }
         .onReceive(NotificationCenter.default.publisher(for: .exLibrisProgressChanged)) { _ in Task { await load() } }
@@ -409,7 +395,6 @@ struct PlaylistView: View {
         entries.removeAll { $0.id == entry.id }
         Task {
             await playlists.remove(entry.ref, from: playlistId)
-            // The server deletes a playlist when its last item goes.
             if wasLast { router.pop() } else { await load() }
         }
     }
@@ -423,7 +408,6 @@ struct PlaylistView: View {
         }
     }
 
-    /// The first item that isn't finished, so Play picks up where you are in the list.
     private func nextUp(_ playlist: Playlist) -> Playlist.Entry? {
         entries.first { model.progress(itemId: $0.libraryItemId, episodeId: $0.episodeId)?.isFinished != true }
     }
@@ -474,9 +458,6 @@ struct PlaylistView: View {
     }
 }
 
-/// A collection's books in order, with Play for the first one you haven't finished. With the
-/// "update" permission: edit its name and description, drag to reorder (on the iPhone, after tapping
-/// Edit) and take books out; with "delete", delete it.
 struct CollectionView: View {
     let collectionId: String
     @Environment(AppModel.self) private var model
@@ -484,7 +465,6 @@ struct CollectionView: View {
     @Environment(CollectionsModel.self) private var collections
     @Environment(Router.self) private var router
     @State private var collection: BookCollection?
-    /// The books as shown: moved at once when you drag, before the server confirms.
     @State private var books: [LibraryItem] = []
     @State private var error: String?
     @State private var editingDetails = false
@@ -545,7 +525,7 @@ struct CollectionView: View {
                 }
             }
         } message: {
-            Text("The books stay in your library. This removes the collection for everyone.")
+            Text("This deletes the collection for everyone. The books stay in your library.")
         }
         .task { await load() }
         .onReceive(NotificationCenter.default.publisher(for: .exLibrisProgressChanged)) { _ in Task { await load() } }
@@ -626,7 +606,6 @@ struct CollectionView: View {
     }
 }
 
-/// A collection's name and description.
 private struct CollectionDetailsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State var name: String
@@ -674,9 +653,7 @@ private struct PlaylistEntryRow: View {
     @Environment(Router.self) private var router
     let entry: Playlist.Entry
     let number: Int
-    /// What the menu calls `onRemove`.
     var removeLabel = "Remove from Collection"
-    /// Offered in the menu and as a swipe when set.
     var onRemove: (() -> Void)? = nil
 
     var body: some View {
@@ -684,7 +661,6 @@ private struct PlaylistEntryRow: View {
         let isCurrent = player.isCurrent(itemId: entry.libraryItemId, episodeId: entry.episodeId)
 
         Button {
-            // Books open their page; episodes play, as they do everywhere else.
             if entry.episodeId != nil {
                 Task { await player.play(itemId: entry.libraryItemId, episodeId: entry.episodeId) }
             } else {

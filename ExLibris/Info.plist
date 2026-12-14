@@ -26,7 +26,6 @@
 	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<!-- Self-hosted Audiobookshelf servers are often plain HTTP, on a home network or otherwise -->
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>

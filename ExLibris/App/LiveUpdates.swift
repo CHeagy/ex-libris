@@ -3,24 +3,11 @@ import os
 
 private let liveLog = Logger(subsystem: "in.lyfa.exlibris", category: "live")
 
-/// The server's live connection (the one the Audiobookshelf web app uses), so changes made on other
-/// devices show up here without a refresh: listening and reading progress, bookmarks, edited and
-/// new books, collections, playlists and libraries.
-///
-/// The server speaks Socket.IO, which is a small layer over a WebSocket: "0{…}" opens the
-/// connection, "2" is the server's ping (answered with "3"), "40" joins the default namespace, and
-/// events arrive as `42["name", data]`. After joining, the app sends its access token in an "auth"
-/// event; the server answers "init", or "auth_failed" if the token has expired.
-///
-/// Connected while the app is in use and signed in (on the iPhone, while it's in the foreground);
-/// it reconnects by itself after a dropped connection, backing off up to a minute. After a gap it
-/// reloads progress, since events sent meanwhile are lost.
 @MainActor
 final class LiveUpdates {
     static let shared = LiveUpdates()
 
     private var task: URLSessionWebSocketTask?
-    /// Bumped for each connection, so callbacks from an old one are ignored.
     private var generation = 0
     private var wanted = false
     private var attempts = 0
@@ -29,21 +16,18 @@ final class LiveUpdates {
     private var pingTimeout: TimeInterval = 45
     private var userId: String?
     private var authRetried = false
-    /// Whether a connection has worked before, so the next one knows it may have missed events.
     private var hadConnection = false
 
     private let session = URLSession(configuration: .default)
 
     // MARK: Connecting
 
-    /// Connects if signed in and not already connected. Safe to call often.
     func start() {
         wanted = true
         guard task == nil, APIClient.shared.isSignedIn else { return }
         connect()
     }
 
-    /// Disconnects and stays disconnected until `start`.
     func stop() {
         wanted = false
         reconnectTask?.cancel()
@@ -52,7 +36,6 @@ final class LiveUpdates {
         attempts = 0
     }
 
-    /// After the network comes back: try now rather than waiting out the back-off.
     func reconnectNow() {
         guard wanted else { return }
         reconnectTask?.cancel()
@@ -82,7 +65,6 @@ final class LiveUpdates {
         task = nil
     }
 
-    /// The connection dropped: try again after a pause that grows with each failure.
     private func dropped() {
         close()
         guard wanted, APIClient.shared.isSignedIn else { return }
@@ -97,7 +79,6 @@ final class LiveUpdates {
         }
     }
 
-    /// `wss://server/socket.io/?EIO=4&transport=websocket`, under the server's own path if it has one.
     private func socketURL() -> URL? {
         guard let server = APIClient.shared.serverURL,
               var components = URLComponents(url: server.appendingPathComponent("socket.io/"), resolvingAgainstBaseURL: false)
@@ -107,8 +88,6 @@ final class LiveUpdates {
         return components.url
     }
 
-    /// The server pings every 25 seconds or so; if nothing arrives for longer than it promised, the
-    /// connection is dead even if the system hasn't noticed.
     private func armWatchdog(generation current: Int) {
         watchdog?.cancel()
         let timeout = pingTimeout
@@ -131,7 +110,7 @@ final class LiveUpdates {
                     self.handle(packet: text, generation: current)
                     self.receive(on: task, generation: current)
                 case .success:
-                    self.receive(on: task, generation: current) // binary: not used by these events
+                    self.receive(on: task, generation: current)
                 case .failure:
                     self.dropped()
                 }
@@ -154,7 +133,7 @@ final class LiveUpdates {
         guard let type = packet.first else { return }
         let body = packet.dropFirst()
         switch type {
-        case "0": // open: learn the ping timing, then join the default namespace
+        case "0":
             if let data = body.data(using: .utf8),
                let open = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
                 let interval = (open["pingInterval"] as? Double ?? 25000) / 1000
@@ -177,12 +156,11 @@ final class LiveUpdates {
     private func handleSocketIO(_ body: Substring) {
         guard let kind = body.first else { return }
         switch kind {
-        case "0": // joined
+        case "0":
             authenticate()
-        case "1", "4": // left, or refused
+        case "1", "4":
             dropped()
         case "2":
-            // `2["name", data]`, possibly with an acknowledgement number before the bracket.
             guard let start = body.firstIndex(of: "["),
                   let data = body[start...].data(using: .utf8),
                   let array = try? JSONSerialization.jsonObject(with: data) as? [Any],
@@ -209,14 +187,12 @@ final class LiveUpdates {
             attempts = 0
             liveLog.info("connected")
             if hadConnection {
-                // Back after a gap: anything sent meanwhile was missed.
                 Task { await AppModel.shared.refreshProgress() }
                 LiveRefresh.shared.schedule([.home, .library, .lists])
             }
             hadConnection = true
 
         case "auth_failed":
-            // Usually the hour-long access token ran out: get a new one and try once more.
             guard !authRetried else { return stop() }
             authRetried = true
             Task {
@@ -229,7 +205,6 @@ final class LiveUpdates {
             }
 
         case "user_item_progress_updated":
-            // Sent for every sync, this device's own included.
             guard let dict = payload as? [String: Any],
                   let progress: MediaProgress = decode(dict["data"]) else { return }
             let own = (dict["sessionId"] as? String).map { $0 == PlayerManager.shared.serverSessionId } ?? false
@@ -238,8 +213,6 @@ final class LiveUpdates {
             }
 
         case "user_updated":
-            // Your account as /api/me gives it: progress, bookmarks and permissions. An admin also
-            // gets this for users they edit, so only your own counts.
             guard let user: User = decode(payload), user.id == userId else { return }
             if AppModel.shared.applyLiveAccount(user) { LiveRefresh.shared.schedule([.home]) }
 
@@ -277,12 +250,9 @@ final class LiveUpdates {
 }
 
 extension Notification.Name {
-    /// Books were added to or removed from a library on the server.
     static let exLibrisLibraryChanged = Notification.Name("exLibrisLibraryChanged")
 }
 
-/// Gathers the reloads live events call for, so a burst (a library scan, say) reloads each screen
-/// once, a couple of seconds after the last event.
 @MainActor
 final class LiveRefresh {
     static let shared = LiveRefresh()
@@ -305,7 +275,6 @@ final class LiveRefresh {
     private func fire() {
         let targets = pending
         pending = []
-        // Home, CarPlay, and the collection and playlist pages reload on this.
         if targets.contains(.home) || targets.contains(.library) {
             NotificationCenter.default.post(name: .exLibrisProgressChanged, object: nil)
         }

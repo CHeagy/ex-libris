@@ -33,11 +33,9 @@ struct NowPlayingProvider: TimelineProvider {
         let saved = SharedStore.load()
         let cover = Self.cover()
         guard let saved, saved.isPlaying else {
-            // Paused or nothing loaded: nothing changes until the app says so.
             completion(Timeline(entries: [NowPlayingEntry(date: now, snapshot: saved, cover: cover)], policy: .never))
             return
         }
-        // Playing: step the time left forward every 5 minutes for the next 2 hours.
         let entries = (0..<24).map { step in
             NowPlayingEntry(date: now.addingTimeInterval(Double(step) * 300), snapshot: saved, cover: cover)
         }

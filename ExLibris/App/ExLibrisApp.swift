@@ -13,7 +13,7 @@ struct ExLibrisApp: App {
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background:
-                LiveUpdates.shared.stop() // iOS would suspend it anyway; it reconnects on return
+                LiveUpdates.shared.stop()
                 Task { await PlayerManager.shared.sync() }
             case .active: Task { await AppLifecycle.didBecomeActive() }
             default: break
@@ -23,7 +23,6 @@ struct ExLibrisApp: App {
 }
 #endif
 
-/// Work shared by the iPhone and Mac apps.
 @MainActor
 enum AppLifecycle {
     static func launched() async {
@@ -56,7 +55,6 @@ enum AppLifecycle {
 }
 
 extension View {
-    /// The shared models, for any window.
     func appEnvironment() -> some View {
         environment(AppModel.shared)
             .environment(PlayerManager.shared)
@@ -68,7 +66,6 @@ extension View {
             .environment(PlaylistsModel.shared)
     }
 
-    /// Start-up and reconnect work. Attach to the main window only.
     func appLifecycle() -> some View {
         task { await AppLifecycle.launched() }
             .onReceive(NotificationCenter.default.publisher(for: .exLibrisNetworkRestored)) { _ in
@@ -138,7 +135,6 @@ struct MainTabView: View {
 // MARK: - Formatting
 
 extension Double {
-    /// 1:02:03 or 2:03
     var clock: String {
         guard isFinite else { return "--:--" }
         let total = Int(self.rounded(.down))
@@ -146,7 +142,6 @@ extension Double {
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
     }
 
-    /// "5h 12m" / "12m"
     var shortDuration: String {
         guard isFinite, self > 0 else { return "" }
         let total = Int(self)

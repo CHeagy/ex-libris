@@ -183,7 +183,6 @@ footer a { color: inherit; }
         const date = new Date(value);
         return isNaN(date) ? "" : date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
     };
-    // Release notes are written by us, but show them as text anyway.
     const plain = html => new DOMParser().parseFromString(html || "", "text/html").body.textContent.trim();
 
     function show(card, { version, bytes, date, notes, href }) {
@@ -245,10 +244,9 @@ footer a { color: inherit; }
     mac().catch(() => unavailable("mac"));
     windows().catch(() => unavailable("windows"));
 
-    // Point out the download for the visitor's own device.
     const agent = navigator.userAgent;
     const platform = (navigator.userAgentData?.platform || navigator.platform || "").toLowerCase();
-    const touchMac = platform.startsWith("mac") && navigator.maxTouchPoints > 1; // iPad asking for the desktop site
+    const touchMac = platform.startsWith("mac") && navigator.maxTouchPoints > 1;
     let yours = null;
     if (/iphone|ipad|ipod/i.test(agent) || touchMac) yours = "iphone";
     else if (platform.startsWith("mac")) yours = "mac";

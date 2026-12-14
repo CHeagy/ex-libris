@@ -2,10 +2,6 @@ import Foundation
 import Observation
 import SwiftUI
 
-/// The selected library's collections, shared by the Lists screen and the "Add to Collection" menu.
-/// Making and changing collections needs the account's "update" permission, and deleting one its
-/// "delete" permission, as the server checks.
-/// Unlike a playlist, a collection stays when its last book is taken out.
 @MainActor
 @Observable
 final class CollectionsModel {
@@ -14,7 +10,6 @@ final class CollectionsModel {
     private(set) var collections: [BookCollection] = []
     private(set) var loaded = false
     private(set) var error: String?
-    /// Set to ask for a name for a new collection that starts with this book.
     var pendingNewCollectionBookId: String?
 
     @ObservationIgnored private var libraryId: String?
@@ -49,7 +44,6 @@ final class CollectionsModel {
         collection.bookList.contains { $0.id == bookId }
     }
 
-    /// Adds the book, or takes it out if it's already there.
     func toggle(_ collection: BookCollection, bookId: String) async {
         do {
             if contains(collection, bookId: bookId) {
@@ -89,7 +83,6 @@ final class CollectionsModel {
         await load()
     }
 
-    /// `bookIds` is the whole collection in its new order.
     func reorder(_ id: String, bookIds: [String]) async {
         do { try await APIClient.shared.reorderCollection(id, bookIds: bookIds) }
         catch { PlayerManager.shared.errorMessage = "Couldn't reorder the collection: \(error.localizedDescription)" }
@@ -109,8 +102,6 @@ final class CollectionsModel {
     }
 }
 
-/// "Add to Collection" in a book's menu: each collection with a checkmark if the book is in it
-/// (choose it again to take the book out), and New Collection.
 struct AddToCollectionMenu: View {
     @Environment(CollectionsModel.self) private var collections
     let bookId: String
@@ -142,7 +133,6 @@ struct AddToCollectionMenu: View {
 }
 
 extension View {
-    /// Asks for the name of a new collection. Attach once near the top of each window.
     func newCollectionPrompt() -> some View {
         modifier(NewCollectionPrompt())
     }

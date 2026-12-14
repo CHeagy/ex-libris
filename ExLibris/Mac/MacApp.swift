@@ -7,7 +7,6 @@ struct ExLibrisMacApp: App {
     @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        // One window: the library and player are shared state, so a second window would only mirror the first.
         Window("Ex Libris", id: "main") {
             RootView()
                 .appEnvironment()
@@ -49,12 +48,11 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     private var themeObserver: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        _ = DownloadManager.shared // reconnect to downloads left running at quit
+        _ = DownloadManager.shared
         _ = NetworkMonitor.shared
-        _ = MacUpdater.shared // starts Sparkle's daily update check
+        _ = MacUpdater.shared
         installSpaceBarShortcut()
         AppIconChoice.updateDockIcon()
-        // The "Automatic" Dock icon follows the Mac switching between light and dark mode.
         themeObserver = DistributedNotificationCenter.default().addObserver(
             forName: Notification.Name("AppleInterfaceThemeChangedNotification"), object: nil, queue: .main
         ) { _ in
@@ -66,8 +64,6 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         Task { @MainActor in await AppLifecycle.didBecomeActive() }
     }
 
-    /// Saves the listening position before quitting. Waits up to 3 seconds for the server;
-    /// the position is stored on the Mac first, so a slow server never loses it.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let player = PlayerManager.shared
         guard player.current != nil else { return .terminateNow }
@@ -89,7 +85,6 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         return .terminateLater
     }
 
-    /// Space plays and pauses, as in Music and Podcasts, except while typing in a text field.
     private func installSpaceBarShortcut() {
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.capsLock, .numericPad, .function])

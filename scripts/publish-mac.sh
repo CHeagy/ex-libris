@@ -1,11 +1,6 @@
 #!/bin/bash
-# Publishes a Mac update that scripts/release.sh made: copies the zip, then the appcast, into the
-# update folder on lyfa.in with scp, and checks that the site serves it.
-#
-#   scripts/publish-mac.sh <build>     e.g. scripts/publish-mac.sh 47
-#
-#   export EXLIBRIS_UPDATES_HOST=…  the server's ssh address, e.g. you@lyfa.in (uses your ssh setup)
-#   export EXLIBRIS_UPDATES_DIR=…   optional; defaults to /var/www/lyfa.in/updates/exlibris
+# Usage: scripts/publish-mac.sh <build>
+# Environment: EXLIBRIS_UPDATES_HOST (required), EXLIBRIS_UPDATES_DIR
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -22,13 +17,11 @@ zip=$(ls "$dir"/ExLibris-*-"$build".zip 2>/dev/null | head -1)
 [ -n "$zip" ] && [ -f "$dir/appcast.xml" ] || stop "no Mac release files in $dir; run scripts/release.sh --mac first"
 grep -q "<sparkle:version>$build</sparkle:version>" "$dir/appcast.xml" || stop "$dir/appcast.xml doesn't list build $build"
 
-# One login for all four steps: later ones reuse the first connection.
 share=(-o ControlMaster=auto -o "ControlPath=/tmp/exlibris-%C" -o ControlPersist=60)
 
 echo "[Mac] Copying $(basename "$zip") to $host:$remote/…"
 ssh "${share[@]}" "$host" "mkdir -p '$remote'"
 scp -q "${share[@]}" "$zip" "$host:$remote/"
-# The appcast last, and swapped in whole, so the app never sees an update whose zip isn't there yet.
 scp -q "${share[@]}" "$dir/appcast.xml" "$host:$remote/appcast.xml.new"
 ssh "${share[@]}" "$host" "mv '$remote/appcast.xml.new' '$remote/appcast.xml'"
 ssh "${share[@]}" -O exit "$host" 2>/dev/null || true

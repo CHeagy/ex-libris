@@ -1,14 +1,11 @@
 import SwiftUI
 
-/// The Library tab: Books, Series, Authors or Lists (collections and playlists) for the selected library.
-/// The iPhone switches between them at the top of the screen; the Mac uses the sidebar.
 struct LibraryView: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
     @AppStorage("librarySort") private var sort: BooksGrid.Sort = .title
     @State private var query = ""
     @State private var filter = BookFilter()
-    /// Every book in the library, for filtering and the genre and narrator lists.
     @State private var allItems: [LibraryItem] = []
 
     private var isPodcastLibrary: Bool { model.selectedLibrary?.isPodcastLibrary == true }
@@ -22,7 +19,6 @@ struct LibraryView: View {
     var body: some View {
         content
             .navigationTitle(kind == .books ? (model.selectedLibrary?.name ?? "Library") : kind.title)
-            // A large title doesn't show above the switcher, so Library uses the small one.
             .inlineTitle()
             .routeDestinations()
             .searchable(text: $query, prompt: searchPrompt)
@@ -88,7 +84,6 @@ struct LibraryView: View {
     }
 }
 
-/// Every book (or podcast) in the library, paged in as you scroll, with server-side search.
 struct BooksGrid: View {
     @Environment(AppModel.self) private var model
     @Environment(NetworkMonitor.self) private var network
@@ -125,7 +120,6 @@ struct BooksGrid: View {
         }
         var descending: Bool { self == .added }
 
-        /// The same order the server uses, for lists sorted on the device (filtered results).
         func sorted(_ items: [LibraryItem]) -> [LibraryItem] {
             switch self {
             case .title:
@@ -139,7 +133,6 @@ struct BooksGrid: View {
             }
         }
 
-        /// Titles sort without a leading "The", "A" or "An", as Audiobookshelf does.
         private static func sortKey(_ title: String) -> String {
             for prefix in ["The ", "A ", "An "] where title.hasPrefix(prefix) {
                 return String(title.dropFirst(prefix.count))
@@ -151,7 +144,6 @@ struct BooksGrid: View {
     private let columns = [GridItem(.adaptive(minimum: 150), spacing: 16)]
 
     var body: some View {
-        // Filtering works on the whole library at once, so it doesn't page.
         let filtering = filter.isActive
         let shown = filtering
             ? (searchResults ?? sort.sorted(allItems)).filter { filter.matches($0) }
@@ -191,7 +183,6 @@ struct BooksGrid: View {
         }
         .task(id: query) { await search() }
         .refreshable { await reload() }
-        // Books added or removed on the server (the live connection says so).
         .onReceive(NotificationCenter.default.publisher(for: .exLibrisLibraryChanged)) { _ in Task { await reload() } }
         .task(id: "\(model.selectedLibrary?.id ?? "")-\(sort.rawValue)") { await reload() }
     }
@@ -222,7 +213,7 @@ struct BooksGrid: View {
     private func search() async {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty, let library = model.selectedLibrary else { searchResults = nil; return }
-        try? await Task.sleep(for: .milliseconds(350)) // debounce; cancelled when the query changes
+        try? await Task.sleep(for: .milliseconds(350))
         guard !Task.isCancelled else { return }
         searchResults = (try? await APIClient.shared.search(libraryId: library.id, query: q)) ?? []
     }
@@ -230,7 +221,6 @@ struct BooksGrid: View {
 
 // MARK: - Filters
 
-/// What the book list is narrowed to. Not remembered between launches.
 struct BookFilter: Equatable {
     enum Progress: String, CaseIterable, Identifiable {
         case any, inProgress, notStarted, finished
@@ -264,8 +254,6 @@ struct BookFilter: Equatable {
         }
     }
 
-    /// Libraries matched from Audible often store a book's genres as one string
-    /// ("Action & Adventure, Fantasy"), so they're split into single genres.
     static func genres(of item: LibraryItem) -> [String] {
         split(item.media.metadata.genres ?? [])
     }
@@ -280,13 +268,11 @@ struct BookFilter: Equatable {
             .filter { !$0.isEmpty }
     }
 
-    /// Every distinct value across the library, alphabetically.
     static func options(_ items: [LibraryItem], _ values: (LibraryItem) -> [String]) -> [String] {
         Set(items.flatMap(values)).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 }
 
-/// The toolbar's filter button: progress, genre and narrator.
 private struct FilterMenu: View {
     @Binding var filter: BookFilter
     let items: [LibraryItem]
@@ -328,7 +314,6 @@ private struct FilterMenu: View {
     }
 }
 
-/// The filters in use, above the list. Tap one to remove it.
 private struct ActiveFilters: View {
     @Binding var filter: BookFilter
     let count: Int

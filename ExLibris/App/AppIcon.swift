@@ -5,11 +5,6 @@ import UIKit
 import AppKit
 #endif
 
-/// The app icon the user picked in Settings. The artwork comes from Design/AppIcons;
-/// scripts/make-icons.swift turns it into the asset catalog's icon sets.
-///
-/// On iPhone this changes the Home Screen icon. The Mac can't change an app's icon in Finder,
-/// so there it changes the Dock icon while Ex Libris is open.
 enum AppIconChoice: String, CaseIterable, Identifiable {
     case light, named, dark, automatic
 
@@ -24,7 +19,6 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The picture shown in the picker.
     var previewImage: String {
         #if os(iOS)
         switch self {
@@ -44,8 +38,6 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     }
 
     #if os(iOS)
-    /// The alternate icon set in the asset catalog; nil is the default, AppIcon.
-    /// "Automatic" has light and dark versions and follows the Home Screen (iOS 18 and later).
     var alternateIconName: String? {
         switch self {
         case .light: nil
@@ -68,8 +60,6 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         do {
             try await UIApplication.shared.setAlternateIconName(alternateIconName)
         } catch {
-            // iOS can report a failure to show its "icon changed" notice after the icon has
-            // already changed (the simulator always does). Only a change that didn't happen counts.
             if UIApplication.shared.alternateIconName != alternateIconName { throw error }
         }
     }
@@ -85,8 +75,6 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         Self.updateDockIcon()
     }
 
-    /// Sets the Dock icon from the saved choice. "Automatic" follows the Mac's light or dark mode
-    /// (not Ex Libris's own Appearance setting), so it matches the rest of the Dock.
     @MainActor
     static func updateDockIcon() {
         let name: String
@@ -96,8 +84,6 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .dark: name = "MacIconDark"
         case .automatic: name = systemIsDark ? "MacIconDark" : "MacIconLight"
         }
-        // Always set it, even for Light: handing the Dock back to the app's own icon (nil) shows
-        // whatever macOS has cached for the app, which can be an older icon.
         NSApp.applicationIconImage = NSImage(named: name)
     }
 
@@ -107,7 +93,6 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     #endif
 }
 
-/// A row of icons to choose from, for Settings.
 struct AppIconPicker: View {
     @State private var selection = AppIconChoice.current
     @State private var error: String?
@@ -162,7 +147,6 @@ struct AppIconPicker: View {
         #else
         Group {
             if choice == .automatic {
-                // Shaped like the other Mac icons: the artwork in a rounded square with margins.
                 image
                     .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                     .padding(5)

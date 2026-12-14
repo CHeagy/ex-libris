@@ -1,7 +1,5 @@
 import Foundation
 
-/// Listening position saved on the phone. It's used to resume downloaded items with no connection,
-/// and it holds offline progress until it can be sent to the server.
 @MainActor
 final class LocalProgressStore {
     static let shared = LocalProgressStore()
@@ -11,12 +9,8 @@ final class LocalProgressStore {
         let episodeId: String?
         var currentTime: Double
         var duration: Double
-        /// Milliseconds since 1970, same unit as the server's `lastUpdate`.
         var updatedAt: Double
-        /// True when the server hasn't seen this position yet.
         var pending: Bool
-        /// Seconds listened that haven't reached the server's listening stats yet (offline, say).
-        /// Optional so entries saved by earlier versions still load.
         var unsentListening: Double?
     }
 
@@ -45,7 +39,6 @@ final class LocalProgressStore {
         save()
     }
 
-    /// The server now has this position and the given listening time.
     func markSynced(itemId: String, episodeId: String?, listening: Double) {
         let key = MediaProgress.key(itemId, episodeId)
         guard var entry = entries[key] else { return }
@@ -65,8 +58,6 @@ final class LocalProgressStore {
 
     var allEntries: [Entry] { Array(entries.values) }
 
-    /// Sends offline progress to the server, unless the server already has something newer
-    /// (for example, you kept listening on another device).
     func flushPending() async {
         guard !isFlushing, hasPending, AppModel.shared.isSignedIn else { return }
         isFlushing = true
@@ -84,7 +75,7 @@ final class LocalProgressStore {
                                                           currentTime: entry.currentTime, duration: entry.duration)
                 entries[key]?.pending = false
             } catch {
-                break // still offline; try again later
+                break
             }
         }
         save()

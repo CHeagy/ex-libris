@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The books of a series, in reading order.
 struct SeriesView: View {
     let seriesId: String
     let libraryId: String
@@ -85,7 +84,6 @@ private struct SeriesBookRow: View {
     }
 }
 
-/// Opens a book's series directly, or lets you pick when it belongs to several.
 struct SeriesOfItemView: View {
     let itemId: String
     @State private var item: LibraryItem?

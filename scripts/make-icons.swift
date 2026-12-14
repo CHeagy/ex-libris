@@ -1,10 +1,4 @@
 #!/usr/bin/env swift
-// Builds every app icon asset from the square artwork in Design/AppIcons:
-//   light.png  the default icon (no name)
-//   named.png  with "Ex Libris" under the artwork
-//   dark.png   dark version
-// Run from the repository root:  swift scripts/make-icons.swift
-// Then regenerate the project (xcodegen) if asset folders were added.
 
 import AppKit
 
@@ -37,7 +31,6 @@ func writeJSON(_ json: String, to url: URL) {
     try! json.write(to: url, atomically: true, encoding: .utf8)
 }
 
-/// The artwork filling a square: what iOS wants (it rounds the corners itself). No transparency.
 func square(_ art: CGImage, size: Int) -> CGImage {
     let ctx = context(size, opaque: true)
     ctx.interpolationQuality = .high
@@ -45,7 +38,6 @@ func square(_ art: CGImage, size: Int) -> CGImage {
     return ctx.makeImage()!
 }
 
-/// A Mac-style icon: the artwork in a rounded square on Apple's 1024 grid (824 body), with a soft shadow.
 func macIcon(_ art: CGImage, size: Int) -> CGImage {
     let ctx = context(size, opaque: false)
     ctx.interpolationQuality = .high
@@ -64,7 +56,6 @@ func macIcon(_ art: CGImage, size: Int) -> CGImage {
     return ctx.makeImage()!
 }
 
-/// Light on the upper left, dark on the lower right: the preview for "match the system".
 func diagonal(_ light: CGImage, _ dark: CGImage, size: Int) -> CGImage {
     let ctx = context(size, opaque: true)
     ctx.interpolationQuality = .high
@@ -83,9 +74,6 @@ func diagonal(_ light: CGImage, _ dark: CGImage, size: Int) -> CGImage {
 let light = load("light"), named = load("named"), dark = load("dark")
 let auto = diagonal(light, dark, size: 1024)
 
-// iPhone home screen icons. AppIcon is the default; the others are alternates picked in Settings.
-// Each set names its dark-mode version explicitly, so iOS shows the artwork as drawn instead of
-// darkening it itself. Only "Automatic" changes in dark mode.
 func iosIconSet(_ name: String, _ art: CGImage, darkVariant: CGImage? = nil) {
     let dir = assets.appendingPathComponent("\(name).appiconset")
     write(square(art, size: 1024), to: dir.appendingPathComponent("icon-1024.png"))
@@ -110,13 +98,11 @@ iosIconSet("AppIconNamed", named)
 iosIconSet("AppIconDark", dark)
 iosIconSet("AppIconAuto", light, darkVariant: dark)
 
-// The Mac app's icon, at every size macOS asks for.
 let macDir = assets.appendingPathComponent("AppIconMac.appiconset")
 for size in [16, 32, 64, 128, 256, 512, 1024] {
     write(macIcon(light, size: size), to: macDir.appendingPathComponent("mac-\(size).png"))
 }
 
-// Pictures for the icon picker in Settings, and the Dock icons the Mac app switches between.
 func imageSet(_ name: String, _ image: CGImage) {
     let dir = assets.appendingPathComponent("\(name).imageset")
     write(image, to: dir.appendingPathComponent("\(name).png"))

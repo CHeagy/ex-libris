@@ -25,7 +25,6 @@ struct ItemDetailView: View {
                 } description: {
                     Text(error)
                 } actions: {
-                    // Offline but downloaded: still playable.
                     if downloads.isDownloaded(itemId: itemId) {
                         Button("Play Download") { Task { await player.play(itemId: itemId) } }
                             .buttonStyle(.borderedProminent)
@@ -37,7 +36,6 @@ struct ItemDetailView: View {
         }
         .inlineTitle()
         .toolbar {
-            // Offline, the page may be a saved copy, and saving it would undo newer changes.
             if let item, !item.isPodcast, model.canEditItems, network.isOnline {
                 ToolbarItem(placement: .trailingBar) {
                     Button("Edit") { editing = true }
@@ -181,8 +179,6 @@ struct ItemDetailView: View {
                     Button(progress?.isFinished == true ? "Mark as Not Finished" : "Mark as Finished") {
                         Task { try? await model.setFinished(itemId: item.id, episodeId: nil, finished: !(progress?.isFinished ?? false)) }
                     }
-                    // Borderless, so only the button itself responds: the header is one list row,
-                    // and a row's plain buttons otherwise fire on a tap anywhere in it.
                     .buttonStyle(.borderless)
                     .font(.footnote)
                 }
@@ -255,7 +251,6 @@ private struct EpisodeRow: View {
     }
 }
 
-/// Opens the book's EPUB or PDF, with how far you've read.
 private struct ReadButton: View {
     @Environment(AppModel.self) private var model
     let item: LibraryItem
@@ -286,7 +281,6 @@ private struct ReadButton: View {
     }
 }
 
-/// "Series Name #3" lines that open the series page.
 private struct SeriesLinks: View {
     @Environment(Router.self) private var router
     let item: LibraryItem
@@ -311,7 +305,6 @@ private struct SeriesLinks: View {
     }
 }
 
-/// Author names that open the author's page. Falls back to plain text for items without author IDs.
 private struct AuthorLinks: View {
     @Environment(Router.self) private var router
     let item: LibraryItem
@@ -339,7 +332,6 @@ private struct AuthorLinks: View {
 }
 
 extension String {
-    /// Audiobookshelf descriptions are often HTML.
     var strippingHTML: String {
         var s = replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
         s = s.replacingOccurrences(of: "</p>", with: "\n\n")

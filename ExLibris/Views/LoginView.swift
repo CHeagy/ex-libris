@@ -2,7 +2,7 @@ import SwiftUI
 
 struct LoginView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage("lastServer") private var server = "" // remembers the last server signed in to
+    @AppStorage("lastServer") private var server = ""
     @State private var username = ""
     @State private var password = ""
     @State private var isWorking = false
@@ -77,7 +77,7 @@ struct LoginView: View {
 
                 if server.lowercased().hasPrefix("http://") {
                     Section {
-                        Label("This server uses plain HTTP, so your password and listening data are not encrypted in transit.", systemImage: "lock.open")
+                        Label("This server uses HTTP, so your password isn't encrypted.", systemImage: "lock.open")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }

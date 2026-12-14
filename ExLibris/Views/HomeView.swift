@@ -22,8 +22,6 @@ struct HomeView: View {
                     OfflineBanner(title: "Can't reach your server",
                                   message: "Your downloaded titles are below and work without it.")
                 }
-                // Downloads come first whenever the server's shelves aren't here: offline, still
-                // connecting, or the server failing. They always play.
                 if !network.isOnline || visible.isEmpty {
                     DownloadedShelf()
                 }
@@ -42,7 +40,6 @@ struct HomeView: View {
             .padding(.vertical)
         }
         .overlay {
-            // Still connecting with nothing to show yet.
             if visible.isEmpty && !hasDownloads && network.isOnline && error == nil
                 && (isLoading || model.selectedLibrary == nil) {
                 ProgressView()
@@ -66,7 +63,6 @@ struct HomeView: View {
 
     private func load() async {
         guard let library = model.selectedLibrary else { return }
-        // Show the shelves from last time straight away; the server's answer replaces them.
         if shelves.isEmpty, let saved = APIClient.shared.cachedPersonalized(libraryId: library.id) {
             shelves = saved
         }
@@ -123,7 +119,6 @@ struct LibraryPicker: View {
     }
 }
 
-/// Shown on screens that need the server when there's no connection.
 struct OfflineBanner: View {
     var title = "You're offline"
     var message = "Downloaded titles still play. They're on Home."
@@ -143,14 +138,12 @@ struct OfflineBanner: View {
     }
 }
 
-/// Downloaded titles and saved e-books as a Home row, so they're one tap away with no connection.
 private struct DownloadedShelf: View {
     @Environment(DownloadManager.self) private var downloads
     @Environment(PlayerManager.self) private var player
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        // A book saved both ways is shown once, as the audio download.
         let ebooks = EbookStore.shared.savedList.filter { !downloads.hasAnyDownload(itemId: $0.itemId) }
         if !downloads.completed.isEmpty || !ebooks.isEmpty {
             VStack(alignment: .leading, spacing: 10) {

@@ -18,7 +18,6 @@ enum APIError: LocalizedError {
     }
 }
 
-/// Talks to the Audiobookshelf REST API and owns the auth tokens.
 @MainActor
 final class APIClient {
     static let shared = APIClient()
@@ -28,7 +27,6 @@ final class APIClient {
     private var refreshToken: String?
     private var refreshTask: Task<Void, Error>?
 
-    /// Called when the refresh token is rejected and the user has to sign in again.
     var onSignedOut: (() -> Void)?
 
     let session: URLSession = {
@@ -56,7 +54,6 @@ final class APIClient {
 
     // MARK: Auth
 
-    /// The server address as typed, tidied up. With no http:// or https://, it's HTTPS.
     static func normalize(_ raw: String) -> URL? {
         var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         while s.hasSuffix("/") { s.removeLast() }
@@ -80,7 +77,6 @@ final class APIClient {
         do {
             (data, response) = try await session.data(for: req)
         } catch let error as URLError where !Self.hasScheme(server) && url.scheme == "https" {
-            // No scheme typed and HTTPS didn't answer: the server may only speak plain HTTP.
             guard [.cannotConnectToHost, .secureConnectionFailed, .serverCertificateUntrusted,
                    .serverCertificateHasBadDate, .serverCertificateNotYetValid, .serverCertificateHasUnknownRoot,
                    .cannotFindHost, .timedOut].contains(error.code),
@@ -92,7 +88,6 @@ final class APIClient {
         try Self.check(response, data)
         let login = try JSONDecoder().decode(LoginResponse.self, from: data)
 
-        // A server that redirected http:// to https:// is saved as https://.
         url = Self.upgraded(url, ifRedirectedTo: response.url) ?? url
         serverURL = url
         UserDefaults.standard.set(url.absoluteString, forKey: "serverURL")
@@ -100,8 +95,6 @@ final class APIClient {
         return login
     }
 
-    /// `base` with https:// (and the port it redirected to), when a request to it over plain HTTP
-    /// ended up at the same host over HTTPS. Nil otherwise.
     static func upgraded(_ base: URL, ifRedirectedTo final: URL?) -> URL? {
         guard base.scheme?.lowercased() == "http", let final, final.scheme?.lowercased() == "https",
               final.host?.lowercased() == base.host?.lowercased(),
@@ -111,21 +104,18 @@ final class APIClient {
         return comps.url
     }
 
-    /// Switches to https:// for good once the server has redirected a request there,
-    /// so later requests (and audio streams and covers) go straight to it.
     private func noteRedirect(to final: URL?) {
         guard let serverURL, let https = Self.upgraded(serverURL, ifRedirectedTo: final) else { return }
         self.serverURL = https
         UserDefaults.standard.set(https.absoluteString, forKey: "serverURL")
-        // The sign-in screen's remembered address, too.
         if let last = UserDefaults.standard.string(forKey: "lastServer"), Self.normalize(last) == serverURL {
             UserDefaults.standard.set(https.absoluteString, forKey: "lastServer")
         }
     }
 
     func logout() async {
-        if serverURL != nil, let refreshToken {
-            var req = URLRequest(url: serverURL!.appendingPathComponent("logout"))
+        if let serverURL, let refreshToken {
+            var req = URLRequest(url: serverURL.appendingPathComponent("logout"))
             req.httpMethod = "POST"
             req.setValue(refreshToken, forHTTPHeaderField: "x-refresh-token")
             _ = try? await session.data(for: req)
@@ -140,7 +130,6 @@ final class APIClient {
         Keychain.set(refresh, for: "refreshToken")
     }
 
-    /// Exchanges the refresh token for a new access token. Concurrent callers share one request.
     func refresh() async throws {
         if let refreshTask { return try await refreshTask.value }
         let task = Task { @MainActor in
@@ -180,7 +169,6 @@ final class APIClient {
               headers: [String: String] = [:], timeout: TimeInterval? = nil) async throws -> Data {
         let url = try self.url(path, query: query)
         let network = NetworkMonitor.shared
-        // While the server is known to be out of reach, give up sooner instead of waiting 30 seconds.
         let timeout = timeout ?? (network.serverReachable ? nil : 8)
         func makeRequest() throws -> URLRequest {
             var req = URLRequest(url: url)
@@ -201,7 +189,6 @@ final class APIClient {
             #endif
             do {
                 let result = try await session.data(for: try makeRequest())
-                // A proxy in front of the server answering 502-504 means the server itself is down.
                 if let status = (result.1 as? HTTPURLResponse)?.statusCode, (502...504).contains(status) {
                     network.noteServerUnreachable()
                 } else {
@@ -224,14 +211,10 @@ final class APIClient {
         return data
     }
 
-    /// Reads from the server, keeping a copy on disk. When the server can't be reached, answers
-    /// from that copy instead, so pages the app has shown before still open offline.
-    /// Pass `cached: false` for answers that must be current (the account and its progress).
     func get<T: Decodable>(_ path: String, query: [String: String] = [:], as: T.Type = T.self,
                            cached: Bool = true) async throws -> T {
         let key = ResponseCache.key(server: serverURL, path: path, query: query)
         func fromCache() -> T? { cached ? cachedValue(path, query: query) : nil }
-        // No network at all: don't wait for a request to fail.
         if !NetworkMonitor.shared.hasNetworkPath, let value = fromCache() { return value }
         do {
             let data = try await data("GET", path, query: query)
@@ -244,21 +227,17 @@ final class APIClient {
         }
     }
 
-    /// The saved copy of a response, without asking the server. Lets screens show what they had
-    /// at once while a slow connection catches up.
     func cachedValue<T: Decodable>(_ path: String, query: [String: String] = [:], as: T.Type = T.self) -> T? {
         let key = ResponseCache.key(server: serverURL, path: path, query: query)
         guard let data = ResponseCache.shared.data(for: key) else { return nil }
         return try? JSONDecoder().decode(T.self, from: data)
     }
 
-    /// The server (or the proxy in front of it) failing rather than refusing.
     private static func isServerDown(_ error: Error) -> Bool {
         if case APIError.http(let status, _) = error { return status >= 500 }
         return false
     }
 
-    /// True when the server answers at all. Used to notice the connection coming back.
     func ping() async -> Bool {
         guard let url = try? url("ping") else { return false }
         var req = URLRequest(url: url)
@@ -282,11 +261,8 @@ final class APIClient {
 
     // MARK: Endpoints
 
-    /// Never cached: the server includes the account's API token in this answer, and progress must be current.
     func me() async throws -> User { try await get("api/me", cached: false) }
 
-    /// Changes the signed-in user's password. The server signs out every other device on this
-    /// account, and hands this one fresh tokens because it sends its refresh token.
     func changePassword(current: String, new: String) async throws {
         let data = try await data("PATCH", "api/me/password",
                                   body: ["password": current, "newPassword": new],
@@ -312,21 +288,16 @@ final class APIClient {
         return try await get("api/libraries/\(libraryId)/items", query: query)
     }
 
-    /// Books in a series, in reading order.
     func seriesBooks(libraryId: String, seriesId: String) async throws -> [LibraryItem] {
         let encoded = Data(seriesId.utf8).base64EncodedString()
         return try await items(libraryId: libraryId, page: 0, limit: 200, sort: "sequence", filter: "series.\(encoded)")
             .results.elements
     }
 
-    /// Deletes a listening-progress record, as if the item had never been started.
     func deleteProgress(id: String) async throws {
         try await send("DELETE", "api/me/progress/\(id)")
     }
 
-    /// Takes a book or episode off Continue Listening and keeps its progress. The server shows it
-    /// again by itself once its position changes (you listen to it again).
-    /// It's a GET on the server; its answer is the account (with its API token), so it isn't cached.
     func hideFromContinueListening(progressId: String) async throws {
         _ = try await data("GET", "api/me/progress/\(progressId)/remove-from-continue-listening")
     }
@@ -361,7 +332,6 @@ final class APIClient {
         return try await get("api/authors/\(id)", query: query)
     }
 
-    /// Saves progress made while offline (no playback session to sync against).
     func updateProgress(itemId: String, episodeId: String?, currentTime: Double, duration: Double) async throws {
         let path = episodeId.map { "api/me/progress/\(itemId)/\($0)" } ?? "api/me/progress/\(itemId)"
         try await send("PATCH", path, body: ProgressBody(
@@ -371,7 +341,6 @@ final class APIClient {
         ))
     }
 
-    /// Saves your place in a book's ebook. Leaves the audio position alone.
     func updateEbookProgress(itemId: String, location: String, progress: Double) async throws {
         struct Body: Encodable { let ebookLocation: String; let ebookProgress: Double }
         try await send("PATCH", "api/me/progress/\(itemId)",
@@ -409,8 +378,6 @@ final class APIClient {
         try await send("POST", "api/session/\(id)/close", body: SyncBody(currentTime: currentTime, timeListened: timeListened, duration: duration))
     }
 
-    /// Closes a session without touching progress: for a device that didn't listen or move.
-    /// The server only saves progress when the close request carries a position.
     func closeSessionWithoutProgress(_ id: String) async throws {
         try await send("POST", "api/session/\(id)/close")
     }
@@ -423,9 +390,6 @@ final class APIClient {
 
 // MARK: - Redirects
 
-/// When the server sends plain-HTTP requests on to HTTPS (a 301 or 308 to the same host), sends the
-/// request again unchanged. URLSession on its own would turn a redirected POST into a GET without
-/// its body, which breaks starting playback, syncing progress and signing in.
 private final class HTTPSRedirectHandler: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
@@ -434,7 +398,7 @@ private final class HTTPSRedirectHandler: NSObject, URLSessionTaskDelegate {
               from.host?.lowercased() == to.host?.lowercased() else {
             return completionHandler(request)
         }
-        var resent = original // same method, body and headers (including Authorization)
+        var resent = original
         resent.url = to
         completionHandler(resent)
     }

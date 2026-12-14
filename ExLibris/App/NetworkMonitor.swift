@@ -6,11 +6,6 @@ extension Notification.Name {
     static let exLibrisNetworkRestored = Notification.Name("exLibrisNetworkRestored")
 }
 
-/// Tracks whether the server can be reached, and whether the connection is cellular.
-///
-/// "Online" needs two things: a network path, and the server actually answering. Airplane and hotel
-/// Wi-Fi often has a path but blocks everything behind a sign-in page, so a request that fails for
-/// network reasons also counts as offline until the server answers again.
 @MainActor
 @Observable
 final class NetworkMonitor {
@@ -23,9 +18,7 @@ final class NetworkMonitor {
     var isOnline: Bool { hasNetworkPath && serverReachable }
 
     #if DEBUG
-    /// Launch with `-SimulateOffline YES` to try offline behaviour without turning the network off.
-    /// Debug builds only.
-    static let simulateOffline = UserDefaults.standard.bool(forKey: "SimulateOffline")
+    nonisolated static let simulateOffline = UserDefaults.standard.bool(forKey: "SimulateOffline")
     #endif
 
     @ObservationIgnored private let monitor = NWPathMonitor()
@@ -50,7 +43,6 @@ final class NetworkMonitor {
         monitor.start(queue: DispatchQueue(label: "in.lyfa.exlibris.network"))
     }
 
-    /// Called by the API client after the server answered.
     func noteServerAnswered() {
         guard !serverReachable else { return }
         let wasOnline = isOnline
@@ -60,15 +52,12 @@ final class NetworkMonitor {
         if !wasOnline, isOnline { announceRestored() }
     }
 
-    /// Called by the API client when a request failed because the server couldn't be reached.
     func noteServerUnreachable() {
         guard serverReachable else { return }
         serverReachable = false
         startProbing()
     }
 
-    /// While the server is out of reach on a working network, check every 30 seconds so syncing
-    /// resumes on its own once it's back (when the plane's Wi-Fi is paid for, say).
     private func startProbing() {
         guard probe == nil, hasNetworkPath else { return }
         probe = Task { [weak self] in
@@ -77,8 +66,6 @@ final class NetworkMonitor {
                 guard let self, !Task.isCancelled, self.hasNetworkPath, !self.serverReachable else { break }
                 if await APIClient.shared.ping() { self.noteServerAnswered() }
             }
-            // A cancelled probe was already let go by `noteServerAnswered`, and a newer one may have
-            // started since: clearing `probe` here would let a third start alongside it.
             if !Task.isCancelled { self?.probe = nil }
         }
     }
@@ -87,7 +74,6 @@ final class NetworkMonitor {
         NotificationCenter.default.post(name: .exLibrisNetworkRestored, object: nil)
     }
 
-    /// Errors that mean "no connection to the server" rather than "the server said no".
     nonisolated static func isConnectivityError(_ error: Error) -> Bool {
         guard let error = error as? URLError else { return false }
         switch error.code {

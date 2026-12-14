@@ -1,15 +1,11 @@
 import Foundation
 
-// Browsing a library by series, author, collection or playlist. Shapes follow Audiobookshelf 2.38.
-
 // MARK: - Models
 
-/// A series with its books (minified, in reading order).
 struct SeriesSummary: Decodable, Identifiable, Hashable {
     let id: String
     let name: String
     let books: LossyArray<LibraryItem>?
-    /// Milliseconds since 1970.
     let addedAt: Double?
 
     var bookList: [LibraryItem] { books?.elements ?? [] }
@@ -53,7 +49,6 @@ struct Playlist: Decodable, Identifiable, Hashable {
     var entries: [Entry] { items?.elements ?? [] }
     var totalDuration: Double { entries.compactMap(\.duration).reduce(0, +) }
 
-    // Compares contents too, so a reloaded playlist with a book added or removed redraws.
     static func == (a: Playlist, b: Playlist) -> Bool {
         a.id == b.id && a.name == b.name && a.description == b.description && a.entries.map(\.id) == b.entries.map(\.id)
     }
@@ -62,8 +57,6 @@ struct Playlist: Decodable, Identifiable, Hashable {
 
 private struct PlaylistsPage: Decodable { let results: LossyArray<Playlist> }
 
-/// A list of books shared by everyone who can see the library, made by an admin (unlike playlists,
-/// which belong to one person). Books only: podcast libraries have none.
 struct BookCollection: Decodable, Identifiable, Hashable {
     let id: String
     let libraryId: String?
@@ -74,7 +67,6 @@ struct BookCollection: Decodable, Identifiable, Hashable {
     var bookList: [LibraryItem] { books?.elements ?? [] }
     var totalDuration: Double { bookList.compactMap(\.media.duration).reduce(0, +) }
 
-    // Compares contents too, so a reloaded collection with a book added or removed redraws.
     static func == (a: BookCollection, b: BookCollection) -> Bool {
         a.id == b.id && a.name == b.name && a.description == b.description && a.bookList.map(\.id) == b.bookList.map(\.id)
     }
@@ -89,7 +81,6 @@ private struct NewCollectionBody: Encodable {
     let books: [String]
 }
 
-/// A book, or an episode of a podcast, as playlists name them.
 struct PlaylistItemRef: Encodable, Hashable {
     let libraryItemId: String
     let episodeId: String?
@@ -115,7 +106,6 @@ private struct CollectionOrderBody: Encodable { let books: [String] }
 // MARK: - Endpoints
 
 extension APIClient {
-    /// Every series in the library, alphabetically, each with its books.
     func allSeries(libraryId: String) async throws -> [SeriesSummary] {
         var all: [SeriesSummary] = []
         var page = 0
@@ -129,7 +119,6 @@ extension APIClient {
         return all
     }
 
-    /// Every author in the library, alphabetically.
     func allAuthors(libraryId: String) async throws -> [AuthorSummary] {
         let response: AuthorsResponse = try await get("api/libraries/\(libraryId)/authors", query: ["sort": "name"])
         return response.authors.elements
@@ -137,7 +126,6 @@ extension APIClient {
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
-    /// The signed-in user's playlists in this library.
     func playlists(libraryId: String) async throws -> [Playlist] {
         let page: PlaylistsPage = try await get("api/libraries/\(libraryId)/playlists")
         return page.results.elements
@@ -147,7 +135,6 @@ extension APIClient {
         try await get("api/playlists/\(id)")
     }
 
-    /// Playlists hold books in a book library and episodes in a podcast library, never whole podcasts.
     func createPlaylist(libraryId: String, name: String, first: PlaylistItemRef) async throws {
         try await send("POST", "api/playlists", body: NewPlaylistBody(libraryId: libraryId, name: name, items: [first]))
     }
@@ -156,7 +143,6 @@ extension APIClient {
         try await send("POST", "api/playlists/\(id)/item", body: item)
     }
 
-    /// The server deletes a playlist when its last item is taken out.
     func removeFromPlaylist(_ id: String, _ item: PlaylistItemRef) async throws {
         let path = item.episodeId.map { "api/playlists/\(id)/item/\(item.libraryItemId)/\($0)" }
             ?? "api/playlists/\(id)/item/\(item.libraryItemId)"
@@ -167,7 +153,6 @@ extension APIClient {
         try await send("PATCH", "api/playlists/\(id)", body: NameBody(name: name))
     }
 
-    /// `items` must be every item in the playlist, in the new order.
     func reorderPlaylist(_ id: String, items: [PlaylistItemRef]) async throws {
         try await send("PATCH", "api/playlists/\(id)", body: PlaylistOrderBody(items: items))
     }
@@ -187,7 +172,6 @@ extension APIClient {
         try await get("api/collections/\(id)")
     }
 
-    /// The server won't make an empty collection, so it starts with a book.
     func createCollection(libraryId: String, name: String, firstBookId: String) async throws {
         try await send("POST", "api/collections", body: NewCollectionBody(libraryId: libraryId, name: name, books: [firstBookId]))
     }
@@ -200,12 +184,10 @@ extension APIClient {
         try await send("DELETE", "api/collections/\(id)/book/\(bookId)")
     }
 
-    /// An empty description clears it.
     func updateCollection(_ id: String, name: String, description: String) async throws {
         try await send("PATCH", "api/collections/\(id)", body: CollectionDetailsBody(name: name, description: description))
     }
 
-    /// `bookIds` is every book in the collection, in the new order.
     func reorderCollection(_ id: String, bookIds: [String]) async throws {
         try await send("PATCH", "api/collections/\(id)", body: CollectionOrderBody(books: bookIds))
     }
@@ -216,7 +198,6 @@ extension APIClient {
 
     // MARK: All items
 
-    /// Every book or podcast in the library in one request (minified), for filtering on the device.
     func allItems(libraryId: String, sort: String, desc: Bool) async throws -> [LibraryItem] {
         let response: LibraryItemsResponse = try await get("api/libraries/\(libraryId)/items",
             query: ["limit": "0", "sort": sort, "desc": desc ? "1" : "0", "minified": "1"])

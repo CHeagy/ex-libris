@@ -2,16 +2,12 @@ import PDFKit
 import SwiftUI
 import WebKit
 
-/// Reads a book's EPUB or PDF. Opens where you left off (here or in the Audiobookshelf web reader)
-/// and saves your place as you go. On the iPhone, tap the middle of the page to show or hide the
-/// controls; swipe or tap the edges to turn pages. On the Mac, use the arrow keys or click the edges.
 struct EbookReaderView: View {
     let itemId: String
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
 
-    /// "auto" follows the system's light or dark mode.
     @AppStorage("readerTheme") private var theme = "auto"
     @AppStorage("readerFontSize") private var fontSize = 100.0
 
@@ -60,7 +56,7 @@ struct EbookReaderView: View {
         .onDisappear {
             Task {
                 await EbookStore.shared.flushPending()
-                await AppModel.shared.refreshProgress() // the book's page and Home show how far you read
+                await AppModel.shared.refreshProgress()
             }
         }
         .onChange(of: resolvedTheme) { epub.run("window.reader.setTheme('\(resolvedTheme)')") }
@@ -115,7 +111,6 @@ struct EbookReaderView: View {
             "fontSize": Int(fontSize),
             "spread": spread,
         ]
-        // A page number saved by the PDF reader isn't a place in an EPUB.
         if let position = EbookStore.shared.startPosition(itemId: itemId), position.location.hasPrefix("epubcfi") {
             options["location"] = position.location
         }
@@ -123,7 +118,6 @@ struct EbookReaderView: View {
         return options
     }
 
-    /// Two pages side by side when there's room (the Mac); one on the iPhone.
     private var spread: Bool {
         #if os(macOS)
         true
@@ -270,7 +264,6 @@ struct EbookReaderView: View {
             title = entry.title
             author = entry.author
         }
-        // Offline, a saved copy opens at once, without waiting on the server.
         if !NetworkMonitor.shared.isOnline, let saved = store.savedFile(itemId: itemId) {
             file = saved
         } else {
@@ -280,7 +273,6 @@ struct EbookReaderView: View {
                 author = loaded.author
                 file = try await store.file(for: loaded)
             } catch {
-                // Offline or the server didn't answer: an older copy is better than nothing.
                 if let saved = store.savedFile(itemId: itemId) { file = saved } else { self.error = error.localizedDescription }
             }
         }
@@ -305,7 +297,6 @@ private struct TocEntry: Identifiable {
     }
 }
 
-/// A JavaScript string literal for `value`.
 private func jsString(_ value: String) -> String {
     let data = (try? JSONSerialization.data(withJSONObject: [value])) ?? Data("[\"\"]".utf8)
     let array = String(decoding: data, as: UTF8.self)
@@ -314,15 +305,12 @@ private func jsString(_ value: String) -> String {
 
 // MARK: - EPUB
 
-/// Lets the reader's buttons call into the page.
 @MainActor
 final class EpubCommands {
     weak var webView: WKWebView?
     func run(_ script: String) { webView?.evaluateJavaScript(script) }
 }
 
-/// Serves the reader page, its two libraries and the book from inside the app, at one address, so
-/// the page can load the book without any network access.
 final class ReaderSchemeHandler: NSObject, WKURLSchemeHandler {
     static let scheme = "exlibris-reader"
     let book: URL
@@ -353,7 +341,6 @@ final class ReaderSchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
 }
 
-/// Passes the page's messages on without the web view keeping the reader alive.
 private final class WeakMessageHandler: NSObject, WKScriptMessageHandler {
     weak var target: EpubReaderCoordinator?
     init(_ target: EpubReaderCoordinator) { self.target = target }
@@ -381,7 +368,6 @@ final class EpubReaderCoordinator: NSObject, WKNavigationDelegate {
         webView?.evaluateJavaScript("window.reader.open(\(json))")
     }
 
-    /// The page and the book's own frames stay inside the app; anything else is refused.
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
         let scheme = action.request.url?.scheme?.lowercased() ?? ""
         return [ReaderSchemeHandler.scheme, "blob", "about", "data"].contains(scheme) ? .allow : .cancel

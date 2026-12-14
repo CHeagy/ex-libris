@@ -1,7 +1,6 @@
 import Foundation
 import Security
 
-/// Minimal Keychain wrapper for storing auth tokens.
 enum Keychain {
     private static let service = "in.lyfa.exlibris"
 
@@ -29,7 +28,6 @@ enum Keychain {
         guard let value, let data = value.data(using: .utf8) else { return }
         var add = base
         add[kSecValueData as String] = data
-        // Readable while the phone is locked so playback in the car keeps syncing.
         add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
         SecItemAdd(add as CFDictionary, nil)
     }

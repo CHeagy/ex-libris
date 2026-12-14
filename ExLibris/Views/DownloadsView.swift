@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Everything saved on the phone. Works with no connection.
 struct DownloadsView: View {
     @Environment(DownloadManager.self) private var downloads
     @Environment(PlayerManager.self) private var player
@@ -12,7 +11,7 @@ struct DownloadsView: View {
         List {
             if !network.isOnline {
                 Section {
-                    Label("You're offline. Everything here plays without a connection, and your progress syncs when you're back online.",
+                    Label("You're offline. Downloads still play.",
                           systemImage: "wifi.slash")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
@@ -51,7 +50,7 @@ struct DownloadsView: View {
                 } header: {
                     Text("E-books")
                 } footer: {
-                    Text("\(ByteCountFormatter.string(fromByteCount: EbookStore.shared.totalBytes, countStyle: .file)) used. Books you open are saved here too, so they read offline.")
+                    Text("\(ByteCountFormatter.string(fromByteCount: EbookStore.shared.totalBytes, countStyle: .file)) used.")
                 }
             }
         }
@@ -60,12 +59,11 @@ struct DownloadsView: View {
                 ContentUnavailableView(
                     "No Downloads",
                     systemImage: "arrow.down.circle",
-                    description: Text("Download books and episodes to listen without a connection, like in the car, and e-books to read offline. \(Device.menuGesture) any title, or use the Download button on its page.")
+                    description: Text("Downloaded books, episodes and e-books appear here.")
                 )
             }
         }
         #if os(macOS)
-        // Shown in a popover on the Mac, which has no navigation title.
         .safeAreaInset(edge: .top, spacing: 0) {
             Text("Downloaded Titles").font(.headline)
                 .frame(maxWidth: .infinity).padding(.vertical, 10)
@@ -154,7 +152,6 @@ private struct DownloadRow: View {
     }
 }
 
-/// A saved EPUB or PDF: tap to read it, with how far you've read.
 private struct EbookRow: View {
     @Environment(AppModel.self) private var model
     let book: EbookStore.SavedEbook

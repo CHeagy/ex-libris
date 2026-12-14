@@ -5,7 +5,6 @@ extension Notification.Name {
     static let exLibrisDownloadsChanged = Notification.Name("exLibrisDownloadsChanged")
 }
 
-/// A book or podcast episode saved on the phone for offline listening.
 struct DownloadRecord: Codable, Identifiable {
     enum State: String, Codable { case downloading, completed, failed }
 
@@ -24,11 +23,9 @@ struct DownloadRecord: Codable, Identifiable {
     let episodeId: String?
     let title: String
     let author: String?
-    /// For episodes: the show's name.
     let podcastTitle: String?
     let duration: Double
     let chapters: [Chapter]
-    /// Optional so manifests saved by earlier versions still load.
     var series: [SeriesRef]?
     var tracks: [Track]
     var state: State
@@ -39,14 +36,12 @@ struct DownloadRecord: Codable, Identifiable {
     var isComplete: Bool { state == .completed }
 }
 
-/// Downloads audio with a background URLSession, so transfers keep going when the app is closed.
 @MainActor
 @Observable
 final class DownloadManager {
     static let shared = DownloadManager()
 
     private(set) var records: [String: DownloadRecord] = [:]
-    /// 0...1 for items that are downloading.
     private(set) var progress: [String: Double] = [:]
 
     var allowCellular: Bool {
@@ -54,7 +49,6 @@ final class DownloadManager {
         set { withMutation(keyPath: \.allowCellular) { UserDefaults.standard.set(newValue, forKey: "allowCellularDownloads") } }
     }
 
-    /// Set by the app delegate when iOS wakes the app to finish background transfers.
     @ObservationIgnored var backgroundCompletionHandler: (() -> Void)?
 
     @ObservationIgnored private let api = APIClient.shared
@@ -74,7 +68,7 @@ final class DownloadManager {
             .appendingPathComponent("Downloads", isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         var values = URLResourceValues()
-        values.isExcludedFromBackup = true // big, and can be downloaded again
+        values.isExcludedFromBackup = true
         try? url.setResourceValues(values)
         return url
     }()
@@ -94,7 +88,7 @@ final class DownloadManager {
            let saved = try? JSONDecoder().decode([String: DownloadRecord].self, from: data) {
             records = saved
         }
-        _ = session // reconnect to transfers that ran while the app was closed
+        _ = session
         Task { await resumeIncomplete() }
     }
 
@@ -118,7 +112,6 @@ final class DownloadManager {
         record(itemId: itemId, episodeId: episodeId)?.isComplete == true
     }
 
-    /// True when any download of this item (the book, or any episode of the show) is on the phone.
     func hasAnyDownload(itemId: String) -> Bool {
         records.values.contains { $0.itemId == itemId && $0.isComplete }
     }
@@ -179,7 +172,6 @@ final class DownloadManager {
         guard let record = records[key] else { return }
         let player = PlayerManager.shared
         if player.isPlayingLocalFile, player.isCurrent(itemId: itemId, episodeId: episodeId) {
-            // Keep listening by streaming; stop only if that's not possible (offline).
             if !(await player.switchToStreaming()) { await player.stop() }
         }
         for task in await session.allTasks where task.taskDescription?.hasPrefix(key + "|") == true {
@@ -190,7 +182,7 @@ final class DownloadManager {
         progress[key] = nil
         trackFractions[key] = nil
         if !records.values.contains(where: { $0.itemId == record.itemId }),
-           !EbookStore.shared.isSaved(itemId: record.itemId) { // a saved ebook shares the cover
+           !EbookStore.shared.isSaved(itemId: record.itemId) {
             try? FileManager.default.removeItem(at: Self.coverURL(itemId: record.itemId))
         }
         save()
@@ -202,7 +194,6 @@ final class DownloadManager {
         }
     }
 
-    /// Re-starts any track that isn't on the phone and isn't transferring (after a relaunch or a failure).
     func resumeIncomplete() async {
         let running = Set(await session.allTasks.compactMap(\.taskDescription))
         for record in records.values where record.state == .downloading {
@@ -266,7 +257,7 @@ final class DownloadManager {
         if attempts < 3 {
             retries[retryKey] = attempts + 1
             Task {
-                if status == 401 { try? await api.refresh() } // access tokens only last an hour
+                if status == 401 { try? await api.refresh() }
                 guard let record = records[info.key], let track = record.tracks.first(where: { $0.index == info.index }) else { return }
                 enqueue(record, track)
             }
@@ -318,9 +309,6 @@ final class DownloadManager {
 }
 
 extension String {
-    /// The string as a single, harmless file or folder name. IDs and file extensions come from the
-    /// server, so a "/" or ".." in one must not reach outside the app's own folders.
-    /// Audiobookshelf's IDs and the usual extensions pass through unchanged.
     var safeFileName: String {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
         let cleaned = String(unicodeScalars.map { allowed.contains($0) ? Character($0) : "_" })
@@ -333,7 +321,6 @@ enum DownloadError: LocalizedError {
     var errorDescription: String? { "The server didn't list any audio files for this item." }
 }
 
-/// Parsed from a task's description: "key|trackIndex|fileName".
 fileprivate struct DownloadTaskInfo {
     let key: String
     let index: Int
@@ -346,7 +333,6 @@ fileprivate struct DownloadTaskInfo {
     }
 }
 
-/// URLSession calls this on a background queue. Files must be moved before the callback returns.
 private final class DownloadSessionDelegate: NSObject, URLSessionDownloadDelegate {
     private let lock = NSLock()
     private var handled = Set<Int>()

@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Cover + title + author + progress, used in grids and shelves.
 struct ItemCard: View {
     @Environment(AppModel.self) private var model
     @Environment(DownloadManager.self) private var downloads
@@ -20,13 +19,10 @@ struct ItemCard: View {
                             .background(.regularMaterial, in: Capsule())
                             .padding(6)
                     } else if let progress, max(progress.progress, progress.ebookProgress ?? 0) > 0 {
-                        // A book you're reading rather than listening to shows how far you've read.
                         ProgressBar(value: max(progress.progress, progress.ebookProgress ?? 0)).padding(6)
                     }
                 }
                 .overlay(alignment: .topTrailing) {
-                    // A checkmark means the title is downloaded and plays (or, for a book with no
-                    // audio, reads) without a connection.
                     if downloads.isDownloaded(itemId: item.id, episodeId: episode?.id)
                         || (!item.isPodcast && !item.media.hasAudio && EbookStore.shared.isSaved(itemId: item.id)) {
                         Image(systemName: "checkmark.circle.fill")
@@ -54,9 +50,7 @@ struct ProgressBar: View {
         GeometryReader { geo in
             let clamped = max(0, min(1, value))
             ZStack(alignment: .leading) {
-                // Material stays visible over both dark and light covers, in either appearance.
                 Capsule().fill(.regularMaterial)
-                // Any progress at all shows at least a dot, so "just started" is still visible.
                 Capsule().fill(.tint)
                     .frame(width: clamped > 0 ? max(geo.size.height, geo.size.width * clamped) : 0)
             }
@@ -65,8 +59,6 @@ struct ProgressBar: View {
     }
 }
 
-/// Opens the detail screen, or for podcast episode cards, plays the episode straight away.
-/// Long-press for quick actions.
 struct ItemLink: View {
     @Environment(PlayerManager.self) private var player
     let item: LibraryItem
@@ -90,7 +82,6 @@ struct ItemLink: View {
     }
 }
 
-/// Shared quick actions for long-press menus and the player's "…" menu.
 struct ItemMenuItems: View {
     @Environment(PlayerManager.self) private var player
     @Environment(AppModel.self) private var model
@@ -100,13 +91,9 @@ struct ItemMenuItems: View {
     let itemId: String
     var episodeId: String?
     let isPodcast: Bool
-    /// Whether to offer "View Series".
     var inSeries = false
-    /// In the Now Playing sheet: close it before navigating, and skip the Play button.
     var fromPlayer = false
-    /// The book's ebook format, when known, for "Read".
     var ebookFormat: String? = nil
-    /// False for a book that's only an ebook: no Play or Download.
     var hasAudio = true
 
     var body: some View {
@@ -156,7 +143,7 @@ struct ItemMenuItems: View {
 
         Section {
             if (isPodcast && episodeId == nil) || !hasAudio {
-                EmptyView() // whole shows aren't downloadable (episodes are), nor are ebook-only books
+                EmptyView()
             } else if let download, download.isComplete {
                 Button(role: .destructive) {
                     Task { await downloads.cancelOrRemove(itemId: itemId, episodeId: episodeId) }
@@ -198,8 +185,6 @@ struct ItemMenuItems: View {
                     Label(finished ? "Mark as Not Finished" : "Mark as Finished",
                           systemImage: finished ? "arrow.uturn.backward.circle" : "checkmark.circle")
                 }
-                // Offered for the loaded book too: the player only saves (and so un-hides it) once
-                // you play or move in it again.
                 if let progress, !progress.isFinished, progress.currentTime > 0,
                    !model.isHiddenFromContinueListening(itemId: itemId, episodeId: episodeId) {
                     Button {
@@ -222,7 +207,6 @@ struct ItemMenuItems: View {
         }
     }
 
-    /// Playlists hold books in a book library and episodes in a podcast library, not whole podcasts.
     private var canAddToPlaylist: Bool {
         guard let library = model.selectedLibrary else { return false }
         return library.isPodcastLibrary ? (isPodcast && episodeId != nil) : !isPodcast
@@ -295,7 +279,6 @@ extension View {
         safeAreaInset(edge: .bottom, spacing: 0) { MiniPlayer() }
     }
 
-    /// Shows the player's error message as an alert.
     func playerErrorAlert(_ player: PlayerManager) -> some View {
         alert("Playback problem", isPresented: Binding(
             get: { player.errorMessage != nil },
@@ -310,7 +293,6 @@ extension View {
 
 // MARK: - Download button
 
-/// Download / progress / remove control. `compact` shows just an icon (for episode rows).
 struct DownloadButton: View {
     @Environment(DownloadManager.self) private var downloads
     @Environment(NetworkMonitor.self) private var network
@@ -413,8 +395,6 @@ struct ProgressRing: View {
     }
 }
 
-/// Download for a book that's only an ebook: saves it on the device to read offline, or removes it.
-/// (Opening a book saves it too.)
 struct EbookDownloadButton: View {
     let itemId: String
     @State private var confirmRemove = false

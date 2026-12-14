@@ -3,12 +3,6 @@ import Combine
 import Sparkle
 import SwiftUI
 
-/// In-app updates for the directly distributed Mac app, through Sparkle.
-///
-/// Sparkle reads the update list (SUFeedURL in ExLibrisMac/Info.plist,
-/// https://lyfa.in/updates/exlibris/mac/appcast.xml), offers a newer build, and checks that the
-/// download is signed with the release key (SUPublicEDKey) and by our Developer ID before it
-/// replaces the app and reopens it. scripts/release.sh makes and signs the update.
 @MainActor
 final class MacUpdater: ObservableObject {
     static let shared = MacUpdater()
@@ -27,16 +21,12 @@ final class MacUpdater: ObservableObject {
     func checkForUpdates() { controller.checkForUpdates(nil) }
 }
 
-/// For testing: the EXLIBRIS_UPDATE_FEED environment variable points the app at another appcast
-/// (`open -n --env EXLIBRIS_UPDATE_FEED=http://127.0.0.1:8765/appcast.xml "/Applications/Ex Libris.app"`).
-/// Updates from it must still be signed with the release key and our Developer ID.
 private final class FeedOverride: NSObject, SPUUpdaterDelegate {
     func feedURLString(for updater: SPUUpdater) -> String? {
         ProcessInfo.processInfo.environment["EXLIBRIS_UPDATE_FEED"]
     }
 }
 
-/// "Check for Updates…" in the Ex Libris menu, below About.
 struct UpdateCommands: Commands {
     @ObservedObject private var updater = MacUpdater.shared
 
@@ -48,7 +38,6 @@ struct UpdateCommands: Commands {
     }
 }
 
-/// The Updates section of Settings.
 struct UpdateSettingsSection: View {
     @ObservedObject private var updater = MacUpdater.shared
     @State private var automatic = MacUpdater.shared.updater.automaticallyChecksForUpdates
@@ -66,8 +55,6 @@ struct UpdateSettingsSection: View {
             }
         } header: {
             Text("Updates")
-        } footer: {
-            Text("Ex Libris looks for a new version once a day and asks before installing it.")
         }
         .onReceive(updater.$canCheckForUpdates) { _ in
             lastCheck = updater.updater.lastUpdateCheckDate

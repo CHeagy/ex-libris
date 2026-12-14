@@ -59,10 +59,6 @@ struct SettingsView: View {
 
             Section {
                 AppIconPicker()
-                #if os(macOS)
-                Text("Changes the icon in the Dock while Ex Libris is open. Automatic follows your Mac's light or dark mode.")
-                    .font(.caption).foregroundStyle(.secondary)
-                #endif
             } header: {
                 Text("App Icon")
             } footer: {
@@ -101,7 +97,6 @@ struct SettingsView: View {
                     LabeledContent("Downloaded Titles", value: "\(downloads.completed.count + EbookStore.shared.saved.count)")
                 }
                 #else
-                // On the Mac the list opens as a popover beside the row instead of replacing Settings.
                 Button { showDownloads.toggle() } label: {
                     LabeledContent("Downloaded Titles") {
                         HStack(spacing: 4) {
@@ -172,7 +167,6 @@ struct SettingsView: View {
 }
 
 private extension SettingsView {
-    /// "1.1 (7)": the version, then the build number (the git commit count it was built from).
     static var versionText: String {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? ""
@@ -182,18 +176,16 @@ private extension SettingsView {
 
     #if os(iOS)
     static let meteredLabel = "Download over Cellular"
-    static let meteredFooter = "Audiobooks can be hundreds of megabytes, so downloads wait for Wi-Fi unless this is on. Applies to new downloads."
+    static let meteredFooter = "Downloads wait for Wi-Fi unless this is on."
     #else
     static let meteredLabel = "Download over Personal Hotspot"
-    static let meteredFooter = "Audiobooks can be hundreds of megabytes, so downloads wait when the Mac is on a phone's hotspot or another metered connection unless this is on. Applies to new downloads."
+    static let meteredFooter = "Downloads wait on hotspots and metered connections unless this is on."
     #endif
 }
 
 #if os(macOS)
 import AppKit
 
-/// A native segmented control whose segments share the full row width.
-/// (SwiftUI's segmented picker on the Mac only sizes to its labels.)
 private struct FullWidthSegments<Option: Hashable>: NSViewRepresentable {
     @Binding var selection: Option
     let options: [Option]
@@ -239,8 +231,6 @@ private struct FullWidthSegments<Option: Hashable>: NSViewRepresentable {
 }
 #endif
 
-/// An (i) beside Rewind After Pausing that shows how far it backs up. Tap or click it; on the Mac,
-/// hovering shows it too.
 private struct RewindInfoButton: View {
     @State private var isShown = false
     @State private var shownByHover = false
@@ -302,7 +292,6 @@ private struct RewindTable: View {
         return "\(duration(steps[index - 1].pausedUnder)) – \(duration(upper))"
     }
 
-    /// 10 → "10 seconds", 600 → "10 minutes", 3600 → "1 hour".
     private static func duration(_ seconds: TimeInterval) -> String {
         let (value, unit): (Int, String) = seconds >= 3600 ? (Int(seconds / 3600), "hour")
             : seconds >= 60 ? (Int(seconds / 60), "minute") : (Int(seconds), "second")

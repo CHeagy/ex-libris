@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// The player's bookmark button. Click to bookmark the current moment; press and hold
-/// (or use the menu on the Mac) to see the book's bookmarks.
 struct BookmarkButton: View {
     @Environment(BookmarkStore.self) private var bookmarks
     @Environment(PlayerManager.self) private var player
@@ -29,7 +27,6 @@ struct BookmarkButton: View {
     }
 }
 
-/// "Bookmarked at 1:23:45" with a button to name it, shown briefly after adding one.
 struct BookmarkToast: View {
     let bookmark: Bookmark
     let rename: () -> Void
@@ -48,7 +45,6 @@ struct BookmarkToast: View {
     }
 }
 
-/// One bookmark: its name and time. Swipe or right-click to rename or delete.
 struct BookmarkRow: View {
     @Environment(BookmarkStore.self) private var bookmarks
     let bookmark: Bookmark
@@ -81,7 +77,6 @@ struct BookmarkRow: View {
 }
 
 extension View {
-    /// Asks for a new name for `bookmark` while it's set.
     func bookmarkRenameAlert(_ bookmark: Binding<Bookmark?>) -> some View {
         modifier(BookmarkRenameAlert(bookmark: bookmark))
     }
@@ -105,7 +100,6 @@ private struct BookmarkRenameAlert: ViewModifier {
     }
 }
 
-/// The player's chapters and bookmarks, in one sheet with a switch between them.
 struct PlayerListsView: View {
     enum Tab: Hashable { case chapters, bookmarks }
 

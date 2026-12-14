@@ -3,8 +3,6 @@ import ActivityKit
 import UIKit
 import WidgetKit
 
-/// Keeps the widgets and the Live Activity in step with the player. The player calls `update`
-/// whenever its Now Playing info changes (play, pause, seek, chapter, speed, sleep timer).
 @MainActor
 final class WidgetBridge {
     static let shared = WidgetBridge()
@@ -15,12 +13,9 @@ final class WidgetBridge {
     private var activity: Activity<ListeningActivityAttributes>?
     private var lastState: ListeningActivityAttributes.ContentState?
 
-    /// How long a paused Live Activity stays before it's closed (next time the app is opened).
     private let pausedActivityLifetime: TimeInterval = 30 * 60
     private var pausedSince: Date?
 
-    /// At launch nothing is playing: mark the saved snapshot paused and close Live Activities
-    /// left from before. Only those that exist now, so one a widget button starts isn't caught.
     func cleanUpAtLaunch() {
         if var saved = SharedStore.load(), saved.isPlaying {
             saved.isPlaying = false
@@ -53,7 +48,7 @@ final class WidgetBridge {
             || previous?.itemId != snapshot.itemId || previous?.episodeId != snapshot.episodeId
             || previous?.isPlaying != snapshot.isPlaying || previous?.chapter != snapshot.chapter
             || previous?.rate != snapshot.rate
-            || abs((previous?.position(at: now) ?? 0) - snapshot.position) > 30 // a seek
+            || abs((previous?.position(at: now) ?? 0) - snapshot.position) > 30
         if meaningful || now.timeIntervalSince(lastReload) > 300 {
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetKinds.nowPlaying)
             lastReload = now
@@ -62,7 +57,6 @@ final class WidgetBridge {
         updateActivity(player: player, item: item, now: now)
     }
 
-    /// Nothing is loaded any more (stopped, signed out).
     func clear() {
         lastSnapshot = nil
         lastState = nil
@@ -76,8 +70,6 @@ final class WidgetBridge {
     }
 
     #if DEBUG
-    /// Launch with `-WidgetDemo YES` (debug builds) to fill the widgets and start a Live Activity
-    /// with a sample book, for checking their layout without a server.
     func showDemo() {
         let now = Date()
         let snapshot = NowPlayingSnapshot(itemId: "demo", episodeId: nil, title: "A Court of Thorns and Roses",
@@ -99,8 +91,6 @@ final class WidgetBridge {
     private func updateActivity(player: PlayerManager, item: NowPlayingItem, now: Date) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let state = Self.state(for: player, item: item, now: now)
-        // Paused, it stays (so resuming from AirPods or the lock screen, where iOS won't let the
-        // app start a new one, just updates it) and is marked stale after a while.
         let stale = player.isPlaying ? nil : now.addingTimeInterval(pausedActivityLifetime)
         if player.isPlaying { pausedSince = nil } else if pausedSince == nil { pausedSince = now }
 
@@ -110,7 +100,6 @@ final class WidgetBridge {
             Task { await activity.update(ActivityContent(state: state, staleDate: stale)) }
             lastState = state
         } else if player.isPlaying {
-            // A new book, or the last one was dismissed: start fresh, and close any others.
             let others = Activity<ListeningActivityAttributes>.activities
             Task { for a in others { await a.end(nil, dismissalPolicy: .immediate) } }
             let attributes = ListeningActivityAttributes(itemId: item.itemId, title: item.title, author: item.author)
@@ -119,8 +108,6 @@ final class WidgetBridge {
         }
     }
 
-    /// When the app comes to the front: bring the Live Activity up to date (or start it, if
-    /// playback began in the background), and close it if it's been paused a long time.
     func appBecameActive(player: PlayerManager) {
         if !player.isPlaying, let pausedSince, Date().timeIntervalSince(pausedSince) > pausedActivityLifetime {
             let all = Activity<ListeningActivityAttributes>.activities
@@ -159,8 +146,6 @@ final class WidgetBridge {
         )
     }
 
-    /// Whether an update is worth sending. The dates move with every call, so they count only if
-    /// they've drifted by more than a couple of seconds (a seek or a speed change).
     private static func differs(_ a: ListeningActivityAttributes.ContentState, _ b: ListeningActivityAttributes.ContentState?) -> Bool {
         guard let b else { return true }
         return a.chapter != b.chapter || a.isPlaying != b.isPlaying || a.sleepEnds != b.sleepEnds
@@ -170,11 +155,9 @@ final class WidgetBridge {
 
     // MARK: Cover
 
-    /// Writes the cover into the App Group once per book. Returns whether it changed.
     private func updateCover(itemId: String, artwork: UIImage?) -> Bool {
         if coverItemId == itemId { return false }
         guard let artwork else {
-            // A new book whose cover hasn't loaded yet: don't leave the last book's cover showing.
             if coverItemId != nil { removeCover(); coverItemId = nil; return true }
             return false
         }

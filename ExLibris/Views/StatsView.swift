@@ -1,9 +1,6 @@
 import Charts
 import SwiftUI
 
-// Your own listening, from the server's record of your listening sessions (`/api/me/listening-stats`).
-// Each account sees only its own.
-
 struct ListeningStats: Decodable {
     struct Book: Decodable, Identifiable {
         struct Meta: Decodable {
@@ -23,7 +20,6 @@ struct ListeningStats: Decodable {
 
     let totalTime: Double
     let today: Double
-    /// Seconds listened per day, keyed "yyyy-MM-dd".
     let days: [String: Double]
     let items: [String: Book]
 }
@@ -74,7 +70,6 @@ private struct StatsContent: View {
         return f
     }()
 
-    /// The last `count` days, oldest first, with days you didn't listen as zero.
     private func lastDays(_ count: Int) -> [(date: Date, seconds: Double)] {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
@@ -84,7 +79,6 @@ private struct StatsContent: View {
         }
     }
 
-    /// Days in a row with some listening, up to today (or yesterday, if you haven't listened yet today).
     private var streak: Int {
         let calendar = Calendar.current
         var day = calendar.startOfDay(for: Date())
@@ -138,13 +132,11 @@ private struct StatsContent: View {
         }
     }
 
-    /// "0m" rather than an empty string for no listening.
     static func duration(_ seconds: Double) -> String {
         seconds >= 30 ? seconds.shortDuration : "0m"
     }
 }
 
-/// A headline number: the label above, the value large.
 private struct StatTile: View {
     let title: String
     let value: String
@@ -162,12 +154,10 @@ private struct StatTile: View {
     }
 }
 
-/// Minutes listened per day. Hover (Mac) or touch and drag (iPhone) to read a day.
 private struct DailyChart: View {
     let days: [(date: Date, seconds: Double)]
     @State private var selected: Date?
 
-    /// Round steps for the scale: every 15 or 30 minutes, or whole hours.
     static func tickMinutes(for days: [(date: Date, seconds: Double)]) -> Double {
         let most = (days.map(\.seconds).max() ?? 0) / 60
         switch most {
@@ -240,7 +230,6 @@ private struct BookStatRow: View {
     var body: some View {
         Button {
             #if os(macOS)
-            // Stats has its own window on the Mac; the book opens in the main one.
             openWindow(id: "main")
             #endif
             router.push(.item(book.id))

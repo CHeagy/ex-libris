@@ -1,10 +1,3 @@
-// Prints the highest build number App Store Connect has for Ex Libris (iPhone and Mac together,
-// since they share one app record), or 0 if there are none. Used by release.sh to stop before
-// archiving a build number that's already been uploaded.
-//
-// Reads ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_PATH from the environment (release.sh sets them).
-// Run from the repository root: swift scripts/testflight-latest.swift
-
 import CryptoKit
 import Foundation
 
@@ -24,7 +17,6 @@ guard let pem = try? String(contentsOfFile: keyPath, encoding: .utf8),
     fail("couldn't read the API key at \(keyPath)")
 }
 
-// A short-lived token for the App Store Connect API (ES256 JWT).
 func base64url(_ data: Data) -> String {
     data.base64EncodedString().replacingOccurrences(of: "+", with: "-")
         .replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
@@ -56,7 +48,6 @@ let apps = await get("/v1/apps?filter[bundleId]=\(bundleId)&fields[apps]=bundleI
 guard let appId = (apps["data"] as? [[String: Any]])?.first?["id"] as? String else {
     fail("no app with bundle ID \(bundleId) on this account")
 }
-// Newest uploads first; build numbers only ever go up, so the highest is among the latest few.
 let builds = await get("/v1/builds?filter[app]=\(appId)&sort=-uploadedDate&limit=50&fields[builds]=version")
 let numbers = (builds["data"] as? [[String: Any]] ?? []).compactMap {
     (($0["attributes"] as? [String: Any])?["version"] as? String).flatMap { Int($0) }

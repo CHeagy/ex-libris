@@ -1,21 +1,16 @@
 import Observation
 import SwiftUI
 
-/// Screens that can be pushed onto any tab.
 enum Route: Hashable {
     case item(String)
     case author(String)
-    /// Author page for a book: goes straight to the author, or lists them when there are several.
     case authorsOf(itemId: String)
     case series(id: String, libraryId: String)
-    /// Series page for a book, resolved the same way as `authorsOf`.
     case seriesOf(itemId: String)
     case playlist(String)
     case collection(String)
 }
 
-/// What the Library tab lists. On the iPhone it's the switcher at the top of Library;
-/// on the Mac each kind is its own sidebar item.
 enum LibraryKind: String, CaseIterable, Identifiable, Hashable {
     case books, series, authors, playlists
 
@@ -39,7 +34,6 @@ enum LibraryKind: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// Podcast libraries have no series or authors.
     static func available(podcasts: Bool) -> [LibraryKind] {
         podcasts ? [.books, .playlists] : allCases
     }
@@ -49,7 +43,6 @@ enum AppTab: Hashable {
     case home, library, settings
 }
 
-/// Tab selection and each tab's navigation stack, so menus anywhere (including the player sheet) can navigate.
 @MainActor
 @Observable
 final class Router {
@@ -60,7 +53,6 @@ final class Router {
     var libraryPath: [Route] = []
     var settingsPath: [Route] = []
 
-    /// Remembered between launches. Changing it returns Library to its top level.
     var libraryKind: LibraryKind = LibraryKind(rawValue: UserDefaults.standard.string(forKey: "libraryKind") ?? "") ?? .books {
         didSet {
             guard libraryKind != oldValue else { return }
@@ -69,7 +61,6 @@ final class Router {
         }
     }
 
-    /// Shows the Library tab listing `kind`.
     func showLibrary(_ kind: LibraryKind) {
         selectedTab = .library
         libraryKind = kind
@@ -83,7 +74,6 @@ final class Router {
         }
     }
 
-    /// Goes back one screen on the current tab.
     func pop() {
         switch selectedTab {
         case .home: _ = homePath.popLast()
@@ -92,11 +82,10 @@ final class Router {
         }
     }
 
-    /// Closes the Now Playing sheet, then opens the screen on the current tab.
     func showFromPlayer(_ route: Route) {
         AppModel.shared.isNowPlayingPresented = false
         Task {
-            try? await Task.sleep(for: .milliseconds(450)) // let the sheet finish dismissing
+            try? await Task.sleep(for: .milliseconds(450))
             if selectedTab == .settings { selectedTab = .home }
             push(route)
         }

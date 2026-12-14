@@ -5,7 +5,6 @@ extension Notification.Name {
     static let exLibrisCarPlaySettingChanged = Notification.Name("exLibrisCarPlaySettingChanged")
 }
 
-/// Entry point for the CarPlay scene (wired up in Info.plist).
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     private var controller: CarPlayController?
 
@@ -20,7 +19,6 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 }
 
-/// Builds and refreshes the CarPlay templates.
 @MainActor
 final class CarPlayController: NSObject {
     private let interfaceController: CPInterfaceController
@@ -67,11 +65,10 @@ final class CarPlayController: NSObject {
             }
         })
         observers.append(center.addObserver(forName: .exLibrisDownloadsChanged, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { Task { await self?.refreshContinue() } }
+            Task { @MainActor in await self?.refreshContinue() }
         })
-        // Finished, reset or hidden from Continue Listening on the phone.
         observers.append(center.addObserver(forName: .exLibrisProgressChanged, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { Task { await self?.refreshContinue() } }
+            Task { @MainActor in await self?.refreshContinue() }
         })
         observers.append(center.addObserver(forName: .exLibrisBookmarksChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.updateNowPlayingButtons() }
@@ -86,8 +83,6 @@ final class CarPlayController: NSObject {
 
     // MARK: Root
 
-    /// The CarPlay switch in Settings. The app still appears on the car's screen when it's off
-    /// (iOS decides that), but shows only a note saying it's turned off.
     static var isEnabled: Bool {
         UserDefaults.standard.object(forKey: "carPlayEnabled") as? Bool ?? true
     }
@@ -101,7 +96,6 @@ final class CarPlayController: NSObject {
         } else if AppModel.shared.isSignedIn {
             interfaceController.setRootTemplate(tabBar, animated: false, completion: nil)
             Task {
-                // CarPlay can launch the app without the phone UI ever appearing.
                 if AppModel.shared.libraries.isEmpty { await AppModel.shared.bootstrap() }
                 refreshAll()
             }
@@ -124,8 +118,6 @@ final class CarPlayController: NSObject {
 
     private func refreshContinue() async {
         guard AppModel.shared.isSignedIn else { return }
-        // While a slow connection is still reaching the server, show the list from last time
-        // (or the downloads) rather than an empty screen.
         if continueTemplate.sections.isEmpty {
             if let saved = api.cachedItemsInProgress(), !saved.isEmpty {
                 showContinue(saved)
@@ -133,7 +125,6 @@ final class CarPlayController: NSObject {
                 showDownloadsInContinue()
             }
         }
-        // Offline (or on Wi-Fi that blocks the server), only downloads can play, so list those.
         guard NetworkMonitor.shared.isOnline, let items = try? await api.itemsInProgress(),
               NetworkMonitor.shared.isOnline else {
             showDownloadsInContinue()
@@ -142,7 +133,6 @@ final class CarPlayController: NSObject {
         showContinue(items)
     }
 
-    /// Offline: what's downloaded, since that's all that can play.
     private func showDownloadsInContinue() {
         let rows = downloadRows()
         continueTemplate.emptyViewTitleVariants = ["You're offline"]
@@ -162,7 +152,6 @@ final class CarPlayController: NSObject {
         continueTemplate.updateSections([CPListSection(items: Array(rows))])
     }
 
-    /// Reads from the phone only, so it works with no connection.
     private func downloadRows() -> [CPListItem] {
         let rows = DownloadManager.shared.completed.prefix(maxItems).map { record -> CPListItem in
             let row = CPListItem(text: record.title, detailText: record.podcastTitle ?? record.author,
@@ -190,7 +179,6 @@ final class CarPlayController: NSObject {
         return Array(rows)
     }
 
-    /// Checkmark shown on downloaded titles, same as on the phone.
     private static let downloadedMark = UIImage(systemName: "checkmark.circle.fill")
 
     private func refreshRecent() async {
@@ -334,7 +322,6 @@ final class CarPlayController: NSObject {
         bookmarkButton?.isEnabled = BookmarkStore.canBookmarkCurrent
     }
 
-    /// Bookmarks the moment; the button lights up for a couple of seconds to confirm.
     private func addBookmark(_ button: CPNowPlayingButton) {
         guard BookmarkStore.shared.addAtCurrentPosition() != nil else { return }
         button.isSelected = true
@@ -344,7 +331,6 @@ final class CarPlayController: NSObject {
         }
     }
 
-    /// The "Up Next" list: the book's bookmarks, then its chapters.
     private func showChapters() {
         let player = PlayerManager.shared
         var sections: [CPListSection] = []

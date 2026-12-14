@@ -3,7 +3,6 @@ import MediaPlayer
 import Observation
 import OSLog
 
-/// What the player sends to the server, for checking syncing (Console, subsystem in.lyfa.exlibris).
 let progressLog = Logger(subsystem: "in.lyfa.exlibris", category: "progress")
 
 enum SleepTimer: Equatable {
@@ -11,7 +10,6 @@ enum SleepTimer: Equatable {
     case endOfChapter(Double)
 }
 
-/// One audio file of the thing that's playing: streamed from the server or read from a download.
 struct PlayableTrack {
     let startOffset: Double
     let duration: Double
@@ -19,7 +17,6 @@ struct PlayableTrack {
     let needsAuth: Bool
 }
 
-/// What's loaded in the player, independent of whether it streams or plays a download.
 struct NowPlayingItem {
     let itemId: String
     let episodeId: String?
@@ -28,13 +25,9 @@ struct NowPlayingItem {
     let duration: Double
     let chapters: [Chapter]
     var tracks: [PlayableTrack]
-    /// Playing from a download rather than streaming.
     var isLocal: Bool
 }
 
-/// Plays books and podcast episodes through AVPlayer, either streamed or from downloads. It keeps
-/// the lock screen and CarPlay "Now Playing" info current and syncs listening progress to the server,
-/// or saves it on the phone until the server can be reached.
 @MainActor
 @Observable
 final class PlayerManager {
@@ -50,7 +43,6 @@ final class PlayerManager {
     private(set) var playbackRate: Float
     private(set) var sleepTimer: SleepTimer?
     private(set) var artwork: PlatformImage?
-    /// Series of the loaded book, for the "View Series" option. Filled in after playback starts.
     private(set) var currentSeries: [SeriesRef] = []
     var errorMessage: String?
 
@@ -74,23 +66,19 @@ final class PlayerManager {
     static var skipBackwardInterval: Double {
         let v = UserDefaults.standard.double(forKey: "skipBackward"); return v > 0 ? v : 15
     }
-    /// Back up a little when resuming after a pause, so you don't lose the thread.
     static var rewindOnResume: Bool {
         UserDefaults.standard.object(forKey: "rewindOnResume") as? Bool ?? true
     }
-    /// Lock screen and CarPlay show the current chapter's progress instead of the whole book's.
     static var chapterProgressOnLockScreen: Bool {
         UserDefaults.standard.object(forKey: "chapterProgressOnLockScreen") as? Bool ?? true
     }
 
-    /// How far to back up after a pause of the given length.
     static func rewindAmount(afterPause seconds: TimeInterval) -> Double {
         rewindSteps.first { seconds < $0.pausedUnder }?.rewind ?? 0
     }
 
-    /// Rewind After Pausing: how far it backs up for each length of pause. Also shown in Settings.
     static let rewindSteps: [(pausedUnder: TimeInterval, rewind: Double)] = [
-        (3600, 0),              // under an hour: carry on from the same spot
+        (3600, 0),
         (.infinity, 15),
     ]
 
@@ -98,9 +86,7 @@ final class PlayerManager {
 
     @ObservationIgnored private let api = APIClient.shared
     @ObservationIgnored private let player = AVPlayer()
-    /// The server's playback session, used for syncing. Downloads can play without one while offline.
     @ObservationIgnored private var serverSession: PlaybackSession?
-    /// The server's ID for this device's playback session, to tell its own syncs from others'.
     var serverSessionId: String? { serverSession?.id }
     @ObservationIgnored private var isAttachingSession = false
     @ObservationIgnored private var isSwitchingToStream = false
@@ -112,16 +98,11 @@ final class PlayerManager {
     @ObservationIgnored private var lastSync = Date()
     @ObservationIgnored private var listenedSinceSync: Double = 0
     @ObservationIgnored private var isSyncing = false
-    /// A sync asked for while one was already being sent (a pause during the 15-second save, say).
     @ObservationIgnored private var syncAgain = false
     @ObservationIgnored private var recoveryAttempts = 0
     @ObservationIgnored private var resumeAfterInterruption = false
-    /// When playback last stopped, for rewind on resume.
     @ObservationIgnored private var pausedAt: Date?
-    /// True after you moved within the book (skip, scrub, chapter) and the server hasn't heard yet.
     @ObservationIgnored private var movedSinceSync = false
-    /// When this device last played or moved the loaded item (milliseconds since 1970, like the
-    /// server's `lastUpdate`). Progress newer than this came from another device.
     @ObservationIgnored private var lastActivity: Double = 0
 
     private static var nowMillis: Double { Date().timeIntervalSince1970 * 1000 }
@@ -150,8 +131,6 @@ final class PlayerManager {
         current?.itemId == itemId && current?.episodeId == episodeId
     }
 
-    /// Starts (or resumes) playback of a book, or a podcast episode when `episodeId` is given.
-    /// Downloaded items play from the phone, so they work with no connection.
     func play(itemId: String, episodeId: String? = nil, startAt: Double? = nil) async {
         if isCurrent(itemId: itemId, episodeId: episodeId) {
             if let startAt { seek(to: startAt) }
@@ -191,14 +170,14 @@ final class PlayerManager {
         } catch {
             errorMessage = NetworkMonitor.shared.isOnline
                 ? error.localizedDescription
-                : "You're offline, and this isn't downloaded. Your downloaded titles are on Home and play without a connection."
+                : "You're offline, and this isn't downloaded."
         }
     }
 
     private func begin(_ item: NowPlayingItem, at start: Double) {
         activateAudioSession()
         current = item
-        let position = start >= item.duration - 5 ? 0 : max(0, start) // finished before: start over
+        let position = start >= item.duration - 5 ? 0 : max(0, start)
         currentTime = position
         recoveryAttempts = 0
         listenedSinceSync = 0
@@ -217,7 +196,6 @@ final class PlayerManager {
             }
         }
         if item.episodeId == nil, !item.isLocal || currentSeries.isEmpty {
-            // The playback session doesn't say whether a book is abridged, or what series it's in.
             Task {
                 guard let full = try? await api.item(item.itemId), isCurrent(itemId: item.itemId) else { return }
                 currentSeries = full.media.metadata.series?.items ?? []
@@ -229,7 +207,6 @@ final class PlayerManager {
         }
     }
 
-    /// Applies rewind-on-resume to a saved position, based on how long ago it was saved.
     private func rewound(_ position: Double, itemId: String, episodeId: String?) -> Double {
         guard Self.rewindOnResume, position > 0 else { return position }
         let serverUpdate = AppModel.shared.progress(itemId: itemId, episodeId: episodeId)?.lastUpdate ?? 0
@@ -242,8 +219,6 @@ final class PlayerManager {
         return max(0, position - back)
     }
 
-    /// The newest known position: the server's (as of the last refresh) or the one saved on this device.
-    /// `serverTime` is the position a new playback session reported, used when there's no newer one.
     private func savedPosition(itemId: String, episodeId: String?, duration: Double, serverTime: Double? = nil) -> Double {
         let server = AppModel.shared.serverProgress(itemId: itemId, episodeId: episodeId)
         let local = LocalProgressStore.shared.entry(itemId: itemId, episodeId: episodeId)
@@ -253,8 +228,6 @@ final class PlayerManager {
         return local?.currentTime ?? 0
     }
 
-    /// For downloads: open a server session in the background so progress and listening stats sync.
-    /// Playback doesn't wait for it, and it's retried at the next sync if we're offline.
     private func attachServerSession() async {
         guard let item = current, item.isLocal, serverSession == nil, !isAttachingSession,
               NetworkMonitor.shared.isOnline else { return }
@@ -266,16 +239,12 @@ final class PlayerManager {
         await LocalProgressStore.shared.flushPending()
     }
 
-    /// Clears the player and saves progress. The server call runs in the background so switching
-    /// books never waits on a slow or missing connection.
     func stop(markFinished: Bool = false) async {
         guard let item = current else { return }
         player.pause()
         player.replaceCurrentItem(with: nil)
         let time = markFinished ? item.duration : currentTime
         let listened = listenedSinceSync
-        // Only a device that played or moved has a position worth saving. Otherwise closing would
-        // overwrite newer progress from another device with this one's stale spot.
         let changed = markFinished || listened >= 1 || movedSinceSync
         let session = serverSession
         listenedSinceSync = 0
@@ -306,9 +275,6 @@ final class PlayerManager {
                      pending: true, addListening: listened)
 
         Task {
-            // A sync already on its way (the pause just before stopping, say) is sending some of
-            // this listening. Wait for it, so the close only carries what it didn't send and the
-            // server's stats don't count that time twice.
             var waits = 0
             while isSyncing, waits < 150 { try? await Task.sleep(for: .milliseconds(100)); waits += 1 }
             let unsent = store.entry(itemId: item.itemId, episodeId: item.episodeId)?.unsentListening ?? 0
@@ -348,8 +314,6 @@ final class PlayerManager {
         updateNowPlaying()
     }
 
-    /// A pause from a media key, AirPods or the lock screen can reach a player that's already
-    /// paused, on a device you aren't using; that mustn't send its old position.
     func pause() {
         let wasPlaying = isPlaying || player.rate > 0
         player.pause()
@@ -359,8 +323,6 @@ final class PlayerManager {
 
     func togglePlayPause() { isPlaying ? pause() : resume() }
 
-    /// Rewinding stops at the start of the chapter rather than spilling into the previous one,
-    /// unless you paused right at the start.
     private var currentChapterStartForRewind: Double {
         guard let chapter = currentChapter, currentTime - chapter.start > 5 else { return 0 }
         return chapter.start
@@ -385,7 +347,6 @@ final class PlayerManager {
 
     func seek(to time: Double) { seek(to: time, byUser: true) }
 
-    /// `byUser` is false when the app moves the player itself (to match another device's progress).
     private func seek(to time: Double, byUser: Bool) {
         guard let item = current, !item.tracks.isEmpty else { return }
         if byUser {
@@ -401,7 +362,7 @@ final class PlayerManager {
             loadTrack(containing: t, autoplay: isPlaying)
         }
         currentTime = t
-        if !isPlaying { pausedAt = nil } // you picked this spot; don't rewind from it
+        if !isPlaying { pausedAt = nil }
         if case .endOfChapter = sleepTimer, let chapter = currentChapter {
             sleepTimer = .endOfChapter(chapter.end)
         }
@@ -422,7 +383,7 @@ final class PlayerManager {
 
     func setSleepTimer(minutes: Int?) {
         sleepTimer = minutes.map { .until(Date().addingTimeInterval(Double($0) * 60)) }
-        updateNowPlaying() // the Live Activity shows the timer
+        updateNowPlaying()
     }
 
     func setSleepTimerEndOfChapter() {
@@ -439,8 +400,6 @@ final class PlayerManager {
         }
     }
 
-    /// A book that finishes downloading while it streams moves to the download at the same spot.
-    /// (Removing a download while it plays goes the other way; see `switchToStreaming`.)
     private func downloadsChanged() {
         guard let item = current, !item.isLocal else { return }
         if let record = DownloadManager.shared.record(itemId: item.itemId, episodeId: item.episodeId),
@@ -456,8 +415,6 @@ final class PlayerManager {
         }
     }
 
-    /// Moves what's playing from its download to streaming, at the same spot. Used when the download
-    /// is about to be removed, or can't be played. Returns false if it couldn't (offline, say).
     func switchToStreaming() async -> Bool {
         guard let item = current, item.isLocal, !isSwitchingToStream, NetworkMonitor.shared.isOnline else { return false }
         isSwitchingToStream = true
@@ -466,7 +423,6 @@ final class PlayerManager {
         let time = currentTime
         player.pause()
         if let old = serverSession {
-            // Hand any listening to the session that's ending, then close it.
             await sync()
             try? await api.closeSessionWithoutProgress(old.id)
             serverSession = nil
@@ -485,7 +441,6 @@ final class PlayerManager {
     private func streamingTracks(for session: PlaybackSession) -> [PlayableTrack] {
         let transcode = session.playMethod == .transcode
         return session.audioTracks.compactMap { track in
-            // The public per-session stream has no token in the URL, so it keeps working after the access token rotates.
             let path = transcode ? track.contentUrl : "public/session/\(session.id)/track/\(track.index ?? 1)"
             guard let url = try? api.url(path) else { return nil }
             return PlayableTrack(startOffset: track.startOffset, duration: track.duration, url: url, needsAuth: transcode)
@@ -530,19 +485,16 @@ final class PlayerManager {
             currentTime = item.duration
             Task { await stop(markFinished: true) }
         } else {
-            // The audio stopped well before the end (a cut-off stream, for example).
-            // Reconnect instead of wrongly marking the book finished.
             Task { await handlePlaybackFailure(nil) }
         }
     }
 
     private func handlePlaybackFailure(_ error: Error?) async {
         if isPlayingLocalFile {
-            // A damaged or missing download: keep listening by streaming instead.
             if !(await switchToStreaming()) {
                 errorMessage = NetworkMonitor.shared.isOnline
                     ? "The downloaded file couldn't be played, and the server couldn't stream it either."
-                    : "The downloaded file couldn't be played, and you're offline. Try downloading it again when you're back online."
+                    : "The download couldn't be played. Download it again when you're online."
             }
             return
         }
@@ -554,11 +506,9 @@ final class PlayerManager {
         await recoverSession()
     }
 
-    /// The stream died (server restarted, session expired...). Open a fresh session at the same spot.
     private func recoverSession() async {
         guard let item = current else { return }
         if item.isLocal {
-            // Downloads don't depend on the session for audio; just reconnect for syncing.
             serverSession = nil
             await attachServerSession()
             return
@@ -575,13 +525,8 @@ final class PlayerManager {
 
     // MARK: - Progress sync
 
-    /// Sends this device's position and listening time to the server. Does nothing unless this device
-    /// played or moved since the last sync, so a paused or idle device never overwrites newer
-    /// progress made elsewhere. Without a connection, both wait on the device (see LocalProgressStore).
     func sync() async {
         guard !isSyncing else {
-            // Don't drop it: a pause must save the spot and time it happened, or a later cold
-            // start measures the pause from the previous save and rewinds after a short pause.
             syncAgain = true
             return
         }
@@ -612,11 +557,9 @@ final class PlayerManager {
                                             currentTime: time, duration: item.duration)
 
         guard let session = serverSession else {
-            // A download playing offline: everything is saved on the device until a session opens.
             await attachServerSession()
             return
         }
-        // Includes listening saved while offline, so it reaches the stats too.
         let unsent = store.entry(itemId: item.itemId, episodeId: item.episodeId)?.unsentListening ?? listened
         do {
             try await api.syncSession(session.id, currentTime: time, timeListened: unsent, duration: item.duration)
@@ -625,13 +568,10 @@ final class PlayerManager {
         } catch APIError.http(let code, _) where code == 404 {
             await recoverSession()
         } catch {
-            // Offline: the position and listening time stay saved on the device for next time.
             progressLog.info("sync failed, kept on device: \(time, privacy: .public)s (\(error.localizedDescription, privacy: .public))")
         }
     }
 
-    /// Moves a paused player to newer progress from another device. Without this, a device you
-    /// left paused keeps its old spot, and the next time you press play there it starts from it.
     func adoptNewerProgressFromServer() {
         guard let item = current, !isPlaying, !isLoading, listenedSinceSync < 1, !movedSinceSync,
               let server = AppModel.shared.progress(itemId: item.itemId, episodeId: item.episodeId),
@@ -640,7 +580,7 @@ final class PlayerManager {
         progressLog.info("adopting newer progress from another device: \(server.currentTime, privacy: .public)s")
         seek(to: server.currentTime, byUser: false)
         lastActivity = updated
-        pausedAt = nil // the listening happened elsewhere; don't rewind from here
+        pausedAt = nil
     }
 
     private func tick() {
@@ -735,7 +675,6 @@ final class PlayerManager {
         }
     }
     #else
-    // The Mac has no audio session to configure or interruptions to recover from.
     private func activateAudioSession() {}
     private func observeAudioSession() {}
     #endif
@@ -783,14 +722,12 @@ final class PlayerManager {
         return .success
     }
 
-    /// Call after the skip settings change so the lock screen / CarPlay buttons show the right number.
     func updateSkipIntervals() {
         let c = MPRemoteCommandCenter.shared()
         c.skipForwardCommand.preferredIntervals = [NSNumber(value: Self.skipForwardInterval)]
         c.skipBackwardCommand.preferredIntervals = [NSNumber(value: Self.skipBackwardInterval)]
     }
 
-    /// The chapter the lock screen / CarPlay scrubber covers, when chapter progress is on.
     private var lockScreenChapter: Chapter? {
         guard Self.chapterProgressOnLockScreen, chapters.count > 1, let chapter = currentChapter,
               chapter.end > chapter.start else { return nil }
@@ -801,7 +738,6 @@ final class PlayerManager {
         seek(to: (lockScreenChapter?.start ?? 0) + position)
     }
 
-    /// Call after the chapter-progress setting changes.
     func refreshNowPlayingInfo() { updateNowPlaying() }
 
     private func updateNowPlaying() {
@@ -830,7 +766,6 @@ final class PlayerManager {
         #endif
     }
 
-    /// Built outside the main actor: MediaPlayer calls the artwork handler on a background queue.
     nonisolated private static func makeArtwork(_ image: PlatformImage) -> MPMediaItemArtwork {
         MPMediaItemArtwork(boundsSize: image.size) { _ in image }
     }
