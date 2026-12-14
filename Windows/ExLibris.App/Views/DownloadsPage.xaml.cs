@@ -1,3 +1,4 @@
+using ExLibris.App.Helpers;
 using ExLibris.App.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -18,7 +19,7 @@ public sealed partial class DownloadsPage : Page
         Unloaded += (_, _) => ViewModel.Detach();
     }
 
-    private static DownloadRow? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as DownloadRow;
+    private static DownloadRow? RowOf(object sender) => Clicked.Item<DownloadRow>(sender);
 
     private void OnOpen(object sender, RoutedEventArgs e)
     {

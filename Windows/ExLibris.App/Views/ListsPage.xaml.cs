@@ -1,3 +1,4 @@
+using ExLibris.App.Helpers;
 using ExLibris.App.Services;
 using ExLibris.App.ViewModels;
 using ExLibris.Core.Api;
@@ -36,5 +37,5 @@ public sealed partial class ListsPage : Page
     }
 
     private void OnListClick(object sender, RoutedEventArgs e) =>
-        ((sender as FrameworkElement)?.DataContext as ListCard)?.Open();
+        Clicked.Item<ListCard>(sender)?.Open();
 }

@@ -1,3 +1,4 @@
+using ExLibris.App.Helpers;
 ﻿using System.Runtime.InteropServices.WindowsRuntime;
 using ExLibris.App.Services;
 using ExLibris.App.ViewModels;
@@ -86,12 +87,12 @@ public sealed partial class ItemPage : Page
 
     private void OnAuthorClick(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is AuthorRef author) Navigation.OpenAuthor(author.Id);
+        if (Clicked.Item<AuthorRef>(sender) is { } author) Navigation.OpenAuthor(author.Id);
     }
 
     private void OnSeriesClick(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is not SeriesRef series) return;
+        if (Clicked.Item<SeriesRef>(sender) is not { } series) return;
         var libraryId = ViewModel.Item.LibraryId ?? AppServices.State.SelectedLibrary?.Id;
         if (libraryId is not null) Navigation.OpenSeries(series.Id, libraryId, series.Name);
     }
@@ -167,12 +168,12 @@ public sealed partial class ItemPage : Page
 
     private void OnChapterClick(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is ChapterRow row) _ = ViewModel?.PlayFromAsync(row.Seconds);
+        if (Clicked.Item<ChapterRow>(sender) is { } row) _ = ViewModel?.PlayFromAsync(row.Seconds);
     }
 
     private void OnEpisodeClick(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is EpisodeRow row) _ = ViewModel?.PlayEpisodeAsync(row.Id);
+        if (Clicked.Item<EpisodeRow>(sender) is { } row) _ = ViewModel?.PlayEpisodeAsync(row.Id);
     }
 
     /// <summary>Download, Cancel or Retry; once downloaded, a menu to remove it.</summary>

@@ -44,7 +44,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Button Padding="0" Background="Transparent" BorderThickness="0" Click="OnOpen"
+                            <Button Padding="0" Background="Transparent" BorderThickness="0" Click="OnOpen" Tag="{x:Bind}"
                                     ToolTipService.ToolTip="Open the book">
                                 <controls:CoverView Width="56" Height="56" Corner="6" ItemId="{x:Bind ItemId}" />
                             </Button>
@@ -58,12 +58,12 @@
                                              Visibility="{x:Bind helpers:Show.If(IsDownloading), Mode=OneWay}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                <Button Click="OnPlay" Visibility="{x:Bind helpers:Show.If(IsComplete), Mode=OneWay}"
+                                <Button Click="OnPlay" Tag="{x:Bind}" Visibility="{x:Bind helpers:Show.If(IsComplete), Mode=OneWay}"
                                         ToolTipService.ToolTip="Play">
                                     <FontIcon Glyph="&#xE768;" FontSize="14" />
                                 </Button>
-                                <Button Content="Retry" Click="OnRetry" Visibility="{x:Bind helpers:Show.If(IsFailed), Mode=OneWay}" />
-                                <Button Content="{x:Bind RemoveLabel, Mode=OneWay}" Click="OnRemove" />
+                                <Button Content="Retry" Click="OnRetry" Tag="{x:Bind}" Visibility="{x:Bind helpers:Show.If(IsFailed), Mode=OneWay}" />
+                                <Button Content="{x:Bind RemoveLabel, Mode=OneWay}" Click="OnRemove" Tag="{x:Bind}" />
                             </StackPanel>
                         </Grid>
                     </DataTemplate>

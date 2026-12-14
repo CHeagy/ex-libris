@@ -1,3 +1,4 @@
+using ExLibris.App.Helpers;
 using ExLibris.App.Services;
 using ExLibris.App.ViewModels;
 using ExLibris.Core.Api;
@@ -52,7 +53,7 @@ public sealed partial class SeriesPage : Page
 
     private void OnSeriesClick(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is SeriesSummary series && State.SelectedLibrary is { } library)
+        if (Clicked.Item<SeriesSummary>(sender) is { } series && State.SelectedLibrary is { } library)
             Navigation.OpenSeries(series.Id, library.Id, series.Name);
     }
 }

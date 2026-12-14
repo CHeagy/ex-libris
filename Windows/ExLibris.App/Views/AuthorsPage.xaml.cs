@@ -1,3 +1,4 @@
+using ExLibris.App.Helpers;
 using ExLibris.App.Services;
 using ExLibris.App.ViewModels;
 using ExLibris.Core.Api;
@@ -47,6 +48,6 @@ public sealed partial class AuthorsPage : Page
 
     private void OnAuthorClick(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is AuthorSummary author) Navigation.OpenAuthor(author.Id);
+        if (Clicked.Item<AuthorSummary>(sender) is { } author) Navigation.OpenAuthor(author.Id);
     }
 }

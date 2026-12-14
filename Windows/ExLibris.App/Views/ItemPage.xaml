@@ -49,7 +49,7 @@
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="api:AuthorRef">
                                     <HyperlinkButton Content="{x:Bind Name}" FontSize="18" FontWeight="SemiBold" Padding="10,2"
-                                                     Click="OnAuthorClick" ToolTipService.ToolTip="Show this author" />
+                                                     Click="OnAuthorClick" Tag="{x:Bind}" ToolTipService.ToolTip="Show this author" />
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
                         </ItemsRepeater>
@@ -66,7 +66,7 @@
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="api:SeriesRef">
-                                    <HyperlinkButton Padding="10,2" Click="OnSeriesClick" ToolTipService.ToolTip="Show this series">
+                                    <HyperlinkButton Padding="10,2" Click="OnSeriesClick" Tag="{x:Bind}" ToolTipService.ToolTip="Show this series">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <FontIcon Glyph="&#xE81E;" FontSize="13" />
                                             <TextBlock Text="{x:Bind helpers:Cards.SeriesLabel(Name, Sequence)}" />
@@ -194,7 +194,7 @@
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="vm:ChapterRow">
                                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
-                                        Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnChapterClick"
+                                        Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnChapterClick" Tag="{x:Bind}"
                                         ToolTipService.ToolTip="Play from here">
                                 <Grid ColumnSpacing="14" Padding="0,7" BorderThickness="0,0,0,1"
                                       BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
@@ -227,7 +227,7 @@
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="vm:EpisodeRow">
                                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
-                                        Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnEpisodeClick"
+                                        Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnEpisodeClick" Tag="{x:Bind}"
                                         ToolTipService.ToolTip="Play this episode">
                                 <StackPanel Padding="0,8" Spacing="2" BorderThickness="0,0,0,1"
                                             BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
