@@ -143,6 +143,7 @@ public sealed partial class AppState : ObservableObject
         LocalProgress.Clear();
         // Saved e-books belong to the account; downloaded audio stays (the sign-out dialog says so).
         AppServices.Ebooks.RemoveAll();
+        AppServices.EbookPositions.RemoveAll();
         _cache.RemoveAll();
         CoverLoader.Clear();
         foreach (var key in new[] { SettingKeys.AccountType, SettingKeys.MayUpdate, SettingKeys.MayUpload,
@@ -270,9 +271,47 @@ public sealed partial class AppState : ObservableObject
         EbookProgress = old?.EbookProgress,
     };
 
+    // ---- Your place in e-books ----
+
+    /// <summary>Debug aid: "--no-progress" never saves or sends a place, so trying the reader doesn't move yours.</summary>
+    private static readonly bool NoProgress = Environment.GetCommandLineArgs().Contains("--no-progress");
+
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _ebookSendTimer;
+
+    /// <summary>Where to open a book's e-book: the newer of the server's place and this PC's.</summary>
+    public (string Location, double Progress)? EbookStart(string itemId) =>
+        AppServices.EbookPositions.StartPosition(ServerProgress(itemId), itemId);
+
+    /// <summary>Saves your place on this PC at once, and on the server once you've stopped turning pages for a moment.</summary>
+    public void SaveEbookPlace(string itemId, string location, double progress)
+    {
+        if (NoProgress) return;
+        AppServices.EbookPositions.Save(itemId, location, progress, ServerProgress(itemId));
+        if (_ebookSendTimer is null)
+        {
+            _ebookSendTimer = AppServices.UI.CreateTimer();
+            _ebookSendTimer.Interval = TimeSpan.FromSeconds(3);
+            _ebookSendTimer.IsRepeating = false;
+            _ebookSendTimer.Tick += (_, _) => _ = FlushEbookPlacesAsync();
+        }
+        _ebookSendTimer.Stop();
+        _ebookSendTimer.Start();
+    }
+
+    public async Task<bool> FlushEbookPlacesAsync()
+    {
+        if (!IsSignedIn) return false;
+        var sent = await AppServices.EbookPositions.FlushPendingAsync(id => ServerProgress(id),
+            (id, p) => id == "reader-test" ? Task.CompletedTask // the --reader-file test book isn't on the server
+                                           : _api.UpdateEbookProgressAsync(id, p.Location, p.Progress));
+        if (sent) Log.Info("Sent your place in an e-book");
+        return sent;
+    }
+
     /// <summary>Sends positions saved while the server was away, unless it has something newer.</summary>
     public async Task FlushPendingProgressAsync()
     {
+        if (IsSignedIn && AppServices.EbookPositions.HasPending) await FlushEbookPlacesAsync();
         if (!IsSignedIn || !LocalProgress.HasPending) return;
         await RefreshProgressAsync();
         var sent = await LocalProgress.FlushPendingAsync((id, ep) => ServerProgress(id, ep),

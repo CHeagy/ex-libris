@@ -188,6 +188,26 @@ public sealed partial class ItemViewModel : ObservableObject
     // ---- Playing ----
 
     [ObservableProperty] public partial bool CanPlay { get; private set; }
+
+    // ---- Reading ----
+
+    /// <summary>The book has an EPUB or PDF the reader can open.</summary>
+    [ObservableProperty] public partial bool CanRead { get; private set; }
+    [ObservableProperty] public partial string ReadLabel { get; private set; } = "Read";
+    /// <summary>Reading is the main thing to do with a book that has no audio.</summary>
+    public bool ReadIsMain => CanRead && !CanPlay;
+    public bool ReadIsSecondary => CanRead && CanPlay;
+
+    private void ShowReadState()
+    {
+        var read = State.EbookStart(ItemId)?.Progress ?? State.Progress(ItemId)?.EbookProgress ?? 0;
+        ReadLabel = read > 0 ? $"Continue Reading · {read:P0}" : $"Read {Item.Media.EbookKind?.ToUpperInvariant()}";
+        OnPropertyChanged(nameof(ReadIsMain));
+        OnPropertyChanged(nameof(ReadIsSecondary));
+    }
+
+    [RelayCommand]
+    private void Read() => Navigation.OpenReader(Item);
     [ObservableProperty] public partial string PlayLabel { get; private set; } = "Play";
     [ObservableProperty] public partial string PlayGlyph { get; private set; } = "\uE768";
     /// <summary>A book is being opened in the player.</summary>
@@ -289,6 +309,7 @@ public sealed partial class ItemViewModel : ObservableObject
             meta.Explicit == true ? "Explicit" : null);
         Description = TextFormat.StripHtml(meta.Description);
         CanPlay = (item.Media.HasAudio || AppServices.Downloads.IsDownloaded(item.Id)) && !item.IsPodcast;
+        CanRead = EbookFiles.CanRead(item) && !item.IsPodcast;
         if (AppServices.Downloads is not null) ShowDownloadState();
 
         Chapters.Clear();
@@ -331,6 +352,7 @@ public sealed partial class ItemViewModel : ObservableObject
     private void ShowProgressState()
     {
         ShowPlayState();
+        if (CanRead) ShowReadState();
         var progress = State.Progress(ItemId);
         IsFinished = progress?.IsFinished == true;
         OnPropertyChanged(nameof(FinishLabel));

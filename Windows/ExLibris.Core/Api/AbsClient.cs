@@ -649,6 +649,14 @@ public sealed class AbsClient
         SendAsync("PATCH", episodeId is null ? $"api/me/progress/{itemId}" : $"api/me/progress/{itemId}/{episodeId}",
                   body: new { currentTime, duration, progress = duration > 0 ? Math.Min(1, currentTime / duration) : 0 }, ct: ct);
 
+    /// <summary>
+    /// Your place in a book's e-book: an EPUB CFI or a PDF page number, as the web reader saves it.
+    /// Only these two fields change; the listening position is left alone.
+    /// </summary>
+    public Task UpdateEbookProgressAsync(string itemId, string location, double progress, CancellationToken ct = default) =>
+        SendAsync("PATCH", $"api/me/progress/{itemId}",
+                  body: new { ebookLocation = location, ebookProgress = Math.Clamp(progress, 0, 1) }, ct: ct);
+
     /// <summary>A whole book or podcast: chapters, tracks, authors and series with their ids, episodes.</summary>
     public Task<LibraryItem> ItemAsync(string itemId, CancellationToken ct = default) =>
         GetAsync<LibraryItem>($"api/items/{itemId}", new Dictionary<string, string> { ["expanded"] = "1" }, ct: ct);

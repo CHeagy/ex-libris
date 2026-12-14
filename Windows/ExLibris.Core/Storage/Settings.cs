@@ -97,4 +97,8 @@ public static class SettingKeys
     public const string LibrarySort = "librarySort";
     /// <summary>Listening speed, kept between books and launches.</summary>
     public const string PlaybackRate = "playbackRate";
+    /// <summary>The reader's page: "auto", "light", "sepia" or "dark".</summary>
+    public const string ReaderTheme = "readerTheme";
+    /// <summary>The reader's text size, in percent.</summary>
+    public const string ReaderFontSize = "readerFontSize";
 }

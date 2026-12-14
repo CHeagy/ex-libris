@@ -26,5 +26,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The EPUB reader page and its libraries, copied unchanged from ExLibris/Reader/Web. -->
+    <Content Include="Reader\Web\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

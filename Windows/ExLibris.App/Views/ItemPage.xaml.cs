@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices.WindowsRuntime;
+﻿using System.Runtime.InteropServices.WindowsRuntime;
 using ExLibris.App.Services;
 using ExLibris.App.ViewModels;
 using ExLibris.Core.Api;
@@ -57,7 +57,15 @@ public sealed partial class ItemPage : Page
             _autoDownloaded = true;
             _ = ViewModel.RemoveDownloadAsync();
         }
+        // --read opens the reader once (use with --no-progress so trying it doesn't move your place).
+        if (!_autoRead && Environment.GetCommandLineArgs().Contains("--read"))
+        {
+            _autoRead = true;
+            DispatcherQueue.TryEnqueue(() => ViewModel.ReadCommand.Execute(null));
+        }
     }
+
+    private static bool _autoRead;
 
     private static bool _autoPlayed;
     private static bool _autoDownloaded;

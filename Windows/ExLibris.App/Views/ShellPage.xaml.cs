@@ -1,5 +1,6 @@
-using ExLibris.App.Services;
+﻿using ExLibris.App.Services;
 using ExLibris.Core.Diagnostics;
+using ExLibris.Core.Downloads;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -40,6 +41,8 @@ public sealed partial class ShellPage : Page
             // --open-item=ID opens that book's page (for checking by snapshot).
             if (Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--open-item=", StringComparison.Ordinal))?[12..] is { } itemId)
                 _ = OpenItemForTestingAsync(itemId);
+            // --reader-file=PATH opens an EPUB or PDF on this PC in the reader (for checking the reader).
+            if (ReaderPage.TestFile is { } file) _ = OpenReaderForTestingAsync(file);
         };
         Unloaded += (_, _) =>
         {
@@ -88,7 +91,7 @@ public sealed partial class ShellPage : Page
 
     private void UpdateAccountInfo()
     {
-        AccountInfoItem.Text = string.Join(" · ", new[] { State.AccountTypeLabel, State.ServerDisplay }
+        AccountInfoItem.Text = string.Join(" Â· ", new[] { State.AccountTypeLabel, State.ServerDisplay }
             .Where(s => !string.IsNullOrEmpty(s)));
     }
 
@@ -147,12 +150,23 @@ public sealed partial class ShellPage : Page
         {
             // Save your place before the sign-in goes.
             await AppServices.Player.StopAsync(wait: true);
+            await State.FlushEbookPlacesAsync();
             await State.SignOutAsync();
         }
         catch (Exception ex)
         {
             Log.Error("Sign-out failed", ex);
         }
+    }
+
+    /// <summary>Waits for the library to load (which goes back to Home) before opening the reader.</summary>
+    private static async Task OpenReaderForTestingAsync(string file)
+    {
+        await Task.Delay(TimeSpan.FromSeconds(3));
+        Navigation.OpenReader(DownloadActions.ToItem(new SavedEbook
+        {
+            ItemId = "reader-test", Title = Path.GetFileNameWithoutExtension(file), Format = Path.GetExtension(file).TrimStart('.'),
+        }));
     }
 
     private static async Task OpenItemForTestingAsync(string itemId)

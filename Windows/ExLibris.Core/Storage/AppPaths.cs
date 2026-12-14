@@ -14,4 +14,8 @@ public static class AppPaths
     public static string LocalProgressFile => Path.Combine(Root, "local-progress.json");
     public static string DownloadsFolder => Path.Combine(Root, "Downloads");
     public static string EbooksFolder => Path.Combine(Root, "Ebooks");
+    public static string EbookPositionsFile => Path.Combine(Root, "ebook-positions.json");
+    /// <summary>epub.js's page maps, which take a while to work out.</summary>
+    public static string EpubLocationsFolder => Path.Combine(Root, "Cache", "epub-locations");
+    public static string WebViewFolder => Path.Combine(Root, "WebView2");
 }

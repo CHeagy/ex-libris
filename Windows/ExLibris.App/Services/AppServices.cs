@@ -17,6 +17,7 @@ public static class AppServices
     public static Player Player { get; private set; } = null!;
     public static DownloadManager Downloads { get; private set; } = null!;
     public static EbookFiles Ebooks { get; private set; } = null!;
+    public static EbookPositions EbookPositions { get; private set; } = null!;
     /// <summary>The UI thread's queue, for events that arrive on other threads.</summary>
     public static DispatcherQueue UI { get; private set; } = null!;
 
@@ -28,6 +29,7 @@ public static class AppServices
         Cache = new ResponseCache();
         Api = new AbsClient(Settings, new PasswordVaultTokenStore(), Cache, new Connectivity());
         var localProgress = new LocalProgressStore(AppPaths.LocalProgressFile);
+        EbookPositions = new EbookPositions(AppPaths.EbookPositionsFile, AppPaths.EpubLocationsFolder);
         State = new AppState(Api, Settings, Cache, localProgress);
         Downloads = new DownloadManager(Api, AppPaths.DownloadsFolder, OnUI);
         Ebooks = new EbookFiles(Api, AppPaths.EbooksFolder);

@@ -21,6 +21,9 @@ public static class Navigation
     /// <summary>A book or podcast's page. It opens with what the card knew, then loads the rest.</summary>
     public static void OpenItem(LibraryItem item) => PageRequested?.Invoke(typeof(ItemPage), item);
 
+    /// <summary>Reads a book's EPUB or PDF.</summary>
+    public static void OpenReader(LibraryItem item) => PageRequested?.Invoke(typeof(ReaderPage), item);
+
     public static void OpenSeries(string id, string libraryId, string name) =>
         PageRequested?.Invoke(typeof(SeriesDetailPage), new SeriesTarget(id, libraryId, name));
 
