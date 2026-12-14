@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ex Libris: audiobooks and e-books from your Audiobookshelf server</title>
+<meta name="description" content="Ex Libris is an app for listening to and reading the books on your own Audiobookshelf server, on Mac, Windows and iPhone.">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="theme-color" content="#d9541a">
+<style>
+:root {
+    --paper: #fbf5ea;
+    --card: #fffdf8;
+    --ink: #3a1d0e;
+    --muted: #7a5a45;
+    --line: #ecdcc6;
+    --accent: #d9541a;
+    --accent-deep: #b8410f;
+    --accent-ink: #fff8ef;
+    --shadow: 0 1px 2px rgb(58 29 14 / .06), 0 8px 24px rgb(58 29 14 / .08);
+    color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #1c130d;
+        --card: #261a12;
+        --ink: #f6e9d8;
+        --muted: #c2a68d;
+        --line: #3b2a1e;
+        --accent: #f07a3a;
+        --accent-deep: #f48d52;
+        --accent-ink: #1c130d;
+        --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .3);
+    }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 980px; margin: 0 auto; padding: 56px 24px 40px; }
+h1, h2, h3 { font-family: ui-serif, "New York", Georgia, "Times New Roman", serif; font-weight: 700; line-height: 1.15; margin: 0; }
+
+.hero { display: flex; align-items: center; gap: 28px; margin-bottom: 44px; }
+.hero img { width: 132px; height: 132px; flex: none; margin: -12px; }
+.hero h1 { font-size: clamp(2.2rem, 6vw, 3.2rem); letter-spacing: -.01em; }
+.hero p { margin: 8px 0 0; font-size: 1.15rem; color: var(--muted); max-width: 36em; }
+
+.platforms { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+}
+.card.yours { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+.card header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card h2 { font-size: 1.5rem; }
+.tag { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-deep); visibility: hidden; }
+.card.yours .tag { visibility: visible; }
+.meta { color: var(--muted); font-size: .92rem; margin: 4px 0 16px; min-height: 1.4em; }
+.notes { font-size: .95rem; margin: 0 0 18px; flex: 1; }
+.notes:empty { display: none; }
+.spacer { flex: 1; }
+
+.button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--accent); color: var(--accent-ink);
+    font-weight: 600; text-decoration: none;
+    padding: 12px 18px; border-radius: 12px;
+    transition: background .15s;
+}
+.button:hover { background: var(--accent-deep); }
+.button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.button[aria-disabled="true"] { background: var(--line); color: var(--muted); pointer-events: none; }
+.button.quiet { background: transparent; color: var(--accent-deep); border: 1px solid var(--line); }
+.button.quiet:hover { background: var(--line); }
+
+details { margin-top: 14px; font-size: .92rem; color: var(--muted); }
+summary { cursor: pointer; color: var(--ink); font-weight: 500; }
+details ol { margin: 8px 0 0; padding-left: 1.3em; }
+details li + li { margin-top: 4px; }
+
+.features { margin-top: 56px; }
+.features h2 { font-size: 1.7rem; margin-bottom: 18px; }
+.features ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 28px; }
+.features li { padding-left: 18px; position: relative; }
+.features li::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.features b { font-weight: 600; }
+
+footer { max-width: 980px; margin: 0 auto; padding: 24px 24px 48px; color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); }
+footer a { color: inherit; }
+
+@media (max-width: 560px) {
+    main { padding-top: 32px; }
+    .hero { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .hero img { width: 104px; height: 104px; margin: -10px; }
+}
+</style>
+</head>
+<body>
+<main>
+    <section class="hero">
+        <img src="icon.png" alt="">
+        <div>
+            <h1>Ex Libris</h1>
+            <p>Listen to and read the books on your own Audiobookshelf server, with your place kept in step across every device.</p>
+        </div>
+    </section>
+
+    <section class="platforms" aria-label="Downloads">
+        <article class="card" id="mac">
+            <header><h2>Mac</h2><span class="tag">Your computer</span></header>
+            <p class="meta" data-meta>Checking for the latest version…</p>
+            <p class="notes" data-notes></p>
+            <a class="button" data-download aria-disabled="true">Download for Mac</a>
+            <details>
+                <summary>Installing</summary>
+                <ol>
+                    <li>Open the downloaded zip to unpack Ex Libris.</li>
+                    <li>Drag Ex Libris into your Applications folder and open it.</li>
+                    <li>It updates itself from then on (Ex Libris → Check for Updates…).</li>
+                </ol>
+                <p data-requires>Needs macOS 14 Sonoma or later.</p>
+            </details>
+        </article>
+
+        <article class="card" id="windows">
+            <header><h2>Windows</h2><span class="tag">Your computer</span></header>
+            <p class="meta" data-meta>Checking for the latest version…</p>
+            <p class="notes" data-notes></p>
+            <a class="button" data-download aria-disabled="true">Download for Windows</a>
+            <details>
+                <summary>Installing</summary>
+                <ol>
+                    <li>Run the downloaded installer. No administrator rights needed.</li>
+                    <li>If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>. The installer isn't code-signed yet.</li>
+                    <li>It updates itself from then on (Settings → Check for Updates).</li>
+                </ol>
+                <p>For 64-bit Windows 10 and 11.</p>
+            </details>
+        </article>
+
+        <article class="card" id="iphone">
+            <header><h2>iPhone</h2><span class="tag">Your phone</span></header>
+            <p class="meta">Testing on TestFlight</p>
+            <p class="notes">The iPhone app, with CarPlay, widgets and the Lock Screen player, is available to testers through Apple's TestFlight app. Ask for an invitation to join.</p>
+            <a class="button quiet" href="https://apps.apple.com/app/testflight/id899247664">Get TestFlight</a>
+        </article>
+    </section>
+
+    <section class="features">
+        <h2>What it does</h2>
+        <ul>
+            <li><b>Your library</b>: books, series, authors, collections and playlists, with search and filters.</li>
+            <li><b>A proper player</b>: chapters, speed, sleep timer, bookmarks, and controls from the keyboard, lock screen or headphones.</li>
+            <li><b>E-books</b>: read EPUB and PDF books, with your place synced with the Audiobookshelf web reader.</li>
+            <li><b>Offline</b>: download books and episodes, and your progress is sent once you're back online.</li>
+            <li><b>Live</b>: progress, bookmarks and library changes from your other devices show up as they happen.</li>
+            <li><b>Podcasts</b>: podcast libraries, episodes and playlists.</li>
+            <li><b>Editing</b>: fix a book's details or cover, or match it with Audible, Google Books or Open Library.</li>
+            <li><b>Administration</b>: scan libraries, manage users and listening sessions, for admin accounts.</li>
+        </ul>
+    </section>
+</main>
+<footer>
+    Ex Libris works with a server running <a href="https://www.audiobookshelf.org">Audiobookshelf</a>, which you host yourself. It is an independent app, not made by the Audiobookshelf project.
+</footer>
+
+<script>
+(() => {
+    const feeds = "/updates/exlibris/";
+    const sparkle = "http://www.andymatuschak.org/xml-namespaces/sparkle";
+
+    const size = bytes => `${(bytes / 1048576).toFixed(bytes < 104857600 ? 1 : 0)} MB`;
+    const day = value => {
+        const date = new Date(value);
+        return isNaN(date) ? "" : date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+    };
+    // Release notes are written by us, but show them as text anyway.
+    const plain = html => new DOMParser().parseFromString(html || "", "text/html").body.textContent.trim();
+
+    function show(card, { version, bytes, date, notes, href }) {
+        const el = document.getElementById(card);
+        el.querySelector("[data-meta]").textContent =
+            [`Version ${version}`, bytes ? size(bytes) : "", date ? day(date) : ""].filter(Boolean).join(" · ");
+        el.querySelector("[data-notes]").textContent = notes || "";
+        const button = el.querySelector("[data-download]");
+        button.href = href;
+        button.removeAttribute("aria-disabled");
+    }
+
+    function unavailable(card) {
+        document.getElementById(card).querySelector("[data-meta]").textContent =
+            "Couldn't check for the latest version. Try reloading the page.";
+    }
+
+    async function mac() {
+        const base = feeds + "mac/";
+        const response = await fetch(base + "appcast.xml", { cache: "no-cache" });
+        if (!response.ok) throw new Error(response.status);
+        const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+        const items = [...xml.getElementsByTagName("item")].map(item => {
+            const get = name => item.getElementsByTagNameNS(sparkle, name)[0]?.textContent ?? "";
+            const enclosure = item.getElementsByTagName("enclosure")[0];
+            return {
+                build: Number(get("version") || enclosure?.getAttributeNS(sparkle, "version") || 0),
+                version: get("shortVersionString") || get("version"),
+                minimum: get("minimumSystemVersion"),
+                bytes: Number(enclosure?.getAttribute("length") || 0),
+                date: item.getElementsByTagName("pubDate")[0]?.textContent,
+                notes: plain(item.getElementsByTagName("description")[0]?.textContent),
+                href: new URL(enclosure?.getAttribute("url") || "", location.origin + base).pathname,
+            };
+        }).filter(item => item.href.endsWith(".zip"));
+        if (!items.length) throw new Error("no items");
+        const latest = items.sort((a, b) => b.build - a.build)[0];
+        show("mac", latest);
+        const major = Number((latest.minimum || "").split(".")[0]);
+        const names = { 14: "Sonoma", 15: "Sequoia", 26: "Tahoe" };
+        if (major) document.querySelector("#mac [data-requires]").textContent =
+            `Needs macOS ${major}${names[major] ? " " + names[major] : ""} or later.`;
+    }
+
+    async function windows() {
+        const base = feeds + "windows/";
+        const response = await fetch(base + "setup-x64.json", { cache: "no-cache" });
+        if (!response.ok) throw new Error(response.status);
+        const manifest = await response.json();
+        show("windows", {
+            version: manifest.version,
+            bytes: manifest.size,
+            date: manifest.published,
+            notes: manifest.notes,
+            href: new URL(manifest.url, location.origin + base).pathname,
+        });
+    }
+
+    mac().catch(() => unavailable("mac"));
+    windows().catch(() => unavailable("windows"));
+
+    // Point out the download for the visitor's own device.
+    const agent = navigator.userAgent;
+    const platform = (navigator.userAgentData?.platform || navigator.platform || "").toLowerCase();
+    const touchMac = platform.startsWith("mac") && navigator.maxTouchPoints > 1; // iPad asking for the desktop site
+    let yours = null;
+    if (/iphone|ipad|ipod/i.test(agent) || touchMac) yours = "iphone";
+    else if (platform.startsWith("mac")) yours = "mac";
+    else if (platform.startsWith("win")) yours = "windows";
+    if (yours) {
+        const card = document.getElementById(yours);
+        card.classList.add("yours");
+        if (yours === "iphone") card.querySelector(".tag").textContent = "Your device";
+        card.parentElement.prepend(card);
+    }
+})();
+</script>
+</body>
+</html>
