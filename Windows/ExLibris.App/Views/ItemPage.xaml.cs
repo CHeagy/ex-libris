@@ -40,7 +40,15 @@ public sealed partial class ItemPage : Page
         _ = ViewModel.LoadAsync();
         // --zoom-cover opens the cover full size (for checking by snapshot).
         if (Environment.GetCommandLineArgs().Contains("--zoom-cover")) OnCoverClick(this, new RoutedEventArgs());
+        // --play presses Play once (for checking by snapshot; use with --mute --no-progress).
+        if (!_autoPlayed && Environment.GetCommandLineArgs().Contains("--play"))
+        {
+            _autoPlayed = true;
+            _ = ViewModel.PlayCommand.ExecuteAsync(null);
+        }
     }
+
+    private static bool _autoPlayed;
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
@@ -135,5 +143,15 @@ public sealed partial class ItemPage : Page
         if (Zoom.Visibility != Visibility.Visible) return;
         args.Handled = true;
         CloseZoom();
+    }
+
+    private void OnChapterClick(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is ChapterRow row) _ = ViewModel?.PlayFromAsync(row.Seconds);
+    }
+
+    private void OnEpisodeClick(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is EpisodeRow row) _ = ViewModel?.PlayEpisodeAsync(row.Id);
     }
 }

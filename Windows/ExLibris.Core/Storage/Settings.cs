@@ -95,4 +95,6 @@ public static class SettingKeys
     public const string SelectedLibraryId = "selectedLibraryId";
     /// <summary>The Books list's order: "Title", "Author", "Added" or "Duration".</summary>
     public const string LibrarySort = "librarySort";
+    /// <summary>Listening speed, kept between books and launches.</summary>
+    public const string PlaybackRate = "playbackRate";
 }

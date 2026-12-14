@@ -1,5 +1,6 @@
 using ExLibris.Core.Api;
 using ExLibris.Core.Net;
+using ExLibris.Core.Playback;
 using ExLibris.Core.Storage;
 using Microsoft.UI.Dispatching;
 
@@ -12,6 +13,7 @@ public static class AppServices
     public static ResponseCache Cache { get; private set; } = null!;
     public static AbsClient Api { get; private set; } = null!;
     public static AppState State { get; private set; } = null!;
+    public static Player Player { get; private set; } = null!;
     /// <summary>The UI thread's queue, for events that arrive on other threads.</summary>
     public static DispatcherQueue UI { get; private set; } = null!;
 
@@ -22,7 +24,14 @@ public static class AppServices
         Settings = new Settings();
         Cache = new ResponseCache();
         Api = new AbsClient(Settings, new PasswordVaultTokenStore(), Cache, new Connectivity());
-        State = new AppState(Api, Settings, Cache);
+        var localProgress = new LocalProgressStore(AppPaths.LocalProgressFile);
+        State = new AppState(Api, Settings, Cache, localProgress);
+        Player = new Player(Api, State, localProgress, Settings, ui);
+        // Signed out (here or because the server refused the sign-in): stop without saving.
+        State.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AppState.IsSignedIn) && !State.IsSignedIn) Player.Forget();
+        };
     }
 
     /// <summary>Runs <paramref name="action"/> on the UI thread (at once if already there).</summary>

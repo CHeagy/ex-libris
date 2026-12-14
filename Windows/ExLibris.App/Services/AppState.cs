@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ExLibris.Core.Api;
 using ExLibris.Core.Diagnostics;
+using ExLibris.Core.Playback;
 using ExLibris.Core.Storage;
 
 namespace ExLibris.App.Services;
@@ -17,11 +18,12 @@ public sealed partial class AppState : ObservableObject
     private readonly ResponseCache _cache;
     private Dictionary<string, MediaProgress> _progress = [];
 
-    public AppState(AbsClient api, Settings settings, ResponseCache cache)
+    public AppState(AbsClient api, Settings settings, ResponseCache cache, LocalProgressStore localProgress)
     {
         _api = api;
         _settings = settings;
         _cache = cache;
+        LocalProgress = localProgress;
 
         IsSignedIn = api.IsSignedIn;
         Username = settings.GetString(SettingKeys.Username);
@@ -38,8 +40,15 @@ public sealed partial class AppState : ObservableObject
 
         api.SignedOut += () => AppServices.OnUI(ResetSignedOutState);
         api.Connectivity.Changed += () => AppServices.OnUI(() => IsOnline = _api.Connectivity.IsOnline);
-        api.Connectivity.Restored += () => AppServices.OnUI(() => ConnectionRestored?.Invoke());
+        api.Connectivity.Restored += () => AppServices.OnUI(() =>
+        {
+            ConnectionRestored?.Invoke();
+            _ = FlushPendingProgressAsync();
+        });
     }
+
+    /// <summary>Listening positions saved on this PC, including ones the server hasn't had yet.</summary>
+    public LocalProgressStore LocalProgress { get; }
 
     /// <summary>Raised on the UI thread when the server can be reached again after being out of reach.</summary>
     public event Action? ConnectionRestored;
@@ -131,6 +140,7 @@ public sealed partial class AppState : ObservableObject
         Libraries.Clear();
         OnPropertyChanged(nameof(SelectedLibrary));
         _progress = [];
+        LocalProgress.Clear();
         _cache.RemoveAll();
         CoverLoader.Clear();
         foreach (var key in new[] { SettingKeys.AccountType, SettingKeys.MayUpdate, SettingKeys.MayUpload,
@@ -145,6 +155,7 @@ public sealed partial class AppState : ObservableObject
     {
         if (!IsSignedIn) return;
         await Task.WhenAll(RefreshProgressAsync(), LoadLibrariesAsync());
+        await FlushPendingProgressAsync();
     }
 
     public async Task LoadLibrariesAsync()
@@ -217,6 +228,57 @@ public sealed partial class AppState : ObservableObject
     /// <summary>How many books and episodes the server has progress for (shown while the app is young).</summary>
     public int ProgressCount => _progress.Count;
 
-    public MediaProgress? Progress(string itemId, string? episodeId = null) =>
+    /// <summary>Progress as the server last told us.</summary>
+    public MediaProgress? ServerProgress(string itemId, string? episodeId = null) =>
         _progress.GetValueOrDefault(MediaProgress.KeyFor(itemId, episodeId));
+
+    /// <summary>
+    /// The newest known progress: the server's, unless this PC has a newer position it hasn't sent
+    /// yet (listening while the server was away), so bars and Resume reflect it straight away.
+    /// </summary>
+    public MediaProgress? Progress(string itemId, string? episodeId = null)
+    {
+        var server = ServerProgress(itemId, episodeId);
+        if (LocalProgress.Entry(itemId, episodeId) is not { Pending: true } local || local.UpdatedAt <= (server?.LastUpdate ?? 0))
+            return server;
+        return Merge(server, itemId, episodeId, local.CurrentTime, local.Duration, false, local.UpdatedAt);
+    }
+
+    /// <summary>Notes a position reached on this PC, so every card shows it before the server has it.</summary>
+    public void UpdateLocalProgress(string itemId, string? episodeId, double currentTime, double duration, bool isFinished = false)
+    {
+        _progress[MediaProgress.KeyFor(itemId, episodeId)] =
+            Merge(ServerProgress(itemId, episodeId), itemId, episodeId, currentTime, duration, isFinished, LocalProgressStore.NowMillis);
+        ProgressChanged?.Invoke();
+    }
+
+    private static MediaProgress Merge(MediaProgress? old, string itemId, string? episodeId, double currentTime,
+                                       double duration, bool isFinished, double updated) => new()
+    {
+        Id = old?.Id,
+        LibraryItemId = itemId,
+        EpisodeId = episodeId,
+        Duration = duration,
+        Progress = duration > 0 ? Math.Min(1, currentTime / duration) : 0,
+        CurrentTime = currentTime,
+        IsFinished = isFinished,
+        LastUpdate = updated,
+        HideFromContinueListening = old?.HideFromContinueListening,
+        EbookLocation = old?.EbookLocation,
+        EbookProgress = old?.EbookProgress,
+    };
+
+    /// <summary>Sends positions saved while the server was away, unless it has something newer.</summary>
+    public async Task FlushPendingProgressAsync()
+    {
+        if (!IsSignedIn || !LocalProgress.HasPending) return;
+        await RefreshProgressAsync();
+        var sent = await LocalProgress.FlushPendingAsync((id, ep) => ServerProgress(id, ep),
+            e => _api.UpdateProgressAsync(e.ItemId, e.EpisodeId, e.CurrentTime, e.Duration));
+        if (sent)
+        {
+            Log.Info("Sent progress saved on this PC");
+            await RefreshProgressAsync();
+        }
+    }
 }

@@ -18,11 +18,25 @@ public sealed partial class MainWindow : Window
             presenter.PreferredMinimumHeight = 520;
         }
 
+        AppWindow.Closing += OnClosing;
         ShowCurrentPage();
         AppServices.State.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(AppState.IsSignedIn)) ShowCurrentPage();
         };
+    }
+
+    private bool _closing;
+
+    /// <summary>Closing while something plays: save your place first (a few seconds at most), then close.</summary>
+    private async void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        if (_closing || !AppServices.Player.HasItem) return;
+        args.Cancel = true;
+        _closing = true;
+        AppWindow.Hide();
+        await Task.WhenAny(AppServices.Player.StopAsync(wait: true), Task.Delay(TimeSpan.FromSeconds(5)));
+        Close();
     }
 
     private void ShowCurrentPage()

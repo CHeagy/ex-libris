@@ -13,7 +13,7 @@ namespace ExLibris.App.ViewModels;
 public sealed record DetailLine(string Label, string Value);
 
 /// <summary>A chapter as listed on the book page.</summary>
-public sealed record ChapterRow(int Number, string Title, string Start, string Length);
+public sealed record ChapterRow(int Number, string Title, string Start, string Length, double Seconds);
 
 /// <summary>An episode as listed on a podcast's page.</summary>
 public sealed record EpisodeRow(string Id, string Date, string Title, string Status, bool Finished);
@@ -25,6 +25,7 @@ public sealed record EpisodeRow(string Id, string Date, string Title, string Sta
 public sealed partial class ItemViewModel : ObservableObject
 {
     private AppState State => AppServices.State;
+    private Player Player => AppServices.Player;
 
     public ItemViewModel(LibraryItem shown)
     {
@@ -72,8 +73,55 @@ public sealed partial class ItemViewModel : ObservableObject
     public string ChaptersHeading => Chapters.Count == 0 ? "" : $"Chapters ({Chapters.Count})";
     public string EpisodesHeading => Episodes.Count == 0 ? "" : $"Episodes ({Episodes.Count})";
 
-    public void Attach() => State.ProgressChanged += ShowProgressState;
-    public void Detach() => State.ProgressChanged -= ShowProgressState;
+    public void Attach()
+    {
+        State.ProgressChanged += ShowProgressState;
+        Player.PropertyChanged += OnPlayerChanged;
+        ShowPlayState();
+    }
+
+    public void Detach()
+    {
+        State.ProgressChanged -= ShowProgressState;
+        Player.PropertyChanged -= OnPlayerChanged;
+    }
+
+    // ---- Playing ----
+
+    [ObservableProperty] public partial bool CanPlay { get; private set; }
+    [ObservableProperty] public partial string PlayLabel { get; private set; } = "Play";
+    [ObservableProperty] public partial string PlayGlyph { get; private set; } = "\uE768";
+    /// <summary>A book is being opened in the player.</summary>
+    [ObservableProperty] public partial bool IsStarting { get; private set; }
+
+    private void OnPlayerChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(Player.IsPlaying) or nameof(Player.Current) or nameof(Player.IsLoading)) ShowPlayState();
+    }
+
+    /// <summary>Play, Resume, or Pause when this book is the one playing.</summary>
+    private void ShowPlayState()
+    {
+        var isThis = Player.IsCurrent(ItemId);
+        var progress = State.Progress(ItemId);
+        PlayLabel = isThis && Player.IsPlaying ? "Pause"
+            : isThis || progress is { CurrentTime: > 0, IsFinished: false } ? "Resume"
+            : "Play";
+        PlayGlyph = isThis && Player.IsPlaying ? "\uE769" : "\uE768";
+        IsStarting = Player.IsLoading;
+    }
+
+    [RelayCommand]
+    private async Task PlayAsync()
+    {
+        if (Player.IsCurrent(ItemId) && Player.IsPlaying) Player.Pause();
+        else await Player.PlayAsync(ItemId);
+    }
+
+    /// <summary>A chapter clicked: play from its start.</summary>
+    public Task PlayFromAsync(double seconds) => Player.PlayAsync(ItemId, null, seconds);
+
+    public Task PlayEpisodeAsync(string episodeId) => Player.PlayAsync(ItemId, episodeId);
 
     [RelayCommand]
     public async Task LoadAsync()
@@ -141,11 +189,12 @@ public sealed partial class ItemViewModel : ObservableObject
             meta.Abridged == true ? "Abridged" : null,
             meta.Explicit == true ? "Explicit" : null);
         Description = TextFormat.StripHtml(meta.Description);
+        CanPlay = item.Media.HasAudio && !item.IsPodcast;
 
         Chapters.Clear();
         var number = 0;
         foreach (var c in item.Media.Chapters.OrderBy(c => c.Start))
-            Chapters.Add(new ChapterRow(++number, c.Title, TextFormat.Clock(c.Start), TextFormat.ShortDuration(c.Length)));
+            Chapters.Add(new ChapterRow(++number, c.Title, TextFormat.Clock(c.Start), TextFormat.ShortDuration(c.Length), c.Start));
         OnPropertyChanged(nameof(ChaptersHeading));
 
         Episodes.Clear();
@@ -181,6 +230,7 @@ public sealed partial class ItemViewModel : ObservableObject
     /// <summary>The progress bar, time left and the Mark as Finished label.</summary>
     private void ShowProgressState()
     {
+        ShowPlayState();
         var progress = State.Progress(ItemId);
         IsFinished = progress?.IsFinished == true;
         OnPropertyChanged(nameof(FinishLabel));

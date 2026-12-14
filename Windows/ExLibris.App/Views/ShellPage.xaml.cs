@@ -141,6 +141,8 @@ public sealed partial class ShellPage : Page
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
         try
         {
+            // Save your place before the sign-in goes.
+            await AppServices.Player.StopAsync(wait: true);
             await State.SignOutAsync();
         }
         catch (Exception ex)

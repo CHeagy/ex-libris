@@ -519,6 +519,46 @@ public sealed class AbsClient
     public Task<BookCollection> CollectionAsync(string id, CancellationToken ct = default) =>
         GetAsync<BookCollection>($"api/collections/{id}", ct: ct);
 
+    /// <summary>Audio formats Windows plays without help. Others the server converts for us.</summary>
+    public static readonly string[] SupportedMimeTypes =
+        ["audio/flac", "audio/mpeg", "audio/mp4", "audio/aac", "audio/x-m4a", "audio/x-m4b", "audio/wav", "audio/x-wav"];
+
+    /// <summary>Opens a playback session for a book, or an episode when <paramref name="episodeId"/> is given.</summary>
+    public async Task<PlaybackSession> StartPlaybackAsync(string itemId, string? episodeId, DeviceInfo device, CancellationToken ct = default)
+    {
+        var path = episodeId is null ? $"api/items/{itemId}/play" : $"api/items/{itemId}/play/{episodeId}";
+        var body = new
+        {
+            deviceInfo = device,
+            forceDirectPlay = false,
+            forceTranscode = false,
+            mediaPlayer = "Windows MediaPlayer",
+            supportedMimeTypes = SupportedMimeTypes,
+        };
+        var bytes = await SendAsync("POST", path, body: body, ct: ct);
+        return System.Text.Json.JsonSerializer.Deserialize<PlaybackSession>(bytes, Json.Options)
+               ?? throw new System.Text.Json.JsonException("Empty playback session");
+    }
+
+    /// <summary>Saves your place and how long you listened since the last sync.</summary>
+    public Task SyncSessionAsync(string sessionId, double currentTime, double timeListened, double duration, CancellationToken ct = default) =>
+        SendAsync("POST", $"api/session/{sessionId}/sync", body: new { currentTime, timeListened, duration }, ct: ct);
+
+    public Task CloseSessionAsync(string sessionId, double currentTime, double timeListened, double duration, CancellationToken ct = default) =>
+        SendAsync("POST", $"api/session/{sessionId}/close", body: new { currentTime, timeListened, duration }, ct: ct);
+
+    /// <summary>
+    /// Closes a session without touching progress: for a device that didn't listen or move.
+    /// The server only saves progress when the close carries a position.
+    /// </summary>
+    public Task CloseSessionWithoutProgressAsync(string sessionId, CancellationToken ct = default) =>
+        SendAsync("POST", $"api/session/{sessionId}/close", ct: ct);
+
+    /// <summary>Saves progress made with no session to send it to (listening while the server was away).</summary>
+    public Task UpdateProgressAsync(string itemId, string? episodeId, double currentTime, double duration, CancellationToken ct = default) =>
+        SendAsync("PATCH", episodeId is null ? $"api/me/progress/{itemId}" : $"api/me/progress/{itemId}/{episodeId}",
+                  body: new { currentTime, duration, progress = duration > 0 ? Math.Min(1, currentTime / duration) : 0 }, ct: ct);
+
     /// <summary>A whole book or podcast: chapters, tracks, authors and series with their ids, episodes.</summary>
     public Task<LibraryItem> ItemAsync(string itemId, CancellationToken ct = default) =>
         GetAsync<LibraryItem>($"api/items/{itemId}", new Dictionary<string, string> { ["expanded"] = "1" }, ct: ct);

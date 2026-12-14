@@ -70,6 +70,9 @@ public static class CoverLoader
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log.Error("Couldn't clear saved covers", e); }
     }
 
+    /// <summary>The saved cover file, if there is one (for the Windows media controls).</summary>
+    public static string? SavedFile(string itemId) => File.Exists(FileFor(itemId)) ? FileFor(itemId) : null;
+
     private static string FileFor(string itemId) =>
         Path.Combine(AppPaths.CoverCacheFolder, string.Concat(itemId.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_')) + ".jpg");
 

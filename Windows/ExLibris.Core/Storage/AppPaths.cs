@@ -11,4 +11,5 @@ public static class AppPaths
     public static string ResponseCacheFolder => Path.Combine(Root, "Cache", "responses");
     public static string CoverCacheFolder => Path.Combine(Root, "Cache", "covers");
     public static string LogFolder => Path.Combine(Root, "Logs");
+    public static string LocalProgressFile => Path.Combine(Root, "local-progress.json");
 }
