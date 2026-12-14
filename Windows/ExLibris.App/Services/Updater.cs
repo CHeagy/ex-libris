@@ -98,7 +98,7 @@ public sealed partial class Updater : ObservableObject
             {
                 Log.Info($"Update check: version {offered.Version} is available");
                 StatusText = IsInstalledCopy ? $"Version {offered.Version} is available."
-                    : $"Version {offered.Version} is available. This is a development copy, so it can't install updates; run the installer instead.";
+                    : $"Version {offered.Version} is available. Development copies can't install updates.";
             }
             ShowBanner = offered is not null && IsInstalledCopy && _settings.GetString(SettingKeys.DismissedUpdate) != offered.Version;
         }
@@ -146,7 +146,7 @@ public sealed partial class Updater : ObservableObject
             Log.Info($"Installing update {update.Version}; closing for the installer");
             Process.Start(new ProcessStartInfo(setup,
                 $"/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /UPDATE=1 /DIR=\"{folder}\" /LOG=\"{log}\"") { UseShellExecute = false });
-            StatusText = "Installing… Ex Libris will reopen in a moment.";
+            StatusText = "Installing…";
             Application.Current.Exit();
         }
         catch (Exception e)

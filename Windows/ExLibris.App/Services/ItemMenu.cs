@@ -196,7 +196,7 @@ public static class ItemMenu
         {
             XamlRoot = anchor.XamlRoot,
             Title = $"Reset your progress in “{title}”?",
-            Content = "Your position and finished status are removed on every device. This can't be undone.",
+            Content = "This can't be undone.",
             PrimaryButtonText = "Reset Progress",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Close,

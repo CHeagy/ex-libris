@@ -151,10 +151,10 @@ public sealed partial class ItemViewModel : ObservableObject
             : failed ? "Retry Download"
             : "Download";
         DownloadGlyph = IsDownloaded ? "\uE73E" : IsDownloading ? "\uE711" : failed ? "\uE72C" : "\uE896";
-        DownloadToolTip = IsDownloaded ? "On this PC: plays without a connection"
-            : IsDownloading ? "Cancel the download"
-            : DownloadsEbook ? "Save the e-book on this PC to read without a connection"
-            : "Save the audio on this PC to listen without a connection";
+        DownloadToolTip = IsDownloaded ? "Downloaded"
+            : IsDownloading ? "Cancel Download"
+            : DownloadsEbook ? "Download the e-book"
+            : "Download";
         RemoveLabel = bytes > 0 ? $"Remove Download ({TextFormat.FileSize(bytes)})" : "Remove Download";
     }
 

@@ -181,14 +181,13 @@
                                     </Button>
                                     <TextBlock x:Name="NoBookmarksText" Margin="16,12,16,16" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                               Text="No bookmarks in this book yet. Press Ctrl+B or the bookmark button while listening to save the moment." />
+                                               Text="No bookmarks" />
                                     <ListView x:Name="BookmarkList" MaxHeight="440" SelectionMode="None"
                                               IsItemClickEnabled="True" ItemClick="OnBookmarkClick"
                                               ContextRequested="OnBookmarkContextRequested">
                                         <ListView.ItemTemplate>
                                             <DataTemplate x:DataType="controls:BookmarkChoice">
-                                                <Grid ColumnSpacing="10" Padding="0,6" Background="Transparent"
-                                                      ToolTipService.ToolTip="Right-click to rename or delete">
+                                                <Grid ColumnSpacing="10" Padding="0,6" Background="Transparent">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto" />
                                                         <ColumnDefinition Width="*" />

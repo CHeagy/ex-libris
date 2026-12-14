@@ -238,7 +238,7 @@ public sealed partial class Player : ObservableObject
             Log.Error("Couldn't start playback", e);
             ErrorMessage = _api.Connectivity.IsOnline
                 ? $"Couldn't start playing. {e.Message}"
-                : "The server can't be reached, and this isn't downloaded. Downloaded books play without a connection.";
+                : "The server can't be reached, and this isn't downloaded.";
         }
         finally
         {
@@ -543,7 +543,7 @@ public sealed partial class Player : ObservableObject
                 Pause();
                 ErrorMessage = _api.Connectivity.IsOnline
                     ? "The downloaded file couldn't be played, and the server couldn't stream it either."
-                    : "The downloaded file couldn't be played, and the server can't be reached. Try downloading it again later.";
+                    : "The downloaded file couldn't be played, and the server can't be reached.";
             }
             return;
         }
@@ -588,7 +588,7 @@ public sealed partial class Player : ObservableObject
             Pause();
             ErrorMessage = _api.Connectivity.IsOnline
                 ? $"Playback stopped: {e.Message}"
-                : "Playback stopped: the server can't be reached. Your place is saved on this PC.";
+                : "Playback stopped: the server can't be reached.";
         }
     }
 

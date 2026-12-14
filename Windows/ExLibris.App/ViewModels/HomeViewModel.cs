@@ -29,7 +29,7 @@ public sealed partial class HomeViewModel : ObservableObject
     public bool ShowSpinner => Shelves.Count == 0 && IsLoading;
     public bool ShowEmpty => Shelves.Count == 0 && !IsLoading && State.SelectedLibrary is not null && State.IsOnline;
     public string EmptyTitle => Error is null ? "Nothing here yet" : "Couldn't load your library";
-    public string EmptyMessage => Error ?? "Start listening to something from your library.";
+    public string EmptyMessage => Error ?? "";
 
     public void Attach()
     {

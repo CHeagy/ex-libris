@@ -38,11 +38,11 @@ public sealed class ApiException : Exception
         HttpRequestException { HttpRequestError: HttpRequestError.NameResolutionError } =>
             "Couldn't find a server at that address.",
         HttpRequestException { HttpRequestError: HttpRequestError.SecureConnectionError } =>
-            "Couldn't make a secure connection to the server. Its certificate may not be trusted by Windows.",
+            "Couldn't make a secure connection to the server.",
         HttpRequestException { HttpRequestError: HttpRequestError.ConnectionError } =>
-            "Couldn't connect to the server. Check the address and that the server is running.",
+            "Couldn't connect to the server.",
         HttpRequestException => "The connection to the server failed.",
-        JsonException => "The server's answer wasn't what Ex Libris expected. Is this an Audiobookshelf server?",
+        JsonException => "The server's answer wasn't what Ex Libris expected.",
         _ => error.Message,
     };
 }

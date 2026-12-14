@@ -52,7 +52,6 @@
         <ScrollViewer Grid.Row="1">
             <StackPanel Padding="30,0,30,28">
                 <InfoBar Severity="Warning" IsClosable="False" Margin="6,0,6,12" Title="You're offline"
-                         Message="Showing what was saved last time. Ex Libris will keep trying the server."
                          IsOpen="{x:Bind helpers:Show.Not(State.IsOnline), Mode=OneWay}" />
                 <TextBlock Text="Collections" Style="{StaticResource SubtitleTextBlockStyle}" Margin="6,8,0,10"
                            Visibility="{x:Bind ViewModel.ShowHeadings, Mode=OneWay}" />

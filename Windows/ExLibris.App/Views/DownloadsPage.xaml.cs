@@ -46,7 +46,7 @@ public sealed partial class DownloadsPage : Page
         {
             XamlRoot = XamlRoot,
             Title = "Remove all downloads?",
-            Content = $"{ViewModel.Summary}. They can be downloaded again. Your listening progress stays.",
+            Content = ViewModel.Summary,
             PrimaryButtonText = "Remove All",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Close,

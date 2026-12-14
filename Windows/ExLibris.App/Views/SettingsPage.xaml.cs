@@ -104,7 +104,6 @@ public sealed partial class SettingsPage : Page
         {
             XamlRoot = XamlRoot,
             Title = count == 1 ? "Remove the download from this PC?" : $"Remove all {count} downloads from this PC?",
-            Content = "They can be downloaded again. Your listening progress stays.",
             PrimaryButtonText = "Remove All Downloads",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Close,

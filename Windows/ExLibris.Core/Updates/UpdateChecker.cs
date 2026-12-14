@@ -62,9 +62,9 @@ public sealed class UpdateChecker
             throw new UpdateException("The update server's information couldn't be read.", e);
         }
         if (!manifest.HasValidSignature(_publicKey))
-            throw new UpdateException("The update information isn't signed by Ex Libris, so it was ignored.");
+            throw new UpdateException("The update information isn't signed by Ex Libris.");
         if (manifest.Platform != Platform)
-            throw new UpdateException($"The update server offered an update for {manifest.Platform}, not this PC ({Platform}), so it was ignored.");
+            throw new UpdateException($"The update is for {manifest.Platform}, not this PC ({Platform}).");
         if (UpdateManifest.ParseVersion(manifest.Version) is not { } offered)
             throw new UpdateException("The update information has no version number.");
         return offered > Current ? manifest : null;
@@ -105,9 +105,9 @@ public sealed class UpdateChecker
                 }
             }
             sha.TransformFinalBlock([], 0, 0);
-            if (done != manifest.Size) throw new UpdateException("The download was cut short. Try again.");
+            if (done != manifest.Size) throw new UpdateException("The download was cut short.");
             if (!Convert.ToHexString(sha.Hash!).Equals(manifest.Sha256, StringComparison.OrdinalIgnoreCase))
-                throw new UpdateException("The download doesn't match the signed update, so it wasn't used.");
+                throw new UpdateException("The download doesn't match the signed update.");
             File.Move(part, file, overwrite: true);
             Log.Info($"Downloaded update {manifest.Version} ({done / 1024 / 1024} MB), checked");
             return file;

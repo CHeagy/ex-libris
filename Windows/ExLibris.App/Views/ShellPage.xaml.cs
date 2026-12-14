@@ -146,7 +146,7 @@ public sealed partial class ShellPage : Page
     private void UpdateUpdateBar()
     {
         if (Updater.Available is not { } update) return;
-        UpdateBar.Message = $"Ex Libris {update.Version} is ready to install. It saves your place and reopens."
+        UpdateBar.Message = $"Ex Libris {update.Version} is ready to install."
             + (update.Notes.Length > 0 ? $" New: {update.Notes}" : "");
     }
 

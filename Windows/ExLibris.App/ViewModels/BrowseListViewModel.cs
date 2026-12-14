@@ -133,7 +133,7 @@ public sealed class SeriesListViewModel : BrowseListViewModel<SeriesSummary>
     public override string Title => "Series";
     public override string SearchPrompt => "Search series";
     protected override string EmptyTitleText => "No series";
-    protected override string EmptyMessageText => "Books with series information in Audiobookshelf show up here.";
+    protected override string EmptyMessageText => "";
     protected override string NameOf(SeriesSummary item) => item.Name;
     protected override Task<List<SeriesSummary>> FetchAsync(string libraryId) => AppServices.Api.AllSeriesAsync(libraryId);
 }
@@ -143,7 +143,7 @@ public sealed class AuthorsListViewModel : BrowseListViewModel<AuthorSummary>
     public override string Title => "Authors";
     public override string SearchPrompt => "Search authors";
     protected override string EmptyTitleText => "No authors";
-    protected override string EmptyMessageText => "Authors appear here once the library has books.";
+    protected override string EmptyMessageText => "";
     protected override string NameOf(AuthorSummary item) => item.Name;
     protected override Task<List<AuthorSummary>> FetchAsync(string libraryId) => AppServices.Api.AllAuthorsAsync(libraryId);
 }
@@ -174,9 +174,7 @@ public sealed partial class ListsViewModel : BrowseListViewModel<ListCard>
     protected override LiveTargets ReloadOn => LiveTargets.Lists;
     public override string SearchPrompt => "Search collections and playlists";
     protected override string EmptyTitleText => "No lists";
-    protected override string EmptyMessageText => State.SelectedLibrary?.IsPodcastLibrary == true
-        ? "Playlists of episodes you make in Audiobookshelf show up here."
-        : "Your playlists, and collections shared with you, show up here.";
+    protected override string EmptyMessageText => "";
     protected override string NameOf(ListCard item) => item.Name;
 
     protected override async Task<List<ListCard>> FetchAsync(string libraryId)

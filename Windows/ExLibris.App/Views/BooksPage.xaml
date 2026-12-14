@@ -65,7 +65,6 @@
         <ScrollViewer x:Name="Scroller" Grid.Row="2" ViewChanged="OnViewChanged">
             <StackPanel Padding="30,0,30,28">
                 <InfoBar Severity="Warning" IsClosable="False" Margin="6,0,6,12" Title="You're offline"
-                         Message="Showing what was saved last time. Ex Libris will keep trying the server."
                          IsOpen="{x:Bind helpers:Show.Not(State.IsOnline), Mode=OneWay}" />
                 <ItemsRepeater x:Name="Grid" ItemsSource="{x:Bind ViewModel.Items}" SizeChanged="OnGridSizeChanged">
                     <ItemsRepeater.Layout>

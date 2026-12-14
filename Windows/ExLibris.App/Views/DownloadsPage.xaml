@@ -75,8 +75,6 @@
                     Visibility="{x:Bind helpers:Show.If(ViewModel.IsEmpty), Mode=OneWay}">
             <FontIcon Glyph="&#xE896;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
             <TextBlock Text="Nothing downloaded" HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" />
-            <TextBlock Text="Use Download on a book's page to listen without a connection." HorizontalAlignment="Center"
-                       TextAlignment="Center" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </Grid>
 </Page>

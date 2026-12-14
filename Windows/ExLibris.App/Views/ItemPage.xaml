@@ -148,7 +148,7 @@
                     </StackPanel>
                 </Grid>
 
-                <InfoBar Severity="Warning" IsClosable="False" Title="Showing what was saved last time"
+                <InfoBar Severity="Warning" IsClosable="False" Title="Couldn't refresh"
                          Message="{x:Bind ViewModel.Error, Mode=OneWay}" IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}" />
 
                 <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.Description), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
@@ -189,7 +189,7 @@
                                         Background="Transparent" BorderThickness="0" CornerRadius="0" Tag="{x:Bind}"
                                         Click="OnBookmarkClick" ContextRequested="OnBookmarkContextRequested"
                                         AutomationProperties.Name="{x:Bind AccessibleName}"
-                                        ToolTipService.ToolTip="Play from here (right-click to rename or delete)">
+                                        ToolTipService.ToolTip="Play from here">
                                 <Grid ColumnSpacing="14" Padding="0,7" BorderThickness="0,0,0,1"
                                       BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
                                     <Grid.ColumnDefinitions>

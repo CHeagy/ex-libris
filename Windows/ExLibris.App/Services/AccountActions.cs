@@ -45,7 +45,7 @@ public static class AccountActions
             FontSize = 12,
             Margin = new Thickness(0, 4, 0, 0),
         };
-        var normalNote = "Other devices signed in to this account will need to sign in again with the new password.";
+        var normalNote = "";
         var panel = new StackPanel { Spacing = 12, MinWidth = 360 };
         panel.Children.Add(new TextBlock
         {
@@ -140,7 +140,6 @@ public static class AccountActions
         {
             XamlRoot = root,
             Title = "Password changed",
-            Content = "Use your new password next time you sign in on another device.",
             CloseButtonText = "OK",
             DefaultButton = ContentDialogButton.Close,
         }.ShowAsync();
