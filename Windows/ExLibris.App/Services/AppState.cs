@@ -275,6 +275,40 @@ public sealed partial class AppState : ObservableObject
     {
         await _api.SetFinishedAsync(itemId, episodeId, finished);
         await RefreshProgressAsync();
+        RaiseLiveRefresh(LiveTargets.Home); // Continue Listening and the like change
+    }
+
+    /// <summary>Whether a book or episode has been taken off Continue Listening.</summary>
+    public bool IsHiddenFromContinueListening(string itemId, string? episodeId = null) =>
+        ServerProgress(itemId, episodeId)?.HideFromContinueListening == true;
+
+    /// <summary>
+    /// Takes a started book or episode off Continue Listening without touching its progress.
+    /// Listening to it again brings it back (the server does that when the position changes).
+    /// </summary>
+    public async Task HideFromContinueListeningAsync(string itemId, string? episodeId = null)
+    {
+        await RefreshProgressAsync();
+        if (ServerProgress(itemId, episodeId)?.Id is not { } id) return;
+        await _api.HideFromContinueListeningAsync(id);
+        await RefreshProgressAsync();
+        RaiseLiveRefresh(LiveTargets.Home);
+    }
+
+    /// <summary>
+    /// Forgets a book's progress, here and on the server. Not for what's loaded in the player:
+    /// closing its session would save the position again.
+    /// </summary>
+    public async Task ResetProgressAsync(string itemId, string? episodeId = null)
+    {
+        if (AppServices.Player.IsCurrent(itemId, episodeId)) return;
+        await RefreshProgressAsync();
+        if (ServerProgress(itemId, episodeId)?.Id is { } id) await _api.DeleteProgressAsync(id);
+        LocalProgress.Remove(itemId, episodeId);
+        _progress = _progress.Where(p => p.Key != MediaProgress.KeyFor(itemId, episodeId)).ToDictionary(p => p.Key, p => p.Value);
+        ProgressChanged?.Invoke();
+        await RefreshProgressAsync();
+        RaiseLiveRefresh(LiveTargets.Home);
     }
 
     /// <summary>How many books and episodes the server has progress for (shown while the app is young).</summary>

@@ -15,6 +15,7 @@ public sealed partial class ItemCard : UserControl
         // Redraw the badge and progress bar when progress changes (Mark as Finished, playback).
         Loaded += (_, _) => AppServices.State.ProgressChanged += Update;
         Unloaded += (_, _) => AppServices.State.ProgressChanged -= Update;
+        ItemMenu.Attach(Root, () => Item is { } item ? new MenuTarget(item, item.RecentEpisode?.Id) : null);
     }
 
     public static readonly DependencyProperty ItemProperty = DependencyProperty.Register(

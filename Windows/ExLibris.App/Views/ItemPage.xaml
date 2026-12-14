@@ -94,7 +94,7 @@
                         </StackPanel>
 
                         <!-- Actions: Play (or Read, for a book with no audio), Read, Download, Mark as Finished. -->
-                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,14,0,0"
+                        <controls:WrapPanel Margin="0,14,0,0"
                                     Visibility="{x:Bind helpers:Show.Unless(ViewModel.IsPodcast), Mode=OneWay}">
                             <Button x:Name="PlayButton" Style="{StaticResource AccentButtonStyle}" MinWidth="120"
                                     Command="{x:Bind ViewModel.PlayCommand}"
@@ -145,7 +145,7 @@
                             </Button>
                             <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsWorking, Mode=OneWay}"
                                           Visibility="{x:Bind ViewModel.IsWorking, Mode=OneWay}" />
-                        </StackPanel>
+                        </controls:WrapPanel>
                         <InfoBar Severity="Error" Title="Download failed" Message="{x:Bind ViewModel.DownloadError, Mode=OneWay}"
                                  IsOpen="{x:Bind ViewModel.HasDownloadError, Mode=OneWay}" IsClosable="False" Margin="0,8,0,0" />
                         <InfoBar Severity="Error" Title="Couldn't save that" Message="{x:Bind ViewModel.ActionError, Mode=OneWay}"

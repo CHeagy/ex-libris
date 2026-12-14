@@ -21,6 +21,7 @@ public sealed partial class EntryRow : UserControl
         InitializeComponent();
         Loaded += (_, _) => AppServices.State.ProgressChanged += Update;
         Unloaded += (_, _) => AppServices.State.ProgressChanged -= Update;
+        ItemMenu.Attach(Root, () => Entry?.LibraryItem is { } item ? new MenuTarget(item, Entry.EpisodeId) : null);
     }
 
     public static readonly DependencyProperty EntryProperty = DependencyProperty.Register(

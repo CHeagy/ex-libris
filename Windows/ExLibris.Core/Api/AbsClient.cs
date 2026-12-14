@@ -666,6 +666,14 @@ public sealed class AbsClient
         SendAsync("PATCH", episodeId is null ? $"api/me/progress/{itemId}" : $"api/me/progress/{itemId}/{episodeId}",
                   body: new Dictionary<string, bool> { ["isFinished"] = finished }, ct: ct);
 
+    /// <summary>Takes a started book or episode off Continue Listening without touching its progress.</summary>
+    public Task HideFromContinueListeningAsync(string progressId, CancellationToken ct = default) =>
+        SendAsync("GET", $"api/me/progress/{progressId}/remove-from-continue-listening", ct: ct);
+
+    /// <summary>Forgets a book's (or episode's) progress altogether.</summary>
+    public Task DeleteProgressAsync(string progressId, CancellationToken ct = default) =>
+        SendAsync("DELETE", $"api/me/progress/{progressId}", ct: ct);
+
     /// <summary>A cover (or other picture) as JPEG bytes, at most <paramref name="width"/> wide. Null if the book has none.</summary>
     public async Task<byte[]?> CoverAsync(string itemId, int? width = 600, CancellationToken ct = default)
     {
