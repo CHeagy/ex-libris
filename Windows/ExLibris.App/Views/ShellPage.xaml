@@ -26,6 +26,9 @@
                 <NavigationViewItem.Icon><FontIcon Glyph="&#xE896;" /></NavigationViewItem.Icon>
             </NavigationViewItem>
         </NavigationView.MenuItems>
+        <NavigationView.FooterMenuItems>
+            <NavigationViewItem Content="Settings" Tag="settings" Icon="Setting" />
+        </NavigationView.FooterMenuItems>
 
         <NavigationView.PaneFooter>
             <StackPanel>
@@ -50,6 +53,11 @@
                         <MenuFlyout Placement="TopEdgeAlignedLeft">
                             <MenuFlyoutItem x:Name="AccountInfoItem" IsEnabled="False" />
                             <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Text="Change Password…" Click="OnChangePassword">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE8D7;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
                             <MenuFlyoutItem Text="Sign Out…" Click="OnSignOut">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon Glyph="&#xF3B1;" />

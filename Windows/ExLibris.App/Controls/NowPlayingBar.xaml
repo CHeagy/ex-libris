@@ -55,10 +55,10 @@
                     <Button Style="{StaticResource BarButton}" Click="OnPreviousChapter" ToolTipService.ToolTip="Previous chapter">
                         <FontIcon Glyph="&#xE892;" FontSize="16" />
                     </Button>
-                    <Button Style="{StaticResource BarButton}" Click="OnSkipBack" ToolTipService.ToolTip="Back 15 seconds">
+                    <Button Style="{StaticResource BarButton}" x:Name="SkipBackButton" Click="OnSkipBack">
                         <StackPanel Orientation="Horizontal" Spacing="3">
                             <FontIcon Glyph="&#xEB9E;" FontSize="16" />
-                            <TextBlock Text="15" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock x:Name="SkipBackText" FontSize="12" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button x:Name="PlayButton" Width="44" Height="44" CornerRadius="22" Padding="0"
@@ -69,9 +69,9 @@
                                           Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
                         </Grid>
                     </Button>
-                    <Button Style="{StaticResource BarButton}" Click="OnSkipForward" ToolTipService.ToolTip="Forward 30 seconds">
+                    <Button Style="{StaticResource BarButton}" x:Name="SkipForwardButton" Click="OnSkipForward">
                         <StackPanel Orientation="Horizontal" Spacing="3">
-                            <TextBlock Text="30" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock x:Name="SkipForwardText" FontSize="12" VerticalAlignment="Center" />
                             <FontIcon Glyph="&#xEB9D;" FontSize="16" />
                         </StackPanel>
                     </Button>

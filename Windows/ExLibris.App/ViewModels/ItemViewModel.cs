@@ -143,7 +143,7 @@ public sealed partial class ItemViewModel : ObservableObject
         }
         var failed = DownloadError is not null;
         DownloadLabel = IsDownloaded ? "Downloaded"
-            : IsDownloading ? (downloads.IsWaiting(ItemId) ? "Waiting for server" : DownloadPercent > 0 ? $"Downloading {DownloadPercent:0}%" : "Downloading…")
+            : IsDownloading ? (downloads.IsWaiting(ItemId) ? (Preferences.DownloadsHeld ? "Waiting for unmetered connection" : "Waiting for server") : DownloadPercent > 0 ? $"Downloading {DownloadPercent:0}%" : "Downloading…")
             : failed ? "Retry Download"
             : "Download";
         DownloadGlyph = IsDownloaded ? "\uE73E" : IsDownloading ? "\uE711" : failed ? "\uE72C" : "\uE896";

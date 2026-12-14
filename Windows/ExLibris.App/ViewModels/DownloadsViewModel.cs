@@ -94,7 +94,8 @@ public sealed partial class DownloadsViewModel : ObservableObject
             {
                 DownloadState.Completed => TextFormat.FileSize(record.Bytes),
                 DownloadState.Failed => $"Failed: {record.ErrorMessage}",
-                _ when Downloads.IsWaiting(record.ItemId, record.EpisodeId) => "Waiting for the server",
+                _ when Downloads.IsWaiting(record.ItemId, record.EpisodeId) =>
+                    Preferences.DownloadsHeld ? "Waiting for an unmetered connection" : "Waiting for the server",
                 _ => row.Percent > 0 ? $"Downloading · {row.Percent:0}%" : "Downloading…",
             };
         }

@@ -666,6 +666,32 @@ public sealed class AbsClient
         SendAsync("PATCH", episodeId is null ? $"api/me/progress/{itemId}" : $"api/me/progress/{itemId}/{episodeId}",
                   body: new Dictionary<string, bool> { ["isFinished"] = finished }, ct: ct);
 
+    /// <summary>
+    /// Changes the signed-in account's password. The server signs out every other device on this
+    /// account and, because this request carries the refresh token, gives this one fresh tokens.
+    /// Throws <see cref="ApiException"/> with status 400 when the current password is wrong.
+    /// </summary>
+    public async Task ChangePasswordAsync(string current, string newPassword, CancellationToken ct = default)
+    {
+        var headers = CurrentRefreshToken is { } refresh ? new Dictionary<string, string> { ["x-refresh-token"] = refresh } : null;
+        var body = await SendAsync("PATCH", "api/me/password",
+                                   body: new Dictionary<string, string> { ["password"] = current, ["newPassword"] = newPassword },
+                                   headers: headers, ct: ct);
+        TokensResponse? tokens = null;
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            // Older servers answer 200 with {"error": "..."} instead of an error status.
+            if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("error", out var error)
+                && error.ValueKind == JsonValueKind.String)
+                throw ApiException.Http(400, error.GetString());
+            tokens = Deserialize<TokensResponse>(body);
+        }
+        catch (JsonException) { }
+        if (tokens?.User?.AccessToken is { } access) Store(access, tokens.User.RefreshToken ?? CurrentRefreshToken);
+        Log.Info("Password changed");
+    }
+
     /// <summary>Takes a started book or episode off Continue Listening without touching its progress.</summary>
     public Task HideFromContinueListeningAsync(string progressId, CancellationToken ct = default) =>
         SendAsync("GET", $"api/me/progress/{progressId}/remove-from-continue-listening", ct: ct);

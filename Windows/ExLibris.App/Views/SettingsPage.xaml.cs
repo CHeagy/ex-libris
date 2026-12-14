@@ -1,0 +1,124 @@
+using ExLibris.App.Services;
+using ExLibris.Core.Api;
+using ExLibris.Core.Text;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
+
+namespace ExLibris.App.Views;
+
+/// <summary>
+/// Account, appearance, playback and download settings. Like SettingsView in the Apple app (less
+/// what's only for iPhone and Mac: the app icon, CarPlay).
+/// </summary>
+public sealed partial class SettingsPage : Page
+{
+    private static AppState State => AppServices.State;
+    private bool _loading;
+
+    public SettingsPage()
+    {
+        InitializeComponent();
+        foreach (var seconds in Preferences.SkipChoices)
+        {
+            SkipForwardChoice.Items.Add(new ComboBoxItem { Content = $"{seconds:0} seconds", Tag = seconds });
+            SkipBackChoice.Items.Add(new ComboBoxItem { Content = $"{seconds:0} seconds", Tag = seconds });
+        }
+    }
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        _loading = true;
+        ServerText.Text = State.ServerDisplay;
+        UserText.Text = State.AccountSummary;
+        AppearanceChoice.SelectedIndex = Preferences.Appearance switch { "light" => 1, "dark" => 2, _ => 0 };
+        SkipForwardChoice.SelectedIndex = Array.IndexOf(Preferences.SkipChoices, Preferences.SkipForward);
+        SkipBackChoice.SelectedIndex = Array.IndexOf(Preferences.SkipChoices, Preferences.SkipBackward);
+        ChapterProgressSwitch.IsOn = Preferences.ChapterProgressInMediaControls;
+        RewindSwitch.IsOn = Preferences.RewindOnResume;
+        MeteredSwitch.IsOn = Preferences.AllowMeteredDownloads;
+        VersionText.Text = AbsClient.ClientVersion;
+        _loading = false;
+        UpdateDownloads();
+        AppServices.Downloads.Changed += UpdateDownloads;
+    }
+
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        base.OnNavigatedFrom(e);
+        AppServices.Downloads.Changed -= UpdateDownloads;
+    }
+
+    private void UpdateDownloads()
+    {
+        var downloads = AppServices.Downloads;
+        var ebooks = AppServices.Ebooks;
+        var count = downloads.Completed.Count + ebooks.Saved.Count;
+        DownloadedButton.Content = count == 1 ? "1 title" : $"{count} titles";
+        StorageText.Text = TextFormat.FileSize(downloads.TotalBytes + ebooks.TotalBytes);
+        RemoveAllRow.Visibility = downloads.All.Count + ebooks.Saved.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // ---- Account ----
+
+    private void OnChangePassword(object sender, RoutedEventArgs e) => _ = AccountActions.ChangePasswordAsync(XamlRoot);
+
+    private void OnSignOut(object sender, RoutedEventArgs e) => _ = AccountActions.SignOutAsync(XamlRoot);
+
+    // ---- Appearance and playback ----
+
+    private void OnAppearanceChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || AppearanceChoice.SelectedItem is not RadioButton { Tag: string choice }) return;
+        Preferences.Appearance = choice;
+    }
+
+    private void OnSkipChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || sender is not ComboBox { SelectedItem: ComboBoxItem { Tag: double seconds } } box) return;
+        if (box == SkipForwardChoice) Preferences.SkipForward = seconds;
+        else Preferences.SkipBackward = seconds;
+    }
+
+    private void OnChapterProgressToggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        Preferences.ChapterProgressInMediaControls = ChapterProgressSwitch.IsOn;
+        AppServices.Player.RefreshMediaControls();
+    }
+
+    private void OnRewindToggled(object sender, RoutedEventArgs e)
+    {
+        if (!_loading) Preferences.RewindOnResume = RewindSwitch.IsOn;
+    }
+
+    // ---- Downloads ----
+
+    private void OnMeteredToggled(object sender, RoutedEventArgs e)
+    {
+        if (!_loading) Preferences.AllowMeteredDownloads = MeteredSwitch.IsOn;
+    }
+
+    private void OnShowDownloads(object sender, RoutedEventArgs e) => Navigation.ShowSection("downloads");
+
+    private async void OnRemoveAll(object sender, RoutedEventArgs e)
+    {
+        var downloads = AppServices.Downloads;
+        var ebooks = AppServices.Ebooks;
+        var count = downloads.All.Count + ebooks.Saved.Count;
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = count == 1 ? "Remove the download from this PC?" : $"Remove all {count} downloads from this PC?",
+            Content = "They can be downloaded again. Your listening progress stays.",
+            PrimaryButtonText = "Remove All Downloads",
+            CloseButtonText = "Cancel",
+            DefaultButton = ContentDialogButton.Close,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        foreach (var record in downloads.All) await DownloadActions.RemoveAsync(record.ItemId, record.EpisodeId);
+        foreach (var book in ebooks.Saved) await DownloadActions.RemoveAsync(book.ItemId);
+        UpdateDownloads();
+    }
+}

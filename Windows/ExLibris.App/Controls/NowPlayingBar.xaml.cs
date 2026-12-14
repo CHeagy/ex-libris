@@ -45,8 +45,27 @@ public sealed partial class NowPlayingBar : UserControl
             Player.PropertyChanged += OnPlayerChanged;
             UpdatePlayButton();
             UpdateScrubber();
+            UpdateSkipButtons();
+            Preferences.Changed += OnPreferenceChanged;
         };
-        Unloaded += (_, _) => Player.PropertyChanged -= OnPlayerChanged;
+        Unloaded += (_, _) =>
+        {
+            Player.PropertyChanged -= OnPlayerChanged;
+            Preferences.Changed -= OnPreferenceChanged;
+        };
+    }
+
+    private void OnPreferenceChanged(string key) => UpdateSkipButtons();
+
+    /// <summary>The skip buttons show (and say in their tips) how far they go, as set in Settings.</summary>
+    private void UpdateSkipButtons()
+    {
+        var back = (int)Player.SkipBackSeconds;
+        var forward = (int)Player.SkipForwardSeconds;
+        SkipBackText.Text = back.ToString();
+        SkipForwardText.Text = forward.ToString();
+        ToolTipService.SetToolTip(SkipBackButton, $"Back {back} seconds");
+        ToolTipService.SetToolTip(SkipForwardButton, $"Forward {forward} seconds");
     }
 
     private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)

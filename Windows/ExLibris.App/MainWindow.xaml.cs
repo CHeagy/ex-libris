@@ -18,6 +18,7 @@ public sealed partial class MainWindow : Window
             presenter.PreferredMinimumHeight = 520;
         }
 
+        Preferences.ApplyAppearance(this);
         AppWindow.Closing += OnClosing;
         ShowCurrentPage();
         AppServices.State.PropertyChanged += (_, e) =>

@@ -41,8 +41,8 @@ public sealed record SleepTimer(DateTime? Until, double? ChapterEnd);
 public sealed partial class Player : ObservableObject
 {
     public static readonly double[] Rates = [0.75, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0];
-    public const double SkipForwardSeconds = 30;
-    public const double SkipBackSeconds = 15;
+    public static double SkipForwardSeconds => Preferences.SkipForward;
+    public static double SkipBackSeconds => Preferences.SkipBackward;
 
     /// <summary>Debug aid: "--mute" plays silently.</summary>
     private static readonly bool Muted = Environment.GetCommandLineArgs().Contains("--mute");
@@ -117,7 +117,7 @@ public sealed partial class Player : ObservableObject
         _smtc.IsFastForwardEnabled = _smtc.IsRewindEnabled = true;
         _smtc.ButtonPressed += (_, e) => AppServices.OnUI(() => OnMediaButton(e.Button));
         _smtc.PlaybackPositionChangeRequested += (_, e) =>
-            AppServices.OnUI(() => Seek(SpanStart + e.RequestedPlaybackPosition.TotalSeconds));
+            AppServices.OnUI(() => Seek(MediaSpanStart + e.RequestedPlaybackPosition.TotalSeconds));
         _smtc.PlaybackRateChangeRequested += (_, e) => AppServices.OnUI(() => SetRate(e.RequestedPlaybackRate));
 
         _timer = ui.CreateTimer();
@@ -307,7 +307,7 @@ public sealed partial class Player : ObservableObject
     /// </summary>
     private double Rewound(double position, string itemId, string? episodeId)
     {
-        if (position <= 0) return position;
+        if (position <= 0 || !Preferences.RewindOnResume) return position;
         var lastSaved = Math.Max(_state.Progress(itemId, episodeId)?.LastUpdate ?? 0, _store.Entry(itemId, episodeId)?.UpdatedAt ?? 0);
         if (lastSaved <= 0) return position;
         var back = Timeline.RewindAfterPause(TimeSpan.FromMilliseconds(NowMillis - lastSaved));
@@ -422,7 +422,7 @@ public sealed partial class Player : ObservableObject
         if (Current is null) return;
         if (_pausedAt is { } pausedAt)
         {
-            var back = Timeline.RewindAfterPause(DateTime.UtcNow - pausedAt);
+            var back = Preferences.RewindOnResume ? Timeline.RewindAfterPause(DateTime.UtcNow - pausedAt) : 0;
             _pausedAt = null;
             if (back > 0)
             {
@@ -899,19 +899,28 @@ public sealed partial class Player : ObservableObject
         UpdateTimeline();
     }
 
-    /// <summary>The media controls show the current chapter's progress, like the Apple app's lock screen.</summary>
+    /// <summary>
+    /// What Windows' media controls show: the current chapter, like the Apple app's lock screen, or
+    /// with that setting off, the whole book.
+    /// </summary>
+    private double MediaSpanStart => Preferences.ChapterProgressInMediaControls ? SpanStart : 0;
+    private double MediaSpanLength => Preferences.ChapterProgressInMediaControls ? SpanLength : Current?.Duration ?? 0;
+
+    /// <summary>Call after the chapter-progress setting changes.</summary>
+    public void RefreshMediaControls() => UpdateTimeline();
+
     private void UpdateTimeline()
     {
         if (Current is null) return;
         _lastTimeline = DateTime.UtcNow;
-        var length = TimeSpan.FromSeconds(SpanLength);
+        var length = TimeSpan.FromSeconds(MediaSpanLength);
         _smtc.UpdateTimelineProperties(new SystemMediaTransportControlsTimelineProperties
         {
             StartTime = TimeSpan.Zero,
             EndTime = length,
             MinSeekTime = TimeSpan.Zero,
             MaxSeekTime = length,
-            Position = TimeSpan.FromSeconds(SpanPosition),
+            Position = TimeSpan.FromSeconds(Math.Clamp(CurrentTime - MediaSpanStart, 0, Math.Max(0, MediaSpanLength))),
         });
     }
 

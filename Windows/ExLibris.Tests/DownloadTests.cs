@@ -53,6 +53,24 @@ public sealed class DownloadTests : IDisposable
     }
 
     [Fact]
+    public async Task A_download_waits_while_transfers_are_held_and_starts_when_allowed()
+    {
+        var (client, server) = await SignedIn(s => Bytes(s.Url.AbsolutePath.EndsWith("/11") ? One : Two));
+        var manager = Manager(client);
+        var allowed = false;
+        manager.MayTransfer = () => allowed;
+        manager.Download(Book());
+
+        Assert.True(manager.IsWaiting("b1"));
+        Assert.Empty(server.Requests);
+
+        allowed = true;
+        manager.ResumeIncomplete();
+        await Until(() => manager.IsDownloaded("b1"));
+        Assert.False(manager.IsWaiting("b1"));
+    }
+
+    [Fact]
     public async Task A_book_downloads_every_file_in_order_and_is_remembered()
     {
         var (client, server) = await SignedIn(s => Bytes(s.Url.AbsolutePath.EndsWith("/11") ? One : Two));

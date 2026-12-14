@@ -36,6 +36,7 @@ public static class AppServices
         Ebooks = new EbookFiles(Api, AppPaths.EbooksFolder);
         Player = new Player(Api, State, localProgress, Settings, Downloads, ui);
         Live = new LiveUpdates(Api, State, Player, ui);
+        Preferences.WatchMeteredConnections();
         Downloads.ResumeIncomplete();
         State.ConnectionRestored += Downloads.ResumeIncomplete;
         // Signed out (here or because the server refused the sign-in): stop without saving.

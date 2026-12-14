@@ -73,6 +73,12 @@ public sealed class DownloadManager
         _records = Load(_manifest);
     }
 
+    /// <summary>
+    /// Whether transfers may start now. False holds new ones as waiting (on a metered connection,
+    /// say) until <see cref="ResumeIncomplete"/> is called and it says yes.
+    /// </summary>
+    public Func<bool> MayTransfer { get; set; } = () => true;
+
     /// <summary>Something was added, finished, failed, removed, or moved on.</summary>
     public event Action? Changed;
 
@@ -234,6 +240,12 @@ public sealed class DownloadManager
     private void Start(string key)
     {
         if (_running.ContainsKey(key) || !_records.ContainsKey(key)) return;
+        if (!MayTransfer())
+        {
+            if (_waiting.Add(key)) Log.Info($"Download of {key} waiting: not allowed on this connection");
+            Changed?.Invoke();
+            return;
+        }
         _waiting.Remove(key);
         if (!_progress.ContainsKey(key)) _progress[key] = 0;
         var cancel = new CancellationTokenSource();

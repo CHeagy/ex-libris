@@ -24,6 +24,7 @@ public sealed partial class ShellPage : Page
         ["authors"] = typeof(AuthorsPage),
         ["lists"] = typeof(ListsPage),
         ["downloads"] = typeof(DownloadsPage),
+        ["settings"] = typeof(SettingsPage),
     };
 
     public ShellPage()
@@ -38,6 +39,7 @@ public sealed partial class ShellPage : Page
             UpdateAccountInfo();
             State.PropertyChanged += OnStateChanged;
             Navigation.PageRequested += OnPageRequested;
+            Navigation.SectionRequested += OnSectionRequested;
             // --open-item=ID opens that book's page (for checking by snapshot).
             if (Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--open-item=", StringComparison.Ordinal))?[12..] is { } itemId)
                 _ = OpenItemForTestingAsync(itemId);
@@ -48,6 +50,7 @@ public sealed partial class ShellPage : Page
         {
             State.PropertyChanged -= OnStateChanged;
             Navigation.PageRequested -= OnPageRequested;
+            Navigation.SectionRequested -= OnSectionRequested;
         };
 
         // Back: Alt+Left, and the mouse's back button.
@@ -79,7 +82,7 @@ public sealed partial class ShellPage : Page
     }
 
     private NavigationViewItem? ItemFor(string tag) =>
-        Nav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => (string)i.Tag == tag);
+        Nav.MenuItems.Concat(Nav.FooterMenuItems).OfType<NavigationViewItem>().FirstOrDefault(i => (string)i.Tag == tag);
 
     /// <summary>A podcast library lists podcasts, not books, and has no series or authors.</summary>
     private void UpdateLibraryLabels()
@@ -117,6 +120,8 @@ public sealed partial class ShellPage : Page
 
     private void OnPageRequested(Type page, object? parameter) => ContentFrame.Navigate(page, parameter);
 
+    private void OnSectionRequested(string tag) => Go(tag);
+
     private void OnBackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args) => GoBack();
 
     private bool GoBack()
@@ -134,30 +139,9 @@ public sealed partial class ShellPage : Page
         if (tag is not null && ItemFor(tag) is { } item && !ReferenceEquals(Nav.SelectedItem, item)) Nav.SelectedItem = item;
     }
 
-    private async void OnSignOut(object sender, RoutedEventArgs e)
-    {
-        var dialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot,
-            Title = $"Sign out of {State.ServerDisplay}?",
-            Content = "Downloaded titles stay on this PC.",
-            PrimaryButtonText = "Sign Out",
-            CloseButtonText = "Cancel",
-            DefaultButton = ContentDialogButton.Close,
-        };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
-        try
-        {
-            // Save your place before the sign-in goes.
-            await AppServices.Player.StopAsync(wait: true);
-            await State.FlushEbookPlacesAsync();
-            await State.SignOutAsync();
-        }
-        catch (Exception ex)
-        {
-            Log.Error("Sign-out failed", ex);
-        }
-    }
+    private void OnSignOut(object sender, RoutedEventArgs e) => _ = AccountActions.SignOutAsync(XamlRoot);
+
+    private void OnChangePassword(object sender, RoutedEventArgs e) => _ = AccountActions.ChangePasswordAsync(XamlRoot);
 
     /// <summary>Waits for the library to load (which goes back to Home) before opening the reader.</summary>
     private static async Task OpenReaderForTestingAsync(string file)

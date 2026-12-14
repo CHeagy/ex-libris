@@ -101,4 +101,16 @@ public static class SettingKeys
     public const string ReaderTheme = "readerTheme";
     /// <summary>The reader's text size, in percent.</summary>
     public const string ReaderFontSize = "readerFontSize";
+    /// <summary>Seconds the forward button skips (10, 15, 30, 45 or 60; 30 if unset).</summary>
+    public const string SkipForward = "skipForward";
+    /// <summary>Seconds the back button skips (15 if unset).</summary>
+    public const string SkipBackward = "skipBackward";
+    /// <summary>Whether to back up a little after a long pause (on if unset).</summary>
+    public const string RewindOnResume = "rewindOnResume";
+    /// <summary>Whether Windows' media controls show the chapter's progress rather than the book's (on if unset).</summary>
+    public const string ChapterProgressInMediaControls = "chapterProgressOnLockScreen";
+    /// <summary>"system", "light" or "dark".</summary>
+    public const string Appearance = "appearance";
+    /// <summary>Whether audiobooks download on a metered connection (off if unset).</summary>
+    public const string AllowMeteredDownloads = "allowMeteredDownloads";
 }

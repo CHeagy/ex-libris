@@ -18,6 +18,11 @@ public static class Navigation
     /// <summary>Raised when a page should be shown, with what to pass it.</summary>
     public static event Action<Type, object?>? PageRequested;
 
+    /// <summary>Asks for one of the sidebar's sections by its tag ("downloads"...).</summary>
+    public static event Action<string>? SectionRequested;
+
+    public static void ShowSection(string tag) => SectionRequested?.Invoke(tag);
+
     /// <summary>A book or podcast's page. It opens with what the card knew, then loads the rest.</summary>
     public static void OpenItem(LibraryItem item) => PageRequested?.Invoke(typeof(ItemPage), item);
 
