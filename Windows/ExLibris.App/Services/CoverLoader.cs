@@ -81,7 +81,9 @@ public static class CoverLoader
         try
         {
             var file = FileFor(itemId);
-            var bytes = await Task.Run(() => File.Exists(file) ? File.ReadAllBytes(file) : null);
+            // The copy kept with a download stays after the cover cache is cleared (on sign-out).
+            var kept = AppServices.Downloads.CoverFile(itemId);
+            var bytes = await Task.Run(() => File.Exists(file) ? File.ReadAllBytes(file) : File.Exists(kept) ? File.ReadAllBytes(kept) : null);
             if (bytes is null)
             {
                 await Downloads.WaitAsync();

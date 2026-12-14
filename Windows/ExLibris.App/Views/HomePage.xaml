@@ -34,7 +34,7 @@
         <ScrollViewer Grid.Row="1">
             <StackPanel Spacing="20" Padding="0,4,0,28">
                 <InfoBar Severity="Warning" IsClosable="False" Margin="36,0" Title="You're offline"
-                         Message="Ex Libris can't reach your server. It will keep trying."
+                         Message="Ex Libris can't reach your server. It will keep trying. Downloaded books still play."
                          IsOpen="{x:Bind helpers:Show.Not(State.IsOnline), Mode=OneWay}" />
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Shelves}">
                     <ItemsRepeater.Layout>

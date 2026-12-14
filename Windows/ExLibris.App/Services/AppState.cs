@@ -141,6 +141,8 @@ public sealed partial class AppState : ObservableObject
         OnPropertyChanged(nameof(SelectedLibrary));
         _progress = [];
         LocalProgress.Clear();
+        // Saved e-books belong to the account; downloaded audio stays (the sign-out dialog says so).
+        AppServices.Ebooks.RemoveAll();
         _cache.RemoveAll();
         CoverLoader.Clear();
         foreach (var key in new[] { SettingKeys.AccountType, SettingKeys.MayUpdate, SettingKeys.MayUpload,

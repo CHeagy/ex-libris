@@ -304,6 +304,96 @@ public sealed class AbsClient
         }
     }
 
+    /// <summary>
+    /// Saves a (possibly very large) file from the server to <paramref name="destination"/>, written
+    /// to a ".part" file first so a cut-off transfer never looks finished. Refreshes the token once on
+    /// a 401. <paramref name="progress"/> gets bytes so far and the total, when the server says.
+    /// </summary>
+    /// <returns>The file's size.</returns>
+    public async Task<long> DownloadFileAsync(string path, string destination, Action<long, long?>? progress = null,
+                                              CancellationToken ct = default)
+    {
+        var url = Url(path.TrimStart('/'));
+        for (var attempt = 0; ; attempt++)
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(DefaultTimeout);
+            HttpResponseMessage? response = null;
+            try
+            {
+                response = await OpenForDownloadAsync(url, cts.Token);
+                if (response.StatusCode == HttpStatusCode.Unauthorized && attempt == 0 && CurrentRefreshToken is not null)
+                {
+                    response.Dispose();
+                    await RefreshAsync();
+                    continue;
+                }
+                if (!response.IsSuccessStatusCode)
+                    throw ApiException.Http((int)response.StatusCode, await response.Content.ReadAsStringAsync(cts.Token));
+                Connectivity.NoteServerAnswered();
+
+                var total = response.Content.Headers.ContentLength;
+                var part = destination + ".part";
+                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                long done = 0;
+                await using (var input = await response.Content.ReadAsStreamAsync(cts.Token))
+                await using (var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16, useAsync: true))
+                {
+                    var buffer = new byte[1 << 16];
+                    while (true)
+                    {
+                        // A transfer that stalls for the length of a normal timeout has failed.
+                        cts.CancelAfter(DefaultTimeout);
+                        var read = await input.ReadAsync(buffer, cts.Token);
+                        if (read == 0) break;
+                        await output.WriteAsync(buffer.AsMemory(0, read), cts.Token);
+                        done += read;
+                        progress?.Invoke(done, total);
+                    }
+                }
+                if (total is { } expected && done != expected)
+                    throw new IOException($"The transfer stopped early ({done} of {expected} bytes)");
+                File.Move(part, destination, overwrite: true);
+                return done;
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                throw new TimeoutException($"The download from {url.Host} stalled");
+            }
+            catch (Exception e) when (Connectivity.IsConnectivityError(e))
+            {
+                Connectivity.NoteServerUnreachable();
+                throw;
+            }
+            finally
+            {
+                response?.Dispose();
+            }
+        }
+    }
+
+    /// <summary>A GET that returns as soon as the headers arrive, following redirects (the token only to the same host).</summary>
+    private async Task<HttpResponseMessage> OpenForDownloadAsync(Uri url, CancellationToken ct)
+    {
+        if (Connectivity.SimulateOffline) throw new HttpRequestException(HttpRequestError.ConnectionError, "Simulated offline");
+        var current = url;
+        for (var hop = 0; hop <= 5; hop++)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, current);
+            if (string.Equals(current.Host, url.Host, StringComparison.OrdinalIgnoreCase) && CurrentAccessToken is { } token)
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            if ((int)response.StatusCode is 301 or 302 or 303 or 307 or 308 && response.Headers.Location is { } location)
+            {
+                current = location.IsAbsoluteUri ? location : new Uri(current, location);
+                response.Dispose();
+                continue;
+            }
+            return response;
+        }
+        throw new HttpRequestException(HttpRequestError.InvalidResponse, "Too many redirects");
+    }
+
     private sealed record Reply(int Status, byte[] Body, Uri FinalUrl);
 
     /// <summary>

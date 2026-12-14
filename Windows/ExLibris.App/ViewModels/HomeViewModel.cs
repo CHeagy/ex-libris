@@ -8,12 +8,18 @@ using ExLibris.Core.Diagnostics;
 
 namespace ExLibris.App.ViewModels;
 
-/// <summary>Home: the server's shelves for the chosen library. Mirrors HomeView.swift.</summary>
+/// <summary>
+/// Home: the server's shelves for the chosen library, with a Downloaded row first whenever the server
+/// can't be reached or has nothing to show. Mirrors HomeView.swift.
+/// </summary>
 public sealed partial class HomeViewModel : ObservableObject
 {
     private AppState State => AppServices.State;
     private int _loadNumber;
     private string? _libraryId;
+    /// <summary>The server's shelves; <see cref="Shelves"/> may add the Downloaded row in front.</summary>
+    private List<HomeShelf> _serverShelves = [];
+    private string _downloadedSignature = "";
 
     public ObservableCollection<HomeShelf> Shelves { get; } = [];
 
@@ -27,7 +33,7 @@ public sealed partial class HomeViewModel : ObservableObject
 
     /// <summary>Still connecting with nothing to show yet.</summary>
     public bool ShowSpinner => Shelves.Count == 0 && IsLoading;
-    public bool ShowEmpty => Shelves.Count == 0 && !IsLoading && State.SelectedLibrary is not null;
+    public bool ShowEmpty => Shelves.Count == 0 && !IsLoading && State.SelectedLibrary is not null && State.IsOnline;
     public string EmptyTitle => Error is null ? "Nothing here yet" : "Couldn't load your library";
     public string EmptyMessage => Error ?? "Start listening to something from your library.";
 
@@ -35,6 +41,9 @@ public sealed partial class HomeViewModel : ObservableObject
     {
         State.PropertyChanged += OnStateChanged;
         State.ConnectionRestored += OnConnectionRestored;
+        AppServices.Downloads.Changed += OnDownloadsChanged;
+        AppServices.Ebooks.Changed += OnDownloadsChanged;
+        ShowShelves();
         _ = LoadAsync();
     }
 
@@ -42,14 +51,40 @@ public sealed partial class HomeViewModel : ObservableObject
     {
         State.PropertyChanged -= OnStateChanged;
         State.ConnectionRestored -= OnConnectionRestored;
+        AppServices.Downloads.Changed -= OnDownloadsChanged;
+        AppServices.Ebooks.Changed -= OnDownloadsChanged;
+    }
+
+    /// <summary>Only a download finishing or going matters here, not one moving along.</summary>
+    private void OnDownloadsChanged()
+    {
+        if (DownloadedSignature() != _downloadedSignature) ShowShelves();
+    }
+
+    private static string DownloadedSignature() =>
+        string.Join(",", AppServices.Downloads.Completed.Select(r => r.Key).Concat(AppServices.Ebooks.Saved.Select(e => e.ItemId)));
+
+    /// <summary>Downloaded books and saved e-books (a book saved both ways shows once).</summary>
+    private static List<LibraryItem> DownloadedItems()
+    {
+        var downloads = AppServices.Downloads;
+        var items = downloads.Completed.Where(r => r.EpisodeId is null).Select(DownloadActions.ToItem).ToList();
+        items.AddRange(AppServices.Ebooks.Saved.Where(e => !downloads.HasAnyDownload(e.ItemId)).Select(DownloadActions.ToItem));
+        return items;
     }
 
     private void OnStateChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(AppState.IsOnline))
+        {
+            ShowShelves();
+            OnPropertyChanged(nameof(ShowEmpty));
+        }
         if (e.PropertyName != nameof(AppState.SelectedLibrary)) return;
         OnPropertyChanged(nameof(Title));
         if (State.SelectedLibrary?.Id == _libraryId) return;
-        Shelves.Clear();
+        _serverShelves = [];
+        ShowShelves();
         _ = LoadAsync();
     }
 
@@ -62,7 +97,7 @@ public sealed partial class HomeViewModel : ObservableObject
         var number = ++_loadNumber;
         _libraryId = library.Id;
         // Show the shelves from last time straight away; the server's answer replaces them.
-        if (Shelves.Count == 0 && AppServices.Api.CachedPersonalized(library.Id) is { } saved) SetShelves(saved);
+        if (_serverShelves.Count == 0 && AppServices.Api.CachedPersonalized(library.Id) is { } saved) SetShelves(saved);
         IsLoading = true;
         try
         {
@@ -74,7 +109,7 @@ public sealed partial class HomeViewModel : ObservableObject
         catch (Exception e)
         {
             Log.Error("Couldn't load Home", e);
-            if (number == _loadNumber && Shelves.Count == 0) Error = ApiException.Describe(e);
+            if (number == _loadNumber && _serverShelves.Count == 0) Error = ApiException.Describe(e);
         }
         finally
         {
@@ -84,8 +119,22 @@ public sealed partial class HomeViewModel : ObservableObject
 
     private void SetShelves(IEnumerable<HomeShelf> shelves)
     {
+        _serverShelves = [.. shelves.Where(s => s.Items.Count > 0)];
+        ShowShelves();
+    }
+
+    private void ShowShelves()
+    {
+        _downloadedSignature = DownloadedSignature();
         Shelves.Clear();
-        foreach (var shelf in shelves.Where(s => s.Items.Count > 0)) Shelves.Add(shelf);
+        // Downloads come first whenever the server's shelves aren't here: offline, still
+        // connecting, or the server failing. They always play.
+        if (!State.IsOnline || _serverShelves.Count == 0)
+        {
+            var downloaded = DownloadedItems();
+            if (downloaded.Count > 0) Shelves.Add(new HomeShelf { Id = "downloaded", Label = "Downloaded", Type = "book", Items = downloaded });
+        }
+        foreach (var shelf in _serverShelves) Shelves.Add(shelf);
         OnPropertyChanged(nameof(ShowSpinner));
         OnPropertyChanged(nameof(ShowEmpty));
     }

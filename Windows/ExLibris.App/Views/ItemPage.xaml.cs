@@ -46,9 +46,21 @@ public sealed partial class ItemPage : Page
             _autoPlayed = true;
             _ = ViewModel.PlayCommand.ExecuteAsync(null);
         }
+        // --download presses Download once; --remove-download takes the download off this PC.
+        if (!_autoDownloaded && Environment.GetCommandLineArgs().Contains("--download"))
+        {
+            _autoDownloaded = true;
+            _ = ViewModel.DownloadCommand.ExecuteAsync(null);
+        }
+        if (!_autoDownloaded && Environment.GetCommandLineArgs().Contains("--remove-download"))
+        {
+            _autoDownloaded = true;
+            _ = ViewModel.RemoveDownloadAsync();
+        }
     }
 
     private static bool _autoPlayed;
+    private static bool _autoDownloaded;
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
@@ -153,5 +165,21 @@ public sealed partial class ItemPage : Page
     private void OnEpisodeClick(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is EpisodeRow row) _ = ViewModel?.PlayEpisodeAsync(row.Id);
+    }
+
+    /// <summary>Download, Cancel or Retry; once downloaded, a menu to remove it.</summary>
+    private void OnDownloadClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not { } vm) return;
+        if (!vm.IsDownloaded)
+        {
+            _ = vm.DownloadCommand.ExecuteAsync(null);
+            return;
+        }
+        var remove = new MenuFlyoutItem { Text = vm.RemoveLabel, Icon = new FontIcon { Glyph = "\uE74D" } };
+        remove.Click += (_, _) => _ = vm.RemoveDownloadAsync();
+        var menu = new MenuFlyout();
+        menu.Items.Add(remove);
+        menu.ShowAt(DownloadButton);
     }
 }

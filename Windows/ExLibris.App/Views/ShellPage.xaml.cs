@@ -22,6 +22,7 @@ public sealed partial class ShellPage : Page
         ["series"] = typeof(SeriesPage),
         ["authors"] = typeof(AuthorsPage),
         ["lists"] = typeof(ListsPage),
+        ["downloads"] = typeof(DownloadsPage),
     };
 
     public ShellPage()
@@ -36,6 +37,9 @@ public sealed partial class ShellPage : Page
             UpdateAccountInfo();
             State.PropertyChanged += OnStateChanged;
             Navigation.PageRequested += OnPageRequested;
+            // --open-item=ID opens that book's page (for checking by snapshot).
+            if (Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--open-item=", StringComparison.Ordinal))?[12..] is { } itemId)
+                _ = OpenItemForTestingAsync(itemId);
         };
         Unloaded += (_, _) =>
         {
@@ -148,6 +152,19 @@ public sealed partial class ShellPage : Page
         catch (Exception ex)
         {
             Log.Error("Sign-out failed", ex);
+        }
+    }
+
+    private static async Task OpenItemForTestingAsync(string itemId)
+    {
+        try
+        {
+            Navigation.OpenItem(await AppServices.Api.ItemAsync(itemId));
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Couldn't open {itemId}", e);
+            if (AppServices.Downloads.Record(itemId) is { } record) Navigation.OpenItem(DownloadActions.ToItem(record));
         }
     }
 }

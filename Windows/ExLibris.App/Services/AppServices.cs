@@ -1,4 +1,5 @@
 using ExLibris.Core.Api;
+using ExLibris.Core.Downloads;
 using ExLibris.Core.Net;
 using ExLibris.Core.Playback;
 using ExLibris.Core.Storage;
@@ -14,6 +15,8 @@ public static class AppServices
     public static AbsClient Api { get; private set; } = null!;
     public static AppState State { get; private set; } = null!;
     public static Player Player { get; private set; } = null!;
+    public static DownloadManager Downloads { get; private set; } = null!;
+    public static EbookFiles Ebooks { get; private set; } = null!;
     /// <summary>The UI thread's queue, for events that arrive on other threads.</summary>
     public static DispatcherQueue UI { get; private set; } = null!;
 
@@ -26,7 +29,11 @@ public static class AppServices
         Api = new AbsClient(Settings, new PasswordVaultTokenStore(), Cache, new Connectivity());
         var localProgress = new LocalProgressStore(AppPaths.LocalProgressFile);
         State = new AppState(Api, Settings, Cache, localProgress);
-        Player = new Player(Api, State, localProgress, Settings, ui);
+        Downloads = new DownloadManager(Api, AppPaths.DownloadsFolder, OnUI);
+        Ebooks = new EbookFiles(Api, AppPaths.EbooksFolder);
+        Player = new Player(Api, State, localProgress, Settings, Downloads, ui);
+        Downloads.ResumeIncomplete();
+        State.ConnectionRestored += Downloads.ResumeIncomplete;
         // Signed out (here or because the server refused the sign-in): stop without saving.
         State.PropertyChanged += (_, e) =>
         {

@@ -16,6 +16,14 @@ public static partial class TextFormat
     }
 
     /// <summary>"4:05" or "1:02:03", for chapter lengths and positions.</summary>
+    /// <summary>"412 MB", "1.3 GB", "820 KB"</summary>
+    public static string FileSize(long bytes) => bytes switch
+    {
+        >= 1L << 30 => $"{bytes / (double)(1L << 30):0.0} GB",
+        >= 1L << 20 => $"{bytes / (double)(1L << 20):0} MB",
+        _ => $"{Math.Max(1, bytes / 1024)} KB",
+    };
+
     public static string Clock(double seconds)
     {
         if (!double.IsFinite(seconds) || seconds < 0) seconds = 0;

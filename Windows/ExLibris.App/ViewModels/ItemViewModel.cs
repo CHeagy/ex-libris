@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using ExLibris.App.Services;
 using ExLibris.Core.Api;
 using ExLibris.Core.Diagnostics;
+using ExLibris.Core.Downloads;
 using ExLibris.Core.Text;
 
 namespace ExLibris.App.ViewModels;
@@ -77,13 +78,111 @@ public sealed partial class ItemViewModel : ObservableObject
     {
         State.ProgressChanged += ShowProgressState;
         Player.PropertyChanged += OnPlayerChanged;
+        AppServices.Downloads.Changed += ShowDownloadState;
+        AppServices.Ebooks.Changed += ShowDownloadState;
         ShowPlayState();
+        ShowDownloadState();
     }
 
     public void Detach()
     {
         State.ProgressChanged -= ShowProgressState;
         Player.PropertyChanged -= OnPlayerChanged;
+        AppServices.Downloads.Changed -= ShowDownloadState;
+        AppServices.Ebooks.Changed -= ShowDownloadState;
+    }
+
+    // ---- Downloading ----
+
+    [ObservableProperty] public partial bool CanDownload { get; private set; }
+    [ObservableProperty] public partial bool IsDownloaded { get; private set; }
+    [ObservableProperty] public partial bool IsDownloading { get; private set; }
+    [ObservableProperty] public partial double DownloadPercent { get; private set; }
+    [ObservableProperty] public partial string DownloadLabel { get; private set; } = "Download";
+    [ObservableProperty] public partial string DownloadGlyph { get; private set; } = "\uE896";
+    [ObservableProperty] public partial string DownloadToolTip { get; private set; } = "";
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasDownloadError))]
+    public partial string? DownloadError { get; private set; }
+    public bool HasDownloadError => DownloadError is not null;
+    /// <summary>"Remove Download (412 MB)"</summary>
+    [ObservableProperty] public partial string RemoveLabel { get; private set; } = "Remove Download";
+
+    /// <summary>Audio for books with audio; the e-book for books without.</summary>
+    private bool DownloadsEbook => Item.Media.Tracks.Count == 0 && !Item.Media.HasAudio && EbookFiles.CanRead(Item);
+
+    private void ShowDownloadState()
+    {
+        var downloads = AppServices.Downloads;
+        var ebooks = AppServices.Ebooks;
+        var record = downloads.Record(ItemId);
+        CanDownload = State.MayDownload && !IsPodcast && (Item.Media.HasAudio || EbookFiles.CanRead(Item) || record is not null);
+        long bytes;
+        if (DownloadsEbook && record is null)
+        {
+            IsDownloaded = ebooks.IsSaved(ItemId);
+            IsDownloading = ebooks.IsSaving(ItemId);
+            DownloadPercent = 0;
+            bytes = ebooks.Saved.FirstOrDefault(e => e.ItemId == ItemId)?.Bytes ?? 0;
+            DownloadError = null;
+        }
+        else
+        {
+            IsDownloaded = record?.IsComplete == true;
+            IsDownloading = record?.State == DownloadState.Downloading;
+            DownloadPercent = (downloads.Progress(ItemId) ?? 0) * 100;
+            bytes = record?.Bytes ?? 0;
+            DownloadError = record?.State == DownloadState.Failed ? record.ErrorMessage ?? "The download failed." : null;
+        }
+        var failed = DownloadError is not null;
+        DownloadLabel = IsDownloaded ? "Downloaded"
+            : IsDownloading ? (downloads.IsWaiting(ItemId) ? "Waiting for server" : DownloadPercent > 0 ? $"Downloading {DownloadPercent:0}%" : "Downloading…")
+            : failed ? "Retry Download"
+            : "Download";
+        DownloadGlyph = IsDownloaded ? "\uE73E" : IsDownloading ? "\uE711" : failed ? "\uE72C" : "\uE896";
+        DownloadToolTip = IsDownloaded ? "On this PC: plays without a connection"
+            : IsDownloading ? "Cancel the download"
+            : DownloadsEbook ? "Save the e-book on this PC to read without a connection"
+            : "Save the audio on this PC to listen without a connection";
+        RemoveLabel = bytes > 0 ? $"Remove Download ({TextFormat.FileSize(bytes)})" : "Remove Download";
+    }
+
+    /// <summary>Download, Cancel or Retry. (Remove is a menu on the button once downloaded.)</summary>
+    [RelayCommand]
+    private async Task DownloadAsync()
+    {
+        try
+        {
+            if (IsDownloading) await DownloadActions.RemoveAsync(ItemId);
+            else if (AppServices.Downloads.Record(ItemId) is { State: DownloadState.Failed }) AppServices.Downloads.Retry(ItemId);
+            else if (!IsDownloaded)
+            {
+                IsDownloading = true;
+                DownloadLabel = "Downloading…";
+                await DownloadActions.StartAsync(ItemId);
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Error("Couldn't download", e);
+            DownloadError = ApiException.Describe(e);
+        }
+        finally
+        {
+            ShowDownloadState();
+        }
+    }
+
+    public async Task RemoveDownloadAsync()
+    {
+        try
+        {
+            await DownloadActions.RemoveAsync(ItemId);
+        }
+        catch (Exception e)
+        {
+            Log.Error("Couldn't remove the download", e);
+        }
+        ShowDownloadState();
     }
 
     // ---- Playing ----
@@ -189,7 +288,8 @@ public sealed partial class ItemViewModel : ObservableObject
             meta.Abridged == true ? "Abridged" : null,
             meta.Explicit == true ? "Explicit" : null);
         Description = TextFormat.StripHtml(meta.Description);
-        CanPlay = item.Media.HasAudio && !item.IsPodcast;
+        CanPlay = (item.Media.HasAudio || AppServices.Downloads.IsDownloaded(item.Id)) && !item.IsPodcast;
+        if (AppServices.Downloads is not null) ShowDownloadState();
 
         Chapters.Clear();
         var number = 0;

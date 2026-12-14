@@ -109,6 +109,19 @@
                                     <TextBlock Text="{x:Bind ViewModel.PlayLabel, Mode=OneWay}" />
                                 </StackPanel>
                             </Button>
+                            <Button x:Name="DownloadButton" Click="OnDownloadClick" MinWidth="120"
+                                    Visibility="{x:Bind helpers:Show.If(ViewModel.CanDownload), Mode=OneWay}"
+                                    ToolTipService.ToolTip="{x:Bind ViewModel.DownloadToolTip, Mode=OneWay}">
+                                <Grid>
+                                    <!-- How far the download has got, along the bottom of the button. -->
+                                    <ProgressBar VerticalAlignment="Bottom" Margin="-6,0,-6,-4" Value="{x:Bind ViewModel.DownloadPercent, Mode=OneWay}"
+                                                 Visibility="{x:Bind helpers:Show.If(ViewModel.IsDownloading), Mode=OneWay}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="{x:Bind ViewModel.DownloadGlyph, Mode=OneWay}" FontSize="14" />
+                                        <TextBlock Text="{x:Bind ViewModel.DownloadLabel, Mode=OneWay}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
                             <Button Command="{x:Bind ViewModel.ToggleFinishedCommand}" IsEnabled="{x:Bind helpers:Show.Not(ViewModel.IsWorking), Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xE73E;" FontSize="14" />
@@ -118,6 +131,8 @@
                             <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsWorking, Mode=OneWay}"
                                           Visibility="{x:Bind ViewModel.IsWorking, Mode=OneWay}" />
                         </StackPanel>
+                        <InfoBar Severity="Error" Title="Download failed" Message="{x:Bind ViewModel.DownloadError, Mode=OneWay}"
+                                 IsOpen="{x:Bind ViewModel.HasDownloadError, Mode=OneWay}" IsClosable="False" Margin="0,8,0,0" />
                         <InfoBar Severity="Error" Title="Couldn't save that" Message="{x:Bind ViewModel.ActionError, Mode=OneWay}"
                                  IsOpen="{x:Bind ViewModel.HasActionError, Mode=OneWay}" Margin="0,8,0,0" />
                     </StackPanel>
