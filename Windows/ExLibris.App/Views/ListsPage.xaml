@@ -15,7 +15,8 @@
     <Page.Resources>
         <DataTemplate x:Key="ListCardTemplate" x:DataType="vm:ListCard">
             <Button Padding="6" Background="Transparent" BorderThickness="0" VerticalAlignment="Stretch"
-                    VerticalContentAlignment="Top" Click="OnListClick" Tag="{x:Bind}" ToolTipService.ToolTip="{x:Bind Name}">
+                    VerticalContentAlignment="Top" Click="OnListClick" Tag="{x:Bind}" ToolTipService.ToolTip="{x:Bind Name}"
+                    AutomationProperties.Name="{x:Bind helpers:Accessible.Join2(Name, CountText)}">
                 <StackPanel Width="150" Spacing="6">
                     <controls:ListArtwork Width="150" Height="150" ItemIds="{x:Bind ItemIds}" />
                     <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"

@@ -64,7 +64,8 @@
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="api:SeriesRef">
-                                    <HyperlinkButton Padding="10,2" Click="OnSeriesClick" Tag="{x:Bind}" ToolTipService.ToolTip="Show this series">
+                                    <HyperlinkButton Padding="10,2" Click="OnSeriesClick" Tag="{x:Bind}" ToolTipService.ToolTip="Show this series"
+                                                     AutomationProperties.Name="{x:Bind helpers:Cards.SeriesLabel(Name, Sequence)}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <FontIcon Glyph="&#xE81E;" FontSize="13" />
                                             <TextBlock Text="{x:Bind helpers:Cards.SeriesLabel(Name, Sequence)}" />
@@ -93,7 +94,7 @@
                         <controls:WrapPanel Margin="0,14,0,0"
                                     Visibility="{x:Bind helpers:Show.Unless(ViewModel.IsPodcast), Mode=OneWay}">
                             <Button x:Name="PlayButton" Style="{StaticResource AccentButtonStyle}" MinWidth="120"
-                                    Command="{x:Bind ViewModel.PlayCommand}"
+                                    Command="{x:Bind ViewModel.PlayCommand}" AutomationProperties.Name="{x:Bind ViewModel.PlayLabel, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:Show.If(ViewModel.CanPlay), Mode=OneWay}"
                                     IsEnabled="{x:Bind helpers:Show.Not(ViewModel.IsStarting), Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -106,21 +107,21 @@
                                 </StackPanel>
                             </Button>
                             <Button x:Name="ReadMainButton" Style="{StaticResource AccentButtonStyle}" MinWidth="120"
-                                    Command="{x:Bind ViewModel.ReadCommand}"
+                                    Command="{x:Bind ViewModel.ReadCommand}" AutomationProperties.Name="{x:Bind ViewModel.ReadLabel, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:Show.If(ViewModel.ReadIsMain), Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xE736;" FontSize="14" />
                                     <TextBlock Text="{x:Bind ViewModel.ReadLabel, Mode=OneWay}" />
                                 </StackPanel>
                             </Button>
-                            <Button x:Name="ReadButton" MinWidth="120" Command="{x:Bind ViewModel.ReadCommand}"
+                            <Button x:Name="ReadButton" MinWidth="120" Command="{x:Bind ViewModel.ReadCommand}" AutomationProperties.Name="{x:Bind ViewModel.ReadLabel, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:Show.If(ViewModel.ReadIsSecondary), Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xE736;" FontSize="14" />
                                     <TextBlock Text="{x:Bind ViewModel.ReadLabel, Mode=OneWay}" />
                                 </StackPanel>
                             </Button>
-                            <Button x:Name="DownloadButton" Click="OnDownloadClick" MinWidth="120"
+                            <Button x:Name="DownloadButton" Click="OnDownloadClick" MinWidth="120" AutomationProperties.Name="{x:Bind ViewModel.DownloadLabel, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:Show.If(ViewModel.CanDownload), Mode=OneWay}"
                                     ToolTipService.ToolTip="{x:Bind ViewModel.DownloadToolTip, Mode=OneWay}">
                                 <Grid>
@@ -132,7 +133,7 @@
                                     </StackPanel>
                                 </Grid>
                             </Button>
-                            <Button Command="{x:Bind ViewModel.ToggleFinishedCommand}" IsEnabled="{x:Bind helpers:Show.Not(ViewModel.IsWorking), Mode=OneWay}">
+                            <Button Command="{x:Bind ViewModel.ToggleFinishedCommand}" AutomationProperties.Name="{x:Bind ViewModel.FinishLabel, Mode=OneWay}" IsEnabled="{x:Bind helpers:Show.Not(ViewModel.IsWorking), Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xE73E;" FontSize="14" />
                                     <TextBlock Text="{x:Bind ViewModel.FinishLabel, Mode=OneWay}" />
@@ -219,7 +220,7 @@
                             <DataTemplate x:DataType="vm:ChapterRow">
                                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
                                         Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnChapterClick" Tag="{x:Bind}"
-                                        ToolTipService.ToolTip="Play from here">
+                                        ToolTipService.ToolTip="Play from here" AutomationProperties.Name="{x:Bind AccessibleName}">
                                 <Grid ColumnSpacing="14" Padding="0,7" BorderThickness="0,0,0,1"
                                       BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
                                     <Grid.ColumnDefinitions>
@@ -251,7 +252,7 @@
                             <DataTemplate x:DataType="vm:EpisodeRow">
                                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
                                         Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnEpisodeClick" Tag="{x:Bind}"
-                                        ToolTipService.ToolTip="Play this episode">
+                                        ToolTipService.ToolTip="Play this episode" AutomationProperties.Name="{x:Bind AccessibleName}">
                                 <StackPanel Padding="0,8" Spacing="2" BorderThickness="0,0,0,1"
                                             BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
                                     <TextBlock Text="{x:Bind Date}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

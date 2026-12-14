@@ -71,6 +71,8 @@ public sealed partial class EntryRow : UserControl
             StatusText.Text = $"{TextFormat.ShortDuration(Math.Max(0, total - progress.CurrentTime))} left";
         else
             StatusText.Text = TextFormat.ShortDuration(entry.Duration ?? 0);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Root, Helpers.Accessible.Join(
+            Number > 0 ? NumberText.Text + "." : null, Label, entry.Title, entry.Subtitle, StatusText.Text));
     }
 
     private void OnClick(object sender, RoutedEventArgs e)

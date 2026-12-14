@@ -10,7 +10,7 @@
         </Border>
         <Border x:Name="Art" CornerRadius="{x:Bind Corner, Mode=OneWay}">
             <Border x:Name="Shade" CornerRadius="{x:Bind Corner, Mode=OneWay}" Background="#26000000" Visibility="Collapsed">
-                <Image x:Name="Picture" Stretch="Uniform" />
+                <Image x:Name="Picture" Stretch="Uniform" AutomationProperties.AccessibilityView="Raw" />
             </Border>
         </Border>
     </Grid>

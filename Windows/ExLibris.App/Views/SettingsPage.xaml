@@ -83,13 +83,13 @@
                     <Grid Style="{StaticResource Row}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <TextBlock Text="Skip forward" VerticalAlignment="Center" />
-                        <ComboBox x:Name="SkipForwardChoice" Grid.Column="1" MinWidth="150" SelectionChanged="OnSkipChanged" />
+                        <ComboBox x:Name="SkipForwardChoice" Grid.Column="1" AutomationProperties.Name="Skip forward" MinWidth="150" SelectionChanged="OnSkipChanged" />
                     </Grid>
                     <Rectangle Style="{StaticResource Divider}" />
                     <Grid Style="{StaticResource Row}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <TextBlock Text="Skip back" VerticalAlignment="Center" />
-                        <ComboBox x:Name="SkipBackChoice" Grid.Column="1" MinWidth="150" SelectionChanged="OnSkipChanged" />
+                        <ComboBox x:Name="SkipBackChoice" Grid.Column="1" AutomationProperties.Name="Skip back" MinWidth="150" SelectionChanged="OnSkipChanged" />
                     </Grid>
                     <Rectangle Style="{StaticResource Divider}" />
                     <Grid Style="{StaticResource Row}">
@@ -97,7 +97,7 @@
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Chapter progress in media controls" />
                         </StackPanel>
-                        <ToggleSwitch x:Name="ChapterProgressSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0"
+                        <ToggleSwitch x:Name="ChapterProgressSwitch" Grid.Column="1" AutomationProperties.Name="Chapter progress in media controls" OnContent="" OffContent="" MinWidth="0"
                                       Toggled="OnChapterProgressToggled" />
                     </Grid>
                     <Rectangle Style="{StaticResource Divider}" />
@@ -130,7 +130,7 @@
                                 </Button>
                             </StackPanel>
                         </StackPanel>
-                        <ToggleSwitch x:Name="RewindSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnRewindToggled" />
+                        <ToggleSwitch x:Name="RewindSwitch" Grid.Column="1" AutomationProperties.Name="Rewind after pausing" OnContent="" OffContent="" MinWidth="0" Toggled="OnRewindToggled" />
                     </Grid>
                 </StackPanel>
             </Border>
@@ -155,7 +155,7 @@
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Download on metered connections" />
                         </StackPanel>
-                        <ToggleSwitch x:Name="MeteredSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnMeteredToggled" />
+                        <ToggleSwitch x:Name="MeteredSwitch" Grid.Column="1" AutomationProperties.Name="Download on metered connections" OnContent="" OffContent="" MinWidth="0" Toggled="OnMeteredToggled" />
                     </Grid>
                     <StackPanel x:Name="RemoveAllRow">
                         <Rectangle Style="{StaticResource Divider}" />

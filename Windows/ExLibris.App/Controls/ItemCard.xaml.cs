@@ -1,3 +1,4 @@
+using ExLibris.App.Helpers;
 using ExLibris.App.Services;
 using ExLibris.Core.Api;
 using Microsoft.UI.Xaml;
@@ -58,6 +59,8 @@ public sealed partial class ItemCard : UserControl
         FinishedBadge.Visibility = finished ? Visibility.Visible : Visibility.Collapsed;
         ProgressTrack.Visibility = _progress > 0 ? Visibility.Visible : Visibility.Collapsed;
         UpdateProgressWidth();
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Root, Accessible.Join(TitleText.Text, SubtitleText.Text,
+            finished ? "Finished" : _progress > 0 ? $"{_progress:P0} done" : null));
     }
 
     private void UpdateProgressWidth()

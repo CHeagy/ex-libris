@@ -53,6 +53,7 @@ public sealed partial class SettingsPage : Page
         var ebooks = AppServices.Ebooks;
         var count = downloads.Completed.Count + ebooks.Saved.Count;
         DownloadedButton.Content = count == 1 ? "1 title" : $"{count} titles";
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(DownloadedButton, $"Downloaded titles: {DownloadedButton.Content}");
         StorageText.Text = TextFormat.FileSize(downloads.TotalBytes + ebooks.TotalBytes);
         RemoveAllRow.Visibility = downloads.All.Count + ebooks.Saved.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }

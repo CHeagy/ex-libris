@@ -34,7 +34,8 @@
             <StackPanel>
                 <Button x:Name="AccountButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                         Background="Transparent" BorderThickness="0" Padding="8,6" Margin="4,0,4,8"
-                        ToolTipService.ToolTip="Account">
+                        ToolTipService.ToolTip="Account"
+                        AutomationProperties.Name="{x:Bind helpers:Accessible.Join3('Account', State.Username, State.ServerDisplay), Mode=OneWay}">
                     <Grid ColumnSpacing="10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />

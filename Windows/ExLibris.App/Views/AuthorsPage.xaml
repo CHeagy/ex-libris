@@ -46,7 +46,8 @@
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="api:AuthorSummary">
                             <Button Padding="6" Background="Transparent" BorderThickness="0" VerticalAlignment="Stretch"
-                                    VerticalContentAlignment="Top" Click="OnAuthorClick" Tag="{x:Bind}" ToolTipService.ToolTip="{x:Bind Name}">
+                                    VerticalContentAlignment="Top" Click="OnAuthorClick" Tag="{x:Bind}" ToolTipService.ToolTip="{x:Bind Name}"
+                                    AutomationProperties.Name="{x:Bind helpers:Accessible.Author(Name, NumBooks)}">
                                 <StackPanel Width="130" Spacing="6">
                                     <controls:AuthorPhoto Width="120" Height="120" Margin="0,0,0,2" AuthorId="{x:Bind Id}"
                                                           AuthorName="{x:Bind Name}" HasImage="{x:Bind helpers:Cards.HasText(ImagePath)}" />

@@ -76,6 +76,8 @@ public sealed partial class NowPlayingBar : UserControl
         SkipForwardText.Text = forward.ToString();
         ToolTipService.SetToolTip(SkipBackButton, $"Back {back} seconds");
         ToolTipService.SetToolTip(SkipForwardButton, $"Forward {forward} seconds");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(SkipBackButton, $"Back {back} seconds");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(SkipForwardButton, $"Forward {forward} seconds");
     }
 
     private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)

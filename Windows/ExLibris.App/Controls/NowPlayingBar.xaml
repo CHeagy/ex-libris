@@ -29,7 +29,8 @@
             </Grid.ColumnDefinitions>
 
             <Button Style="{StaticResource BarButton}" Padding="4" HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Left" Click="OnOpenBook" ToolTipService.ToolTip="Open the book">
+                    HorizontalContentAlignment="Left" Click="OnOpenBook" ToolTipService.ToolTip="Open the book"
+                    AutomationProperties.Name="{x:Bind helpers:Accessible.Open(Player.Title), Mode=OneWay}">
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -49,7 +50,7 @@
 
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
-                    <Button Style="{StaticResource BarButton}" Click="OnPreviousChapter" ToolTipService.ToolTip="Previous chapter">
+                    <Button Style="{StaticResource BarButton}" Click="OnPreviousChapter" ToolTipService.ToolTip="Previous chapter" AutomationProperties.Name="Previous chapter">
                         <FontIcon Glyph="&#xE892;" FontSize="16" />
                     </Button>
                     <Button Style="{StaticResource BarButton}" x:Name="SkipBackButton" Click="OnSkipBack">
@@ -72,7 +73,7 @@
                             <FontIcon Glyph="&#xEB9D;" FontSize="16" />
                         </StackPanel>
                     </Button>
-                    <Button Style="{StaticResource BarButton}" Click="OnNextChapter" ToolTipService.ToolTip="Next chapter">
+                    <Button Style="{StaticResource BarButton}" Click="OnNextChapter" ToolTipService.ToolTip="Next chapter" AutomationProperties.Name="Next chapter">
                         <FontIcon Glyph="&#xE893;" FontSize="16" />
                     </Button>
                 </StackPanel>
@@ -94,13 +95,15 @@
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="2">
-                <Button Style="{StaticResource BarButton}" ToolTipService.ToolTip="Speed" MinWidth="52">
+                <Button Style="{StaticResource BarButton}" ToolTipService.ToolTip="Speed" MinWidth="52"
+                        AutomationProperties.Name="{x:Bind helpers:Accessible.Speed(Player.RateText), Mode=OneWay}">
                     <TextBlock Text="{x:Bind Player.RateText, Mode=OneWay}" FontWeight="SemiBold" />
                     <Button.Flyout>
                         <MenuFlyout x:Name="SpeedMenu" Placement="Top" Opening="OnSpeedMenuOpening" />
                     </Button.Flyout>
                 </Button>
-                <Button Style="{StaticResource BarButton}" ToolTipService.ToolTip="Sleep timer">
+                <Button Style="{StaticResource BarButton}" ToolTipService.ToolTip="Sleep timer"
+                        AutomationProperties.Name="{x:Bind helpers:Accessible.SleepTimer(Player.SleepText), Mode=OneWay}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <FontIcon Glyph="&#xE708;" FontSize="16"
                                   Foreground="{x:Bind SleepIconBrush(Player.HasSleepTimer), Mode=OneWay}" />
@@ -132,7 +135,7 @@
                         </Flyout>
                     </FlyoutBase.AttachedFlyout>
                 </Button>
-                <Button x:Name="ChaptersButton" Style="{StaticResource BarButton}" ToolTipService.ToolTip="Chapters and bookmarks">
+                <Button x:Name="ChaptersButton" Style="{StaticResource BarButton}" ToolTipService.ToolTip="Chapters and bookmarks" AutomationProperties.Name="Chapters and bookmarks">
                     <FontIcon Glyph="&#xE8FD;" FontSize="16" />
                     <Button.Flyout>
                         <Flyout x:Name="ChaptersFlyout" Placement="Top" Opening="OnChaptersOpening" Opened="OnChaptersOpened">
@@ -208,7 +211,7 @@
                         </Flyout>
                     </Button.Flyout>
                 </Button>
-                <Button Style="{StaticResource BarButton}" Click="OnStop" ToolTipService.ToolTip="Stop and close the player">
+                <Button Style="{StaticResource BarButton}" Click="OnStop" ToolTipService.ToolTip="Close the player" AutomationProperties.Name="Close the player">
                     <FontIcon Glyph="&#xE711;" FontSize="14" />
                 </Button>
             </StackPanel>

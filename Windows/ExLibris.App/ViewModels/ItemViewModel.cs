@@ -13,14 +13,20 @@ namespace ExLibris.App.ViewModels;
 
 public sealed record DetailLine(string Label, string Value);
 
-public sealed record ChapterRow(int Number, string Title, string Start, string Length, double Seconds);
+public sealed record ChapterRow(int Number, string Title, string Start, string Length, double Seconds)
+{
+    public string AccessibleName => $"Chapter {Number}: {Title}, starts at {Start}, length {Length}";
+}
 
 public sealed record BookmarkRow(Bookmark Bookmark, string Title, string Time)
 {
     public string AccessibleName => $"Bookmark: {Title}, at {Time}";
 }
 
-public sealed record EpisodeRow(string Id, string Date, string Title, string Status, bool Finished);
+public sealed record EpisodeRow(string Id, string Date, string Title, string Status, bool Finished)
+{
+    public string AccessibleName => Helpers.Accessible.Join(Title, Date, Status);
+}
 
 public sealed partial class ItemViewModel : ObservableObject
 {
