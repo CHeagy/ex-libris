@@ -79,6 +79,7 @@ public sealed partial class ShellPage : Page
             _ = Controls.NowPlayingBar.OpenPlayingBookAsync();
             return true;
         });
+        Shortcut(VirtualKey.M, ctrlShift, () => Playing(_ => MiniPlayer.Open()));
         for (var n = 1; n <= 9; n++)
         {
             var position = n;

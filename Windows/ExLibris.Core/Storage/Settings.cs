@@ -86,6 +86,7 @@ public static class SettingKeys
     public const string MayDownload = "mayDownload";
     public const string SelectedLibraryId = "selectedLibraryId";
     public const string RecentlyPlayed = "recentlyPlayed";
+    public const string MiniPlayerPosition = "miniPlayerPosition";
     public const string LibrarySort = "librarySort";
     public const string PlaybackRate = "playbackRate";
     public const string ReaderTheme = "readerTheme";

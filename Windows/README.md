@@ -48,6 +48,10 @@ On Listening Stats, the Left and Right arrow keys (and Home and End) step throug
 The taskbar preview has Back, Play/Pause and Forward buttons while a book is loaded. Right-click the taskbar icon for
 Continue Listening (or just Resume Listening when Windows' recent-items setting is off); `--listen <itemId>` and
 `--resume` do the same from a command line.
+Ctrl+Shift+M (or the button by the player's close button) switches to the mini player: a small window kept above
+other windows (`Services/MiniPlayer.cs`, `Controls/MiniPlayerView.xaml`). It minimizes the main window; Ctrl+Shift+M,
+its Back button or its close button bring the main window back. It remembers where it was moved to. Test switch:
+`--mini` (or `--mini=file.png` to save a picture of it) opens it once something plays.
 
 Only one copy runs per install folder: opening it again brings the running window forward.
 

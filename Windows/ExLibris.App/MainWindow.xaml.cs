@@ -34,6 +34,7 @@ public sealed partial class MainWindow : Window
 
     private async void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
+        MiniPlayer.Shutdown();
         if (_closing || !AppServices.Player.HasItem) return;
         args.Cancel = true;
         _closing = true;
@@ -50,6 +51,11 @@ public sealed partial class MainWindow : Window
         AppWindow.Show();
         Activate();
         SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+    }
+
+    public void Minimize()
+    {
+        if (!_closing && AppWindow.Presenter is OverlappedPresenter presenter) presenter.Minimize();
     }
 
     [DllImport("user32.dll")]
