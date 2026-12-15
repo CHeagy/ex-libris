@@ -49,7 +49,7 @@ echo "Ex Libris $version ($build), commit $commit"
 
 if [ $ios -eq 1 ]; then
     echo "Checking App Store Connect for the newest build…"
-    latest=$(swift scripts/testflight-latest.swift) || stop "couldn't check App Store Connect (see above)"
+    latest=$(swift scripts/testflight.swift latest) || stop "couldn't check App Store Connect (see above)"
     if [ "$build" -le "$latest" ]; then
         stop "build $build isn't higher than $latest, the newest on App Store Connect. Make a new commit, then run this again."
     fi
@@ -63,6 +63,17 @@ platform, version, build = sys.argv[1], sys.argv[2], int(sys.argv[3])
 for entry in json.load(open("site/exlibris/changelog.json")).get(platform, []):
     if entry.get("version") == version and entry.get("build") == build and entry.get("changes"):
         print("<ul>" + "".join(f"<li>{html.escape(c)}</li>" for c in entry["changes"]) + "</ul>")
+        sys.exit(0)
+sys.exit(1)
+EOF
+}
+changes_text() {
+    python3 - "$1" "$version" "$build" <<'EOF'
+import json, sys
+platform, version, build = sys.argv[1], sys.argv[2], int(sys.argv[3])
+for entry in json.load(open("site/exlibris/changelog.json")).get(platform, []):
+    if entry.get("version") == version and entry.get("build") == build and entry.get("changes"):
+        print("\n".join("• " + c for c in entry["changes"]))
         sys.exit(0)
 sys.exit(1)
 EOF
@@ -226,10 +237,15 @@ direct_mac() {
 
 if [ $ios -eq 1 ]; then testflight iOS ExLibris "generic/platform=iOS"; fi
 if [ $mac -eq 1 ]; then direct_mac; fi
+if [ $ios -eq 1 ] && [ $upload -eq 1 ]; then
+    echo "[iOS] Adding build $build to the public beta (App Store Connect usually takes 10–30 minutes to process it)…"
+    swift scripts/testflight.swift public "$build" "$(changes_text ios)" \
+        || stop "[iOS] uploaded, but not added to the public beta; run: swift scripts/testflight.swift public $build"
+fi
 
 if [ $upload -eq 1 ]; then
     if [ $ios -eq 1 ]; then
-        echo "Done. App Store Connect usually takes 10–30 minutes to process the upload before TestFlight offers it."
+        echo "Done. Internal testers have build $build now; public testers get it once Apple approves it (usually within a day)."
     fi
     if [ $mac -eq 1 ] && [ -z "$updates_host" ]; then
         echo "Upload the Mac files to lyfa.in (above); installed copies find the update within a day, or at once with Check for Updates."

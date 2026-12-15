@@ -44,7 +44,7 @@ scripts/release.sh --dry-run   # archive only
 ```
 
 - **Changelog:** add an entry for the version and build to `site/exlibris/changelog.json` (`"mac"` and `"ios"`) and commit it first. It appears at https://lyfa.in/exlibris/changelog.html and becomes the Mac update's notes.
-- **iPhone:** uploaded to TestFlight.
+- **iPhone:** uploaded to TestFlight, then added to the Public beta group with the changelog entry as What to Test, and submitted for beta review. Public testers (https://testflight.apple.com/join/b9SUgkTf) get it once Apple approves it.
 - **Mac:** signed with Developer ID, notarized, and published to `https://lyfa.in/updates/exlibris/mac/` for Sparkle.
 
 Set these in your shell profile:
@@ -64,6 +64,7 @@ Other scripts:
 
 - `scripts/publish-mac.sh <build>` publishes a Mac build that was already made.
 - `scripts/publish-site.sh` publishes the download page from `site/exlibris/`.
+- `swift scripts/testflight.swift public <build>` adds an uploaded iPhone build to the public beta and submits it for review.
 - To test an update, run `open -n --env EXLIBRIS_UPDATE_FEED=<appcast URL> "/Applications/Ex Libris.app"`.
 
 ## Code map
