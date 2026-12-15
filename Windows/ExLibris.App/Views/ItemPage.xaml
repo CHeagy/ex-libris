@@ -14,6 +14,7 @@
 
     <Page.Resources>
         <Style x:Key="SectionHeading" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
+            <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
             <Setter Property="Margin" Value="0,0,0,8" />
         </Style>
     </Page.Resources>
@@ -35,7 +36,7 @@
 
                     <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Top">
                         <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource TitleLargeTextBlockStyle}"
-                                   TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                   TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.HeadingLevel="Level1" />
                         <TextBlock Text="{x:Bind ViewModel.Subtitle, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}"
                                    FontWeight="Normal" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    Visibility="{x:Bind helpers:Show.IfText(ViewModel.Subtitle), Mode=OneWay}" />
@@ -81,14 +82,14 @@
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
                         <StackPanel Margin="0,14,0,0" Spacing="6" Visibility="{x:Bind ViewModel.ShowProgress, Mode=OneWay}">
-                            <ProgressBar Width="320" HorizontalAlignment="Left" Value="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}" />
+                            <ProgressBar Width="320" HorizontalAlignment="Left" Value="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}" AutomationProperties.Name="Listening progress" />
                             <TextBlock Text="{x:Bind ViewModel.ProgressText, Mode=OneWay}" FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,14,0,0"
                                     Visibility="{x:Bind ViewModel.IsFinished, Mode=OneWay}">
-                            <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="#3FB950" />
-                            <TextBlock Text="Finished" Foreground="#3FB950" FontWeight="SemiBold" />
+                            <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                            <TextBlock Text="Finished" Foreground="{ThemeResource SystemFillColorSuccessBrush}" FontWeight="SemiBold" />
                         </StackPanel>
 
                         <controls:WrapPanel Margin="0,14,0,0"
@@ -101,7 +102,7 @@
                                     <Grid>
                                         <FontIcon Glyph="{x:Bind ViewModel.PlayGlyph, Mode=OneWay}" FontSize="14"
                                                   Visibility="{x:Bind helpers:Show.Unless(ViewModel.IsStarting), Mode=OneWay}" />
-                                        <ProgressRing Width="16" Height="16" IsActive="{x:Bind ViewModel.IsStarting, Mode=OneWay}" />
+                                        <ProgressRing Width="16" Height="16" IsActive="{x:Bind ViewModel.IsStarting, Mode=OneWay}" AutomationProperties.Name="Starting" />
                                     </Grid>
                                     <TextBlock Text="{x:Bind ViewModel.PlayLabel, Mode=OneWay}" />
                                 </StackPanel>
@@ -126,7 +127,7 @@
                                     ToolTipService.ToolTip="{x:Bind ViewModel.DownloadToolTip, Mode=OneWay}">
                                 <Grid>
                                     <ProgressBar VerticalAlignment="Bottom" Margin="-6,0,-6,-4" Value="{x:Bind ViewModel.DownloadPercent, Mode=OneWay}"
-                                                 Visibility="{x:Bind helpers:Show.If(ViewModel.IsDownloading), Mode=OneWay}" />
+                                                 Visibility="{x:Bind helpers:Show.If(ViewModel.IsDownloading), Mode=OneWay}" AutomationProperties.Name="Download progress" />
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <FontIcon Glyph="{x:Bind ViewModel.DownloadGlyph, Mode=OneWay}" FontSize="14" />
                                         <TextBlock Text="{x:Bind ViewModel.DownloadLabel, Mode=OneWay}" />
@@ -147,7 +148,7 @@
                                 </StackPanel>
                             </Button>
                             <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsWorking, Mode=OneWay}"
-                                          Visibility="{x:Bind ViewModel.IsWorking, Mode=OneWay}" />
+                                          Visibility="{x:Bind ViewModel.IsWorking, Mode=OneWay}" AutomationProperties.Name="Working" />
                         </controls:WrapPanel>
                         <InfoBar Severity="Error" Title="Download failed" Message="{x:Bind ViewModel.DownloadError, Mode=OneWay}"
                                  IsOpen="{x:Bind ViewModel.HasDownloadError, Mode=OneWay}" IsClosable="False" Margin="0,8,0,0" />
@@ -277,7 +278,7 @@
 
         <ProgressRing VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,20,24,0" Width="20" Height="20"
                       IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                      ToolTipService.ToolTip="Loading the full details" />
+                      ToolTipService.ToolTip="Loading the full details" AutomationProperties.Name="Loading the full details" />
 
         <Grid x:Name="Zoom" Visibility="Collapsed" Background="#F0000000" Tapped="OnZoomBackgroundTapped">
             <ScrollViewer x:Name="ZoomScroller" ZoomMode="Enabled" MinZoomFactor="1" MaxZoomFactor="6"

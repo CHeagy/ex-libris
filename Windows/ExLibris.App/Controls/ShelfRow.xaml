@@ -11,7 +11,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Grid Margin="36,0,30,0">
-            <TextBlock x:Name="LabelText" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
+            <TextBlock x:Name="LabelText" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4">
                 <Button x:Name="BackButton" Click="OnBack" Padding="8,6" Background="Transparent" BorderThickness="0"
                         ToolTipService.ToolTip="Back" AutomationProperties.Name="Scroll back">

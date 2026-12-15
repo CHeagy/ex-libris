@@ -242,6 +242,7 @@ public sealed partial class NowPlayingBar : UserControl
     {
         _justAdded = bookmark;
         BookmarkToastText.Text = $"Bookmarked at {TextFormat.Clock(bookmark.Time)}";
+        Helpers.Accessible.Announce(BookmarkButton, $"Bookmarked at {TextFormat.Spoken(bookmark.Time)}", "bookmark-added");
         ShowFilledBookmark(true);
         if (ChaptersFlyout.IsOpen) ShowBookmarks();
         else if (BookmarkButton.XamlRoot is not null)

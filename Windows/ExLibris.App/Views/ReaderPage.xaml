@@ -64,7 +64,7 @@
                         <Flyout Placement="BottomEdgeAlignedRight">
                             <StackPanel Spacing="14" Width="300">
                                 <TextBlock Text="Page" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                <RadioButtons x:Name="ThemeChoice" MaxColumns="4" SelectionChanged="OnThemeChanged">
+                                <RadioButtons x:Name="ThemeChoice" AutomationProperties.Name="Page colour" MaxColumns="4" SelectionChanged="OnThemeChanged">
                                     <x:String>Auto</x:String>
                                     <x:String>Light</x:String>
                                     <x:String>Sepia</x:String>
@@ -75,7 +75,7 @@
                                     <Button x:Name="SmallerButton" Click="OnSmaller" ToolTipService.ToolTip="Smaller text" AutomationProperties.Name="Smaller text">
                                         <TextBlock Text="A" FontSize="12" />
                                     </Button>
-                                    <TextBlock x:Name="FontSizeText" VerticalAlignment="Center" MinWidth="52" TextAlignment="Center" />
+                                    <TextBlock x:Name="FontSizeText" AutomationProperties.LiveSetting="Polite" VerticalAlignment="Center" MinWidth="52" TextAlignment="Center" />
                                     <Button x:Name="LargerButton" Click="OnLarger" ToolTipService.ToolTip="Larger text" AutomationProperties.Name="Larger text">
                                         <TextBlock Text="A" FontSize="20" />
                                     </Button>
@@ -94,7 +94,7 @@
                           IsTabStop="True">
                 <StackPanel x:Name="PdfPages" Spacing="12" Padding="0,16" HorizontalAlignment="Center" />
             </ScrollViewer>
-            <ProgressRing x:Name="Opening" IsActive="True" Width="48" Height="48" />
+            <ProgressRing x:Name="Opening" IsActive="True" Width="48" Height="48" AutomationProperties.Name="Opening the book" />
             <StackPanel x:Name="ErrorPanel" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"
                         Spacing="8" MaxWidth="440">
                 <FontIcon Glyph="&#xE82D;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />

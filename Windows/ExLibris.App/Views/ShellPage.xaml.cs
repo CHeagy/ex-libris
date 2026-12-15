@@ -47,6 +47,7 @@ public sealed partial class ShellPage : Page
             if (Helpers.TestHooks.Value("--open-item") is { } itemId)
                 _ = OpenItemForTestingAsync(itemId);
             if (ReaderPage.TestFile is { } file) _ = OpenReaderForTestingAsync(file);
+            if (Helpers.TestHooks.Value("--tab-walk") is { } walk) _ = Helpers.TabWalk.RunAsync(XamlRoot, walk);
         };
         Unloaded += (_, _) =>
         {

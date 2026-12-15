@@ -10,8 +10,6 @@ namespace ExLibris.App.Controls;
 
 public sealed partial class EntryRow : UserControl
 {
-    private static readonly Brush FinishedBrush = new SolidColorBrush(ColorHelper.FromArgb(255, 0x3F, 0xB9, 0x50));
-
     public EntryRow()
     {
         InitializeComponent();
@@ -90,12 +88,11 @@ public sealed partial class EntryRow : UserControl
         ToolTipService.SetToolTip(Root, entry.Title);
 
         var progress = AppServices.State.Progress(entry.LibraryItemId, entry.EpisodeId);
-        StatusText.ClearValue(TextBlock.ForegroundProperty);
-        if (progress?.IsFinished == true)
-        {
+        var finished = progress?.IsFinished == true;
+        FinishedText.Visibility = finished ? Visibility.Visible : Visibility.Collapsed;
+        StatusText.Visibility = finished ? Visibility.Collapsed : Visibility.Visible;
+        if (finished)
             StatusText.Text = "Finished";
-            StatusText.Foreground = FinishedBrush;
-        }
         else if (progress is { CurrentTime: > 0 } && entry.Duration is { } total)
             StatusText.Text = $"{TextFormat.ShortDuration(Math.Max(0, total - progress.CurrentTime))} left";
         else

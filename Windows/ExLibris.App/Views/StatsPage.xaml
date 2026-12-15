@@ -23,7 +23,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="Listening Stats" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock Text="Listening Stats" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
             <ProgressRing Grid.Column="1" Width="20" Height="20" IsActive="True"
                           Visibility="{x:Bind helpers:Show.If(ViewModel.IsLoading), Mode=OneWay}"
                           AutomationProperties.Name="Loading" />
@@ -74,13 +74,13 @@
                 </ItemsRepeater>
 
                 <StackPanel Spacing="8">
-                    <TextBlock Text="Last 30 Days" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock Text="Last 30 Days" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
                     <controls:DailyChart Height="240" Days="{x:Bind ViewModel.Days, Mode=OneWay}"
                                          AutomationProperties.Name="Listening in the last 30 days" />
                 </StackPanel>
 
                 <StackPanel Spacing="8" Visibility="{x:Bind helpers:Show.If(ViewModel.HasBooks), Mode=OneWay}">
-                    <TextBlock Text="Most Listened" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock Text="Most Listened" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
                     <ItemsRepeater ItemsSource="{x:Bind ViewModel.Books}">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="2" />

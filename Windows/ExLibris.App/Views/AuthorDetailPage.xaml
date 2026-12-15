@@ -24,7 +24,7 @@
                                           HasImage="{x:Bind ViewModel.HasImage, Mode=OneWay}" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" MaxWidth="760" HorizontalAlignment="Left">
                         <TextBlock Text="{x:Bind ViewModel.Name, Mode=OneWay}" Style="{StaticResource TitleLargeTextBlockStyle}"
-                                   TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" />
+                                   TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" AutomationProperties.HeadingLevel="Level1" />
                         <TextBlock Text="{x:Bind ViewModel.Meta, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <TextBlock x:Name="DescriptionText" Text="{x:Bind ViewModel.Description, Mode=OneWay}" Margin="0,6,0,0"
                                    TextWrapping="Wrap" MaxLines="4" TextTrimming="WordEllipsis" IsTextSelectionEnabled="True"
@@ -45,7 +45,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <ProgressRing IsActive="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" Visibility="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" />
+        <ProgressRing IsActive="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" Visibility="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" AutomationProperties.Name="Loading" />
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="420"
                     Visibility="{x:Bind ViewModel.ShowError, Mode=OneWay}">
             <FontIcon Glyph="&#xE783;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />

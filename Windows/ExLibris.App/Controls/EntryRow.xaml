@@ -25,6 +25,8 @@
                     <TextBlock x:Name="SubtitleText" FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="360"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <TextBlock x:Name="StatusText" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Name="FinishedText" Text="Finished" FontSize="12" Visibility="Collapsed"
+                               Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
                 </StackPanel>
             </StackPanel>
             <FontIcon Grid.Column="3" Glyph="&#xE76C;" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />

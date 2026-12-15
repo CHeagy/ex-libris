@@ -39,7 +39,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{x:Bind ViewModel.Title}" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center" />
+            <TextBlock Text="{x:Bind ViewModel.Title}" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1" />
             <controls:LibraryPicker Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" />
             <AutoSuggestBox x:Name="SearchBox" Grid.Column="2" Width="260" VerticalAlignment="Center" QueryIcon="Find"
                             PlaceholderText="{x:Bind ViewModel.SearchPrompt}" AutomationProperties.Name="Search"
@@ -55,14 +55,14 @@
                 <InfoBar Severity="Warning" IsClosable="False" Margin="6,0,6,12" Title="You're offline"
                          IsOpen="{x:Bind helpers:Show.Not(State.IsOnline), Mode=OneWay}" />
                 <TextBlock Text="Collections" Style="{StaticResource SubtitleTextBlockStyle}" Margin="6,8,0,10"
-                           Visibility="{x:Bind ViewModel.ShowHeadings, Mode=OneWay}" />
+                           Visibility="{x:Bind ViewModel.ShowHeadings, Mode=OneWay}" AutomationProperties.HeadingLevel="Level2" />
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Collections}" ItemTemplate="{StaticResource ListCardTemplate}">
                     <ItemsRepeater.Layout>
                         <UniformGridLayout MinItemWidth="162" MinItemHeight="236" MinColumnSpacing="4" MinRowSpacing="8" />
                     </ItemsRepeater.Layout>
                 </ItemsRepeater>
                 <TextBlock Text="Playlists" Style="{StaticResource SubtitleTextBlockStyle}" Margin="6,8,0,10"
-                           Visibility="{x:Bind ViewModel.ShowHeadings, Mode=OneWay}" />
+                           Visibility="{x:Bind ViewModel.ShowHeadings, Mode=OneWay}" AutomationProperties.HeadingLevel="Level2" />
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Playlists}" ItemTemplate="{StaticResource ListCardTemplate}">
                     <ItemsRepeater.Layout>
                         <UniformGridLayout MinItemWidth="162" MinItemHeight="236" MinColumnSpacing="4" MinRowSpacing="8" />
@@ -71,7 +71,7 @@
             </StackPanel>
         </ScrollViewer>
         <ProgressRing Grid.Row="1" IsActive="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}"
-                      Visibility="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" />
+                      Visibility="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" AutomationProperties.Name="Loading lists" />
         <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="420"
                     Visibility="{x:Bind ViewModel.ShowEmpty, Mode=OneWay}">
             <FontIcon Glyph="&#xE8FD;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
