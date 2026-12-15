@@ -4,10 +4,11 @@ using ExLibris.Core.Downloads;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
 
 namespace ExLibris.App.Services;
 
-public sealed record MenuTarget(LibraryItem Item, string? EpisodeId = null);
+public sealed record MenuTarget(LibraryItem Item, string? EpisodeId = null, ListRowActions? Row = null);
 
 public static class ItemMenu
 {
@@ -80,6 +81,10 @@ public static class ItemMenu
             if (item.Media.Metadata.Series.Count > 0 || !string.IsNullOrEmpty(item.Media.Metadata.SeriesName))
                 items.Add(Item("View Series", "", () => _ = ViewSeriesAsync(item, anchor)));
         }
+        if (AppServices.Lists.PlaylistRef(item, episodeId) is { } playlistItem)
+            items.Add(PlaylistMenu(playlistItem, anchor));
+        if (AppServices.Lists.CanAddToCollection(item))
+            items.Add(CollectionMenu(id, anchor));
         Separate(items);
 
         if (hasAudio && State.MayDownload && (item.Media.HasAudio || isPodcast || downloads.Record(id, episodeId) is not null))
@@ -117,12 +122,82 @@ public static class ItemMenu
                 items.Add(Item("Reset Progress…", "", () => _ = ConfirmResetAsync(item, episodeId, anchor)));
         }
 
+        if (target.Row is { } row)
+        {
+            Separate(items);
+            if (row.MoveUp is { } up) items.Add(Item("Move Up", "\uE74A", up, "Alt+Up"));
+            if (row.MoveDown is { } down) items.Add(Item("Move Down", "\uE74B", down, "Alt+Down"));
+            items.Add(Item(row.RemoveLabel, "\uE738", row.Remove, "Delete"));
+        }
+
         while (items.Count > 0 && items[^1] is MenuFlyoutSeparator) items.RemoveAt(items.Count - 1);
     }
 
-    private static MenuFlyoutItem Item(string text, string glyph, Action action)
+    private static MenuFlyoutSubItem PlaylistMenu(PlaylistItemRef target, FrameworkElement anchor)
+    {
+        var lists = AppServices.Lists;
+        var menu = new MenuFlyoutSubItem { Text = "Add to Playlist", Icon = new FontIcon { Glyph = "\uE90B" } };
+        void Fill()
+        {
+            menu.Items.Clear();
+            if (!lists.IsReady) menu.Items.Add(new MenuFlyoutItem { Text = "Loading…", IsEnabled = false });
+            else
+                foreach (var playlist in lists.Playlists)
+                    menu.Items.Add(Toggle(playlist.Name, playlist.Contains(target), () => _ = lists.TogglePlaylistAsync(playlist, target)));
+            Separate(menu.Items);
+            menu.Items.Add(Item("New Playlist…", "\uE710", () => _ = ListDialogs.NewPlaylistAsync(anchor.XamlRoot, target)));
+        }
+        Fill();
+        if (!lists.IsReady) _ = RefillAsync(Fill);
+        return menu;
+    }
+
+    private static MenuFlyoutSubItem CollectionMenu(string bookId, FrameworkElement anchor)
+    {
+        var lists = AppServices.Lists;
+        var menu = new MenuFlyoutSubItem { Text = "Add to Collection", Icon = new FontIcon { Glyph = "\uE8F1" } };
+        void Fill()
+        {
+            menu.Items.Clear();
+            if (!lists.IsReady) menu.Items.Add(new MenuFlyoutItem { Text = "Loading…", IsEnabled = false });
+            else
+                foreach (var collection in lists.Collections)
+                    menu.Items.Add(Toggle(collection.Name, collection.Contains(bookId), () => _ = lists.ToggleCollectionAsync(collection, bookId)));
+            Separate(menu.Items);
+            menu.Items.Add(Item("New Collection…", "\uE710", () => _ = ListDialogs.NewCollectionAsync(anchor.XamlRoot, bookId)));
+        }
+        Fill();
+        if (!lists.IsReady) _ = RefillAsync(Fill);
+        return menu;
+    }
+
+    private static async Task RefillAsync(Action fill)
+    {
+        await AppServices.Lists.EnsureLoadedAsync();
+        fill();
+    }
+
+    private static ToggleMenuFlyoutItem Toggle(string text, bool on, Action action)
+    {
+        var item = new ToggleMenuFlyoutItem { Text = text, IsChecked = on };
+        item.Click += (_, _) => action();
+        return item;
+    }
+
+    public static void Show(FrameworkElement anchor, MenuTarget target, ContextRequestedEventArgs e)
+    {
+        var menu = new MenuFlyout();
+        Fill(menu.Items, target, anchor);
+        if (menu.Items.Count == 0) return;
+        e.Handled = true;
+        if (e.TryGetPosition(anchor, out var point)) menu.ShowAt(anchor, new FlyoutShowOptions { Position = point });
+        else menu.ShowAt(anchor);
+    }
+
+    private static MenuFlyoutItem Item(string text, string glyph, Action action, string? keys = null)
     {
         var item = new MenuFlyoutItem { Text = text, Icon = new FontIcon { Glyph = glyph } };
+        if (keys is not null) item.KeyboardAcceleratorTextOverride = keys;
         item.Click += (_, _) => action();
         return item;
     }

@@ -252,6 +252,7 @@
                             <DataTemplate x:DataType="vm:EpisodeRow">
                                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
                                         Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnEpisodeClick" Tag="{x:Bind}"
+                                        ContextRequested="OnEpisodeContextRequested"
                                         ToolTipService.ToolTip="Play this episode" AutomationProperties.Name="{x:Bind AccessibleName}">
                                 <StackPanel Padding="0,8" Spacing="2" BorderThickness="0,0,0,1"
                                             BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">

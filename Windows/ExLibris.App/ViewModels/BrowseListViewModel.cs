@@ -174,7 +174,10 @@ public sealed partial class ListsViewModel : BrowseListViewModel<ListCard>
     protected override LiveTargets ReloadOn => LiveTargets.Lists;
     public override string SearchPrompt => "Search collections and playlists";
     protected override string EmptyTitleText => "No lists";
-    protected override string EmptyMessageText => "";
+    protected override string EmptyMessageText =>
+        State.SelectedLibrary?.IsPodcastLibrary == true ? "Right-click an episode and choose Add to Playlist."
+        : State.MayUpdate ? "Right-click a book and choose Add to Playlist or Add to Collection."
+        : "Right-click a book and choose Add to Playlist.";
     protected override string NameOf(ListCard item) => item.Name;
 
     protected override async Task<List<ListCard>> FetchAsync(string libraryId)

@@ -24,6 +24,8 @@ public sealed partial class ListDetailPage : Page
         base.OnNavigatedTo(e);
         if (e.Parameter is not ListTarget target) return;
         ViewModel = new ListDetailViewModel(target);
+        ViewModel.Moved += FocusRowSoon;
+        ViewModel.Gone += GoBack;
         Bindings.Update();
         _ = ViewModel.LoadAsync();
     }
@@ -32,6 +34,44 @@ public sealed partial class ListDetailPage : Page
     {
         args.Handled = true;
         ViewModel.LoadCommand.Execute(null);
+    }
+
+    private void OnDragItemsCompleted(ListViewBase sender, DragItemsCompletedEventArgs args)
+    {
+        if (args.DropResult == Windows.ApplicationModel.DataTransfer.DataPackageOperation.Move) _ = ViewModel.OrderChangedAsync();
+    }
+
+    private void FocusRowSoon(int index) => DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+    {
+        RowList.UpdateLayout();
+        if (RowList.ContainerFromIndex(index) is ListViewItem { ContentTemplateRoot: Grid grid }
+            && grid.Children.OfType<Controls.EntryRow>().FirstOrDefault() is { } row) row.FocusRow();
+    });
+
+    private void GoBack()
+    {
+        if (Frame.CanGoBack) Frame.GoBack();
+        else Navigation.ShowSection("lists");
+    }
+
+    private async void OnEditClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.IsPlaylist)
+        {
+            if (await ListDialogs.AskNameAsync(XamlRoot, "Rename Playlist", null, ViewModel.Name, "Rename") is { } name)
+                await ViewModel.RenameAsync(name);
+        }
+        else if (await ListDialogs.EditCollectionAsync(XamlRoot, ViewModel.Name, ViewModel.RawDescription) is { } details)
+            await ViewModel.UpdateDetailsAsync(details.Name, details.Description);
+    }
+
+    private async void OnDeleteClick(object sender, RoutedEventArgs e)
+    {
+        var (title, message, action) = ViewModel.IsPlaylist
+            ? ($"Delete “{ViewModel.Name}”?", "The items stay in your library.", "Delete Playlist")
+            : ($"Delete “{ViewModel.Name}”?", "This deletes the collection for everyone. The books stay in your library.", "Delete Collection");
+        if (!await ListDialogs.ConfirmAsync(XamlRoot, title, message, action)) return;
+        if (await ViewModel.DeleteAsync()) GoBack();
     }
 
     private void OnDescriptionSizeChanged(object sender, SizeChangedEventArgs e) => UpdateMore();
