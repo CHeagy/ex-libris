@@ -54,7 +54,8 @@ public sealed partial class ItemViewModel : ObservableObject
     [ObservableProperty] public partial string Narrators { get; private set; } = "";
     [ObservableProperty] public partial string Meta { get; private set; } = "";
     [ObservableProperty] public partial string Description { get; private set; } = "";
-    [ObservableProperty] public partial bool IsPodcast { get; private set; }
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(CanEdit))]
+    public partial bool IsPodcast { get; private set; }
 
     [ObservableProperty] public partial bool IsFinished { get; private set; }
     [ObservableProperty] public partial double ProgressPercent { get; private set; }
@@ -71,6 +72,7 @@ public sealed partial class ItemViewModel : ObservableObject
     public ObservableCollection<DetailLine> Details { get; } = [];
 
     public bool HasError => Error is not null;
+    public bool CanEdit => !IsPodcast && State.MayUpdate;
     public bool HasActionError => ActionError is not null;
     public string FinishLabel => IsFinished ? "Mark as Not Finished" : "Mark as Finished";
     public string ChaptersHeading => Chapters.Count == 0 ? "" : $"Chapters ({Chapters.Count})";

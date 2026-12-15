@@ -101,6 +101,8 @@ public sealed partial class ItemPage : Page
         MoreButton.Content = _expanded ? "Less" : "More";
     }
 
+    private void OnEditClick(object sender, RoutedEventArgs e) => Navigation.EditItem(ViewModel.Item);
+
     private async void OnCoverClick(object sender, RoutedEventArgs e)
     {
         var id = ViewModel.ItemId;

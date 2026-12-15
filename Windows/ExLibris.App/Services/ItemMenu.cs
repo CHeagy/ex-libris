@@ -85,6 +85,8 @@ public static class ItemMenu
             items.Add(PlaylistMenu(playlistItem, anchor));
         if (AppServices.Lists.CanAddToCollection(item))
             items.Add(CollectionMenu(id, anchor));
+        if (!isPodcast && State.MayUpdate)
+            items.Add(Item("Edit Details…", "\uE70F", () => Navigation.EditItem(item)));
         Separate(items);
 
         if (hasAudio && State.MayDownload && (item.Media.HasAudio || isPodcast || downloads.Record(id, episodeId) is not null))
