@@ -21,6 +21,7 @@ public sealed partial class MainWindow : Window
         }
 
         Preferences.ApplyAppearance(this);
+        Taskbar.Attach(this);
         AppWindow.Closing += OnClosing;
         ShowCurrentPage();
         AppServices.State.PropertyChanged += (_, e) =>

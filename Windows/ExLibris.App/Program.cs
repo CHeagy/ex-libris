@@ -37,7 +37,8 @@ public static class Program
         }
         if (running.IsCurrent)
         {
-            running.Activated += (_, _) => App.BringToFront();
+            running.Activated += (_, e) =>
+                App.OpenedAgain((e.Data as Windows.ApplicationModel.Activation.ILaunchActivatedEventArgs)?.Arguments);
             return false;
         }
         AllowSetForegroundWindow(running.ProcessId);
