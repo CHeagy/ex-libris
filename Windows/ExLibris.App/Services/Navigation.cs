@@ -19,6 +19,8 @@ public static class Navigation
 
     public static void OpenReader(LibraryItem item) => PageRequested?.Invoke(typeof(ReaderPage), item);
 
+    public static void EditItem(LibraryItem item) => PageRequested?.Invoke(typeof(EditItemPage), item);
+
     public static void OpenSeries(string id, string libraryId, string name) =>
         PageRequested?.Invoke(typeof(SeriesDetailPage), new SeriesTarget(id, libraryId, name));
 

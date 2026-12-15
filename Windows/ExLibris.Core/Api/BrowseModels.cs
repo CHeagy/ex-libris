@@ -51,7 +51,13 @@ public sealed class Playlist
     public List<PlaylistEntry> Items { get; init; } = [];
 
     public double TotalDuration => Items.Sum(e => e.Duration ?? 0);
+
+    public bool Contains(PlaylistItemRef item) => Items.Any(e => e.Ref == item);
 }
+
+public sealed record PlaylistItemRef(
+    string LibraryItemId,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? EpisodeId = null);
 
 public sealed class PlaylistEntry
 {
@@ -61,6 +67,7 @@ public sealed class PlaylistEntry
     public PodcastEpisode? Episode { get; init; }
 
     public string Key => MediaProgress.KeyFor(LibraryItemId, EpisodeId);
+    public PlaylistItemRef Ref => new(LibraryItemId, EpisodeId);
     public string Title => Episode?.DisplayTitle ?? LibraryItem?.Title ?? "Untitled";
     public string? Subtitle => Episode is null ? LibraryItem?.Author : LibraryItem?.Media.Metadata.Title;
     public double? Duration => Episode?.TotalDuration ?? LibraryItem?.Media.Duration;
@@ -84,6 +91,8 @@ public sealed class BookCollection
     public List<LibraryItem> Books { get; init; } = [];
 
     public double TotalDuration => Books.Sum(b => b.Media.Duration ?? 0);
+
+    public bool Contains(string bookId) => Books.Any(b => b.Id == bookId);
 }
 
 public sealed class CollectionsPage

@@ -23,6 +23,7 @@ public sealed partial class ShellPage : Page
         ["authors"] = typeof(AuthorsPage),
         ["lists"] = typeof(ListsPage),
         ["downloads"] = typeof(DownloadsPage),
+        ["stats"] = typeof(StatsPage),
         ["settings"] = typeof(SettingsPage),
         ["admin"] = typeof(AdminPage),
     };
@@ -205,6 +206,8 @@ public sealed partial class ShellPage : Page
     }
 
     private void OnSignOut(object sender, RoutedEventArgs e) => _ = AccountActions.SignOutAsync(XamlRoot);
+
+    private void OnListeningStats(object sender, RoutedEventArgs e) => Go("stats");
 
     private void OnChangePassword(object sender, RoutedEventArgs e) => _ = AccountActions.ChangePasswordAsync(XamlRoot);
 

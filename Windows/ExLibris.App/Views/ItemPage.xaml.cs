@@ -101,6 +101,8 @@ public sealed partial class ItemPage : Page
         MoreButton.Content = _expanded ? "Less" : "More";
     }
 
+    private void OnEditClick(object sender, RoutedEventArgs e) => Navigation.EditItem(ViewModel.Item);
+
     private async void OnCoverClick(object sender, RoutedEventArgs e)
     {
         var id = ViewModel.ItemId;
@@ -171,6 +173,12 @@ public sealed partial class ItemPage : Page
     private void OnEpisodeClick(object sender, RoutedEventArgs e)
     {
         if (Clicked.Item<EpisodeRow>(sender) is { } row) _ = ViewModel?.PlayEpisodeAsync(row.Id);
+    }
+
+    private void OnEpisodeContextRequested(UIElement sender, ContextRequestedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: EpisodeRow row } element && ViewModel?.Item is { } item)
+            ItemMenu.Show(element, new MenuTarget(item, row.Id), e);
     }
 
     private void OnDownloadClick(object sender, RoutedEventArgs e)

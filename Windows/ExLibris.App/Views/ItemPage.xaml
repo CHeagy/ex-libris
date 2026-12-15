@@ -139,6 +139,13 @@
                                     <TextBlock Text="{x:Bind ViewModel.FinishLabel, Mode=OneWay}" />
                                 </StackPanel>
                             </Button>
+                            <Button Click="OnEditClick" Visibility="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+                                    AutomationProperties.Name="Edit details" ToolTipService.ToolTip="Edit this book's details on the server">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                                    <TextBlock Text="Edit" />
+                                </StackPanel>
+                            </Button>
                             <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsWorking, Mode=OneWay}"
                                           Visibility="{x:Bind ViewModel.IsWorking, Mode=OneWay}" />
                         </controls:WrapPanel>
@@ -252,6 +259,7 @@
                             <DataTemplate x:DataType="vm:EpisodeRow">
                                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
                                         Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnEpisodeClick" Tag="{x:Bind}"
+                                        ContextRequested="OnEpisodeContextRequested"
                                         ToolTipService.ToolTip="Play this episode" AutomationProperties.Name="{x:Bind AccessibleName}">
                                 <StackPanel Padding="0,8" Spacing="2" BorderThickness="0,0,0,1"
                                             BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">

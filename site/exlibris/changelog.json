@@ -71,6 +71,31 @@
     ],
     "windows": [
         {
+            "version": "0.8.0",
+            "date": "2026-12-15",
+            "changes": [
+                "Listening stats, from the sidebar or the account menu: time listened today, in the last 7 days and in total, your streak, a chart of the last 30 days, and your most-listened books.",
+                "Point at a day on the chart, or use the arrow keys, to see how long you listened that day."
+            ]
+        },
+        {
+            "version": "0.7.0",
+            "date": "2026-12-14",
+            "changes": [
+                "Edit a book's details: click Edit on its page, or right-click it and choose Edit Details. Change the title, authors, narrators, series, genres, tags, description and more, then save with Ctrl+S.",
+                "Match a book with Audible or another source your server offers to fill in its details, and change its cover."
+            ]
+        },
+        {
+            "version": "0.6.0",
+            "date": "2026-12-14",
+            "changes": [
+                "Playlists and collections: right-click a book (or a podcast episode) to add it to a playlist or collection, or start a new one.",
+                "Rename or delete a playlist, and edit a collection's name and description or delete it, from its page.",
+                "Reorder a playlist or collection by dragging the handle beside each book, or with Alt+Up and Alt+Down. Right-click a book there, or press Delete, to remove it."
+            ]
+        },
+        {
             "version": "0.5.2",
             "date": "2026-12-14",
             "changes": [
