@@ -15,7 +15,6 @@ using Windows.Storage.Streams;
 
 namespace ExLibris.App.Services;
 
-/// <summary>What's loaded in the player.</summary>
 public sealed class NowPlaying
 {
     public required string ItemId { get; init; }
@@ -25,29 +24,19 @@ public sealed class NowPlaying
     public required double Duration { get; init; }
     public required IReadOnlyList<Chapter> Chapters { get; init; }
     public required List<PlayableTrack> Tracks { get; set; }
-    /// <summary>Playing from a download rather than streaming.</summary>
     public bool IsLocal { get; set; }
 }
 
-/// <summary>Pause after a while, or at the end of the chapter.</summary>
 public sealed record SleepTimer(DateTime? Until, double? ChapterEnd);
 
-/// <summary>
-/// Plays books and episodes through Windows' MediaPlayer, streamed from the server. It keeps the
-/// Windows media controls (media keys, the volume flyout, the lock screen) current and syncs your
-/// place and listening time to the server, keeping them on this PC while the server can't be
-/// reached. The Windows counterpart of ExLibris/Player/PlayerManager.swift. Used from the UI thread.
-/// </summary>
 public sealed partial class Player : ObservableObject
 {
     public static readonly double[] Rates = [0.75, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0];
     public static double SkipForwardSeconds => Preferences.SkipForward;
     public static double SkipBackSeconds => Preferences.SkipBackward;
 
-    /// <summary>Debug aid: "--mute" plays silently.</summary>
-    private static readonly bool Muted = Environment.GetCommandLineArgs().Contains("--mute");
-    /// <summary>Debug aid: "--no-progress" never sends a position, so trying the player doesn't move your place.</summary>
-    private static readonly bool NoProgress = Environment.GetCommandLineArgs().Contains("--no-progress");
+    private static readonly bool Muted = Helpers.TestHooks.Has("--mute");
+    private static readonly bool NoProgress = Helpers.TestHooks.Has("--no-progress");
 
     private readonly AbsClient _api;
     private readonly AppState _state;
@@ -58,16 +47,12 @@ public sealed partial class Player : ObservableObject
     private readonly SystemMediaTransportControls _smtc;
     private readonly DispatcherQueueTimer _timer;
 
-    /// <summary>The server's playback session, which progress is sent to.</summary>
     private Core.Api.PlaybackSession? _session;
 
-    /// <summary>The server's listening session in use, so the live connection can tell this PC's own syncs apart.</summary>
     public string? ServerSessionId => _session?.Id;
     private int _trackIndex;
     private MediaSource? _source;
-    /// <summary>A file is opening: its position doesn't mean anything yet.</summary>
     private bool _trackLoading;
-    /// <summary>Where to go in the file once it has opened.</summary>
     private double _pendingOffset;
     private int _loadGeneration;
     private DateTime _seekedAt;
@@ -75,15 +60,11 @@ public sealed partial class Player : ObservableObject
     private DateTime _lastSync = DateTime.UtcNow;
     private DateTime _lastTimeline;
     private double _listenedSinceSync;
-    /// <summary>You moved within the book (skip, scrub, chapter) and the server hasn't heard yet.</summary>
     private bool _movedSinceSync;
     private bool _isSyncing;
-    /// <summary>A sync asked for while one was being sent (a pause during the 15-second save, say).</summary>
     private bool _syncAgain;
     private int _recoveryAttempts;
-    /// <summary>When playback last stopped, for backing up a little on resume.</summary>
     private DateTime? _pausedAt;
-    /// <summary>When this PC last played or moved the loaded book (ms since 1970). Newer progress came from elsewhere.</summary>
     private double _lastActivity;
     private RandomAccessStreamReference? _thumbnail;
     private bool _attaching;
@@ -103,8 +84,6 @@ public sealed partial class Player : ObservableObject
         _player.AudioCategory = MediaPlayerAudioCategory.Media;
         _player.AutoPlay = false;
         _player.IsMuted = Muted;
-        // The media controls are driven by hand, so they show the whole book (or chapter) rather
-        // than whichever file of it is open, and Next/Previous move between chapters.
         _player.CommandManager.IsEnabled = false;
         _player.MediaOpened += (_, _) => AppServices.OnUI(OnMediaOpened);
         _player.MediaEnded += (_, _) => AppServices.OnUI(OnMediaEnded);
@@ -129,10 +108,7 @@ public sealed partial class Player : ObservableObject
         downloads.Changed += DownloadsChanged;
     }
 
-    /// <summary>Raised when something starts or stops, so pages can update their Play buttons.</summary>
     public event Action? SessionChanged;
-
-    // ---- State for the screen ----
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasItem), nameof(ItemId), nameof(IsPlayingDownload), nameof(Title), nameof(Author), nameof(Chapters), nameof(Subtitle), nameof(BookLeftText))]
@@ -159,7 +135,6 @@ public sealed partial class Player : ObservableObject
     public int? ChapterIndex => Timeline.ChapterIndex(Chapters, CurrentTime);
     public Chapter? CurrentChapter => ChapterIndex is { } i ? Chapters[i] : null;
 
-    /// <summary>The scrubber covers the current chapter when there are chapters, otherwise the whole book.</summary>
     private Chapter? SpanChapter => Chapters.Count > 1 && CurrentChapter is { } c && c.End > c.Start ? c : null;
     public double SpanStart => SpanChapter?.Start ?? 0;
     public double SpanLength => SpanChapter?.Length ?? Current?.Duration ?? 0;
@@ -167,16 +142,13 @@ public sealed partial class Player : ObservableObject
     public string ElapsedText => TextFormat.Clock(SpanPosition);
     public string RemainingText => "-" + TextFormat.Clock(Math.Max(0, SpanLength - SpanPosition));
 
-    /// <summary>"Chapter 3: The Ball" or, with no chapters, the author.</summary>
     public string Subtitle => CurrentChapter is { } c && Chapters.Count > 1 ? ChapterName(c.Title, ChapterIndex!.Value) : Author;
 
-    /// <summary>A chapter's title, or "Chapter 37" when it has none or is just a number.</summary>
     public static string ChapterName(string title, int index) =>
         string.IsNullOrWhiteSpace(title) ? $"Chapter {index + 1}"
         : title.Trim().All(char.IsDigit) ? $"Chapter {title.Trim()}"
         : title;
 
-    /// <summary>"10h 12m left in the book"</summary>
     public string BookLeftText => Current is { } item
         ? TextFormat.ShortDuration(Math.Max(0, item.Duration - CurrentTime)) + " left in the book"
         : "";
@@ -204,9 +176,6 @@ public sealed partial class Player : ObservableObject
 
     private static double NowMillis => LocalProgressStore.NowMillis;
 
-    // ---- Starting and stopping ----
-
-    /// <summary>Starts (or resumes) a book, or an episode when <paramref name="episodeId"/> is given.</summary>
     public async Task PlayAsync(string itemId, string? episodeId = null, double? startAt = null)
     {
         if (IsCurrent(itemId, episodeId))
@@ -221,7 +190,6 @@ public sealed partial class Player : ObservableObject
         IsLoading = true;
         ErrorMessage = null;
 
-        // Downloaded: play from this PC, so it works with no connection.
         if (_downloads.Record(itemId, episodeId) is { IsComplete: true } record)
         {
             IsLoading = false;
@@ -270,7 +238,7 @@ public sealed partial class Player : ObservableObject
             Log.Error("Couldn't start playback", e);
             ErrorMessage = _api.Connectivity.IsOnline
                 ? $"Couldn't start playing. {e.Message}"
-                : "The server can't be reached, and this isn't downloaded. Downloaded books play without a connection.";
+                : "The server can't be reached, and this isn't downloaded.";
         }
         finally
         {
@@ -301,10 +269,6 @@ public sealed partial class Player : ObservableObject
         SessionChanged?.Invoke();
     }
 
-    /// <summary>
-    /// Backs up after a long break (an hour or more since your place was last saved) so you don't
-    /// lose the thread.
-    /// </summary>
     private double Rewound(double position, string itemId, string? episodeId)
     {
         if (position <= 0 || !Preferences.RewindOnResume) return position;
@@ -315,10 +279,6 @@ public sealed partial class Player : ObservableObject
         return Math.Max(0, position - back);
     }
 
-    /// <summary>
-    /// Clears the player and saves your place. The server call runs in the background, so switching
-    /// books never waits on a slow connection, unless <paramref name="wait"/> (closing the app).
-    /// </summary>
     public async Task StopAsync(bool markFinished = false, bool wait = false)
     {
         if (Current is not { } item) return;
@@ -329,8 +289,6 @@ public sealed partial class Player : ObservableObject
         _source = null;
         var time = markFinished ? item.Duration : CurrentTime;
         var listened = _listenedSinceSync;
-        // Only a PC that played or moved has a position worth saving. Otherwise closing would
-        // overwrite newer progress from another device with this one's stale spot.
         var changed = markFinished || listened >= 1 || _movedSinceSync;
         var session = _session;
         _session = null;
@@ -365,8 +323,6 @@ public sealed partial class Player : ObservableObject
             _state.UpdateLocalProgress(item.ItemId, item.EpisodeId, time, item.Duration, markFinished);
             _store.Record(item.ItemId, item.EpisodeId, time, item.Duration, pending: true, addListening: listened);
 
-            // A sync already on its way (the pause just before stopping, say) is sending some of this
-            // listening. Wait for it, so the close only carries what it didn't send.
             for (var waits = 0; _isSyncing && waits < 150; waits++) await Task.Delay(100);
             var unsent = _store.Entry(item.ItemId, item.EpisodeId)?.UnsentListening ?? 0;
             var saved = false;
@@ -405,7 +361,6 @@ public sealed partial class Player : ObservableObject
         catch (Exception e) { Log.Info($"Couldn't close session: {e.Message}"); }
     }
 
-    /// <summary>On sign-out: stop without saving anything (the account is gone).</summary>
     public void Forget()
     {
         if (Current is null) return;
@@ -414,8 +369,6 @@ public sealed partial class Player : ObservableObject
         _movedSinceSync = false;
         _ = StopAsync();
     }
-
-    // ---- Controls ----
 
     public void Resume()
     {
@@ -439,7 +392,6 @@ public sealed partial class Player : ObservableObject
         UpdateMediaControls();
     }
 
-    /// <summary>A pause from a media key can reach a player that's already paused; that mustn't send its old position.</summary>
     public void Pause()
     {
         var wasPlaying = IsPlaying;
@@ -469,7 +421,6 @@ public sealed partial class Player : ObservableObject
 
     public void Seek(double time) => Seek(time, byUser: true);
 
-    /// <summary><paramref name="byUser"/> is false when the app moves the player itself (to match another device).</summary>
     private void Seek(double time, bool byUser)
     {
         if (Current is not { } item || item.Tracks.Count == 0) return;
@@ -492,7 +443,7 @@ public sealed partial class Player : ObservableObject
         }
         _seekedAt = DateTime.UtcNow;
         CurrentTime = t;
-        if (!IsPlaying) _pausedAt = null; // you picked this spot; don't back up from it
+        if (!IsPlaying) _pausedAt = null;
         if (Sleep is { ChapterEnd: not null } && CurrentChapter is { } chapter) Sleep = new SleepTimer(null, chapter.End);
         UpdateMediaControls();
     }
@@ -511,8 +462,6 @@ public sealed partial class Player : ObservableObject
     public void SetSleepTimerEndOfChapter() =>
         Sleep = CurrentChapter is { } c ? new SleepTimer(null, c.End) : null;
 
-    // ---- Files ----
-
     private async void LoadTrack(double time)
     {
         if (Current is not { } item || item.Tracks.Count == 0) return;
@@ -524,24 +473,32 @@ public sealed partial class Player : ObservableObject
         _pendingOffset = Math.Max(0, time - track.StartOffset);
 
         MediaSource source;
-        if (track.NeedsAuth)
+        try
         {
-            // A transcoded stream needs the sign-in token on every request.
-            var http = new Windows.Web.Http.HttpClient();
-            if (_api.CurrentAccessToken is { } token)
-                http.DefaultRequestHeaders.Authorization = new Windows.Web.Http.Headers.HttpCredentialsHeaderValue("Bearer", token);
-            var result = await AdaptiveMediaSource.CreateFromUriAsync(track.Url, http);
-            if (generation != _loadGeneration) return;
-            if (result.Status != AdaptiveMediaSourceCreationStatus.Success)
+            if (track.NeedsAuth)
             {
-                OnMediaFailed($"The stream couldn't be opened ({result.Status}).");
-                return;
+                var http = new Windows.Web.Http.HttpClient();
+                if (_api.CurrentAccessToken is { } token)
+                    http.DefaultRequestHeaders.Authorization = new Windows.Web.Http.Headers.HttpCredentialsHeaderValue("Bearer", token);
+                var result = await AdaptiveMediaSource.CreateFromUriAsync(track.Url, http);
+                if (generation != _loadGeneration) return;
+                if (result.Status != AdaptiveMediaSourceCreationStatus.Success)
+                {
+                    OnMediaFailed($"The stream couldn't be opened ({result.Status}).");
+                    return;
+                }
+                source = MediaSource.CreateFromAdaptiveMediaSource(result.MediaSource);
             }
-            source = MediaSource.CreateFromAdaptiveMediaSource(result.MediaSource);
+            else
+            {
+                source = MediaSource.CreateFromUri(track.Url);
+            }
         }
-        else
+        catch (Exception e)
         {
-            source = MediaSource.CreateFromUri(track.Url);
+            Log.Error("Couldn't open the stream", e);
+            if (generation == _loadGeneration) OnMediaFailed($"The stream couldn't be opened ({e.Message}).");
+            return;
         }
         _source = source;
         _player.Source = source;
@@ -575,8 +532,6 @@ public sealed partial class Player : ObservableObject
         }
         else
         {
-            // The audio stopped well before the end (a cut-off stream): reconnect instead of
-            // wrongly marking the book finished.
             _ = HandleFailureAsync("The stream ended early.");
         }
     }
@@ -592,13 +547,12 @@ public sealed partial class Player : ObservableObject
     {
         if (IsPlayingDownload)
         {
-            // A damaged or missing download: keep listening by streaming instead.
             if (!await SwitchToStreamingAsync())
             {
                 Pause();
                 ErrorMessage = _api.Connectivity.IsOnline
                     ? "The downloaded file couldn't be played, and the server couldn't stream it either."
-                    : "The downloaded file couldn't be played, and the server can't be reached. Try downloading it again later.";
+                    : "The downloaded file couldn't be played, and the server can't be reached.";
             }
             return;
         }
@@ -612,13 +566,11 @@ public sealed partial class Player : ObservableObject
         await RecoverSessionAsync();
     }
 
-    /// <summary>The stream died (server restarted, session expired…). Open a fresh session at the same spot.</summary>
     private async Task RecoverSessionAsync()
     {
         if (Current is not { } item) return;
         if (item.IsLocal)
         {
-            // Downloads don't need the session for audio; just reconnect it for syncing.
             _session = null;
             await AttachServerSessionAsync();
             return;
@@ -645,19 +597,13 @@ public sealed partial class Player : ObservableObject
             Pause();
             ErrorMessage = _api.Connectivity.IsOnline
                 ? $"Playback stopped: {e.Message}"
-                : "Playback stopped: the server can't be reached. Your place is saved on this PC.";
+                : "Playback stopped: the server can't be reached.";
         }
     }
-
-    // ---- Downloads ----
 
     private List<PlayableTrack> LocalTracks(DownloadRecord record) =>
         [.. record.Tracks.Select(t => new PlayableTrack(t.StartOffset, t.Duration, new Uri(_downloads.LocalFile(record, t)), NeedsAuth: false))];
 
-    /// <summary>
-    /// For downloads: open a server session in the background so progress and listening stats sync.
-    /// Playback doesn't wait for it; it's tried again at the next sync or when the server is back.
-    /// </summary>
     private async Task AttachServerSessionAsync()
     {
         if (Current is not { IsLocal: true } item || _session is not null || _attaching || !_api.Connectivity.IsOnline) return;
@@ -684,7 +630,6 @@ public sealed partial class Player : ObservableObject
         }
     }
 
-    /// <summary>A book that finishes downloading while it streams moves to the download at the same spot.</summary>
     private void DownloadsChanged()
     {
         if (Current is not { IsLocal: false } item) return;
@@ -700,10 +645,6 @@ public sealed partial class Player : ObservableObject
         SessionChanged?.Invoke();
     }
 
-    /// <summary>
-    /// Moves what's playing from its download to streaming, at the same spot: before the download is
-    /// removed, or when it can't be played. False if it couldn't (no connection, say).
-    /// </summary>
     public async Task<bool> SwitchToStreamingAsync()
     {
         if (Current is not { IsLocal: true } item || _switchingToStream || !_api.Connectivity.IsOnline) return false;
@@ -743,12 +684,6 @@ public sealed partial class Player : ObservableObject
         }
     }
 
-    // ---- Progress ----
-
-    /// <summary>
-    /// Sends this PC's position and listening time to the server. Does nothing unless this PC played
-    /// or moved since the last sync, so an idle player never overwrites newer progress from elsewhere.
-    /// </summary>
     public async Task SyncAsync()
     {
         if (_isSyncing)
@@ -785,12 +720,10 @@ public sealed partial class Player : ObservableObject
             _state.UpdateLocalProgress(item.ItemId, item.EpisodeId, time, item.Duration);
             if (_session is not { } session)
             {
-                // A download playing offline: everything is saved on this PC until a session opens.
                 await AttachServerSessionAsync();
                 return;
             }
 
-            // Includes listening saved while away, so it reaches the stats too.
             var unsent = _store.Entry(item.ItemId, item.EpisodeId)?.UnsentListening ?? listened;
             try
             {
@@ -800,7 +733,6 @@ public sealed partial class Player : ObservableObject
             }
             catch (ApiException e) when (e.Kind == ApiErrorKind.Http && e.Status == 404)
             {
-                // The server restarted and forgot the session.
                 await RecoverSessionAsync();
             }
             catch (Exception e)
@@ -814,10 +746,6 @@ public sealed partial class Player : ObservableObject
         }
     }
 
-    /// <summary>
-    /// Moves a paused player to newer progress from another device, so pressing Play here carries on
-    /// from where you got to there.
-    /// </summary>
     private void AdoptNewerProgressFromServer()
     {
         if (Current is not { } item || IsPlaying || IsLoading || _listenedSinceSync >= 1 || _movedSinceSync) return;
@@ -826,7 +754,7 @@ public sealed partial class Player : ObservableObject
         Log.Info($"Moving to newer progress from another device: {server.CurrentTime:F1}s");
         Seek(server.CurrentTime, byUser: false);
         _lastActivity = updated;
-        _pausedAt = null; // the listening happened elsewhere; don't back up from here
+        _pausedAt = null;
     }
 
     private void Tick()
@@ -868,8 +796,6 @@ public sealed partial class Player : ObservableObject
         if (now - _lastTimeline >= TimeSpan.FromSeconds(1)) UpdateTimeline();
     }
 
-    // ---- Windows media controls ----
-
     private void OnMediaButton(SystemMediaTransportControlsButton button)
     {
         switch (button)
@@ -899,14 +825,9 @@ public sealed partial class Player : ObservableObject
         UpdateTimeline();
     }
 
-    /// <summary>
-    /// What Windows' media controls show: the current chapter, like the Apple app's lock screen, or
-    /// with that setting off, the whole book.
-    /// </summary>
     private double MediaSpanStart => Preferences.ChapterProgressInMediaControls ? SpanStart : 0;
     private double MediaSpanLength => Preferences.ChapterProgressInMediaControls ? SpanLength : Current?.Duration ?? 0;
 
-    /// <summary>Call after the chapter-progress setting changes.</summary>
     public void RefreshMediaControls() => UpdateTimeline();
 
     private void UpdateTimeline()
@@ -949,7 +870,6 @@ public sealed partial class Player : ObservableObject
 
     private static DeviceInfo? _device;
 
-    /// <summary>How this PC appears in the server's list of listening sessions.</summary>
     private DeviceInfo Device => _device ??= MakeDevice(_api.DeviceId);
 
     private static DeviceInfo MakeDevice(string deviceId)

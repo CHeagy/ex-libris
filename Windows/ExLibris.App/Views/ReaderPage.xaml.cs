@@ -20,32 +20,19 @@ using Windows.UI;
 
 namespace ExLibris.App.Views;
 
-/// <summary>A line of the EPUB's table of contents.</summary>
 public sealed record TocEntry(string Label, string Href, int Depth)
 {
     public Thickness Indent => new(Depth * 16, 0, 0, 0);
 }
 
-/// <summary>
-/// Reads a book's EPUB or PDF. Opens where you left off (here, on another device, or in the
-/// Audiobookshelf web reader) and saves your place as you go. EPUBs use the same reader page as the
-/// Apple apps (ExLibris/Reader/Web) in WebView2; PDFs are drawn page by page with Windows' own PDF
-/// support. Turn pages with the arrow keys, Page Up/Down or the space bar, or click the page's edges.
-/// The Windows counterpart of EbookReaderView.swift.
-/// </summary>
 public sealed partial class ReaderPage : Page
 {
-    /// <summary>
-    /// The address the reader page and the book are served at. Every request to it is answered from
-    /// this PC (".invalid" names never exist on the internet), so nothing is fetched from the network.
-    /// </summary>
     private const string Origin = "https://reader.exlibris.invalid";
     private static readonly string WebFolder = Path.Combine(AppContext.BaseDirectory, "Reader", "Web");
     private static readonly string[] Themes = ["auto", "light", "sepia", "dark"];
 
-    /// <summary>Debug aid: "--reader-file=PATH" reads that file instead of a book from the server.</summary>
     public static string? TestFile { get; } =
-        Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--reader-file=", StringComparison.Ordinal))?["--reader-file=".Length..];
+        Helpers.TestHooks.Value("--reader-file");
 
     private static AppState State => AppServices.State;
     private static Settings Settings => AppServices.Settings;
@@ -57,7 +44,6 @@ public sealed partial class ReaderPage : Page
     private CoreWebView2Environment? _environment;
     private string? _chapter;
 
-    // PDF
     private PdfDocument? _pdf;
     private readonly List<Grid> _pdfSlots = [];
     private readonly SemaphoreSlim _renderLock = new(1);
@@ -75,7 +61,6 @@ public sealed partial class ReaderPage : Page
     private string ThemeSetting => Settings.GetString(SettingKeys.ReaderTheme) is { } t && Themes.Contains(t) ? t : "auto";
     private int TextSize => (int)Math.Clamp(Settings.GetDouble(SettingKeys.ReaderFontSize) ?? 100, 70, 200);
 
-    /// <summary>"auto" follows Windows' light or dark mode.</summary>
     private string ResolvedTheme => ThemeSetting == "auto" ? (ActualTheme == ElementTheme.Dark ? "dark" : "light") : ThemeSetting;
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)
@@ -115,14 +100,12 @@ public sealed partial class ReaderPage : Page
         _ = SendPlaceAsync();
     }
 
-    /// <summary>Sends your place now, and reloads progress so the book's page and Home show how far you read.</summary>
     private static async Task SendPlaceAsync()
     {
         await State.FlushEbookPlacesAsync();
         await State.RefreshProgressAsync();
     }
 
-    /// <summary>The saved copy, or the server's (saved for next time). Offline, a saved copy opens at once.</summary>
     private static async Task<string> LoadFileAsync(LibraryItem item)
     {
         if (item.Id == "reader-test" && TestFile is not null) return TestFile;
@@ -135,7 +118,7 @@ public sealed partial class ReaderPage : Page
         }
         catch when (ebooks.SavedFile(item.Id) is { } saved)
         {
-            return saved; // an older copy is better than nothing
+            return saved;
         }
     }
 
@@ -152,8 +135,6 @@ public sealed partial class ReaderPage : Page
         Opening.IsActive = false;
         Opening.Visibility = Visibility.Collapsed;
     }
-
-    // ---- Look ----
 
     private static Color PageColor(string theme) => theme switch
     {
@@ -207,8 +188,6 @@ public sealed partial class ReaderPage : Page
         if (Frame.CanGoBack) Frame.GoBack();
     }
 
-    // ---- EPUB ----
-
     private async Task OpenEpubAsync()
     {
         Directory.CreateDirectory(AppPaths.WebViewFolder);
@@ -224,8 +203,6 @@ public sealed partial class ReaderPage : Page
         core.Settings.IsGeneralAutofillEnabled = false;
         core.Settings.IsPasswordAutosaveEnabled = false;
 
-        // The page talks to the Apple apps through window.webkit.messageHandlers.reader; this passes
-        // the same messages to WebView2, so the page itself stays exactly as it is.
         await core.AddScriptToExecuteOnDocumentCreatedAsync(
             "window.webkit = { messageHandlers: { reader: { postMessage: function (m) { window.chrome.webview.postMessage(m); } } } };");
         core.AddWebResourceRequestedFilter(Origin + "/*", CoreWebView2WebResourceContext.All);
@@ -240,14 +217,12 @@ public sealed partial class ReaderPage : Page
         core.Navigate(Origin + "/reader.html");
     }
 
-    /// <summary>The page and the book's own frames stay inside the app; anything else is refused.</summary>
     private static bool IsAllowed(string uri) =>
         uri.StartsWith(Origin + "/", StringComparison.OrdinalIgnoreCase)
         || uri.StartsWith("about:", StringComparison.OrdinalIgnoreCase)
         || uri.StartsWith("blob:", StringComparison.OrdinalIgnoreCase)
         || uri.StartsWith("data:", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Serves the reader page, its two libraries and the book from this PC.</summary>
     private void OnWebResourceRequested(CoreWebView2 sender, CoreWebView2WebResourceRequestedEventArgs args)
     {
         if (_environment is null) return;
@@ -289,13 +264,10 @@ public sealed partial class ReaderPage : Page
             case "ready":
                 Ready();
                 Web.Focus(FocusState.Programmatic);
-                // Debug aid: --reader-turn=N turns N pages once the book is open.
-                if (Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--reader-turn=", StringComparison.Ordinal)) is { } turn
-                    && int.TryParse(turn["--reader-turn=".Length..], out var pages))
+                if (int.TryParse(Helpers.TestHooks.Value("--reader-turn"), out var pages))
                     Run($"(function t(n){{ if (n > 0) {{ window.reader.next(); setTimeout(function () {{ t(n - 1); }}, 300); }} }})({pages})");
-                // Debug aid: --reader-shot=PATH saves what the reader shows (window snapshots can't see inside WebView2).
-                if (Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--reader-shot=", StringComparison.Ordinal)) is { } shot)
-                    _ = SaveReaderShotAsync(shot["--reader-shot=".Length..]);
+                if (Helpers.TestHooks.Value("--reader-shot") is { } shot)
+                    _ = SaveReaderShotAsync(shot);
                 break;
             case "relocated":
                 _chapter = (string?)message["chapter"];
@@ -337,7 +309,6 @@ public sealed partial class ReaderPage : Page
         Log.Info($"Reader shot saved to {path}");
     }
 
-    /// <summary>Hands the page the book, where to start, and how it should look.</summary>
     private void OpenBookInPage()
     {
         if (_item is null) return;
@@ -346,9 +317,8 @@ public sealed partial class ReaderPage : Page
             ["url"] = Origin + "/book.epub",
             ["theme"] = ResolvedTheme,
             ["fontSize"] = TextSize,
-            ["spread"] = true, // two pages side by side when the window is wide enough
+            ["spread"] = true,
         };
-        // A page number saved by a PDF reader isn't a place in an EPUB.
         if (State.EbookStart(_item.Id) is { } start && start.Location.StartsWith("epubcfi", StringComparison.Ordinal))
             options["location"] = start.Location;
         if (AppServices.EbookPositions.Locations(_item.Id) is { } locations) options["locations"] = locations;
@@ -370,8 +340,6 @@ public sealed partial class ReaderPage : Page
         Run($"window.reader.goTo({JsonSerializer.Serialize(entry.Href)})");
         Web.Focus(FocusState.Programmatic);
     }
-
-    // ---- PDF ----
 
     private async Task OpenPdfAsync(string path)
     {
@@ -409,7 +377,6 @@ public sealed partial class ReaderPage : Page
         await RenderVisiblePagesAsync();
     }
 
-    /// <summary>Each page fitted to the window's width (up to a comfortable reading size).</summary>
     private void LayOutPdfPages()
     {
         if (_pdf is null || _pdfSlots.Count == 0 || PdfScroller.ActualWidth <= 0) return;
@@ -433,7 +400,6 @@ public sealed partial class ReaderPage : Page
     private async void OnPdfScrolled(object? sender, ScrollViewerViewChangedEventArgs e)
     {
         if (_pdf is null || _pdfSlots.Count == 0) return;
-        // The page under the top third of the window is the one you're reading.
         var mark = (PdfScroller.VerticalOffset + PdfScroller.ViewportHeight / 3) / PdfScroller.ZoomFactor;
         double top = PdfPages.Padding.Top;
         var current = _pdfSlots.Count;
@@ -446,11 +412,10 @@ public sealed partial class ReaderPage : Page
         await RenderVisiblePagesAsync();
     }
 
-    /// <summary>Left and Right go a whole page back or forward (the other keys scroll as usual).</summary>
     private void OnPdfKey(object sender, KeyRoutedEventArgs e)
     {
         if (_pdf is null || e.Key is not (Windows.System.VirtualKey.Left or Windows.System.VirtualKey.Right)) return;
-        if (PdfScroller.ZoomFactor > 1.05f) return; // zoomed in: Left and Right pan
+        if (PdfScroller.ZoomFactor > 1.05f) return;
         e.Handled = true;
         var target = Math.Clamp(_pdfPage + (e.Key == Windows.System.VirtualKey.Right ? 1 : -1), 1, (int)_pdf.PageCount);
         PdfScroller.ChangeView(null, PageTop(target - 1), null, disableAnimation: true);
@@ -467,7 +432,6 @@ public sealed partial class ReaderPage : Page
         if (save) State.SaveEbookPlace(_item.Id, page.ToString(), fraction);
     }
 
-    /// <summary>Draws the pages in view and either side of it; lets go of those far away.</summary>
     private async Task RenderVisiblePagesAsync()
     {
         if (_pdf is not { } pdf) return;
@@ -501,7 +465,6 @@ public sealed partial class ReaderPage : Page
             if (image.Source is not null || _closed) return;
             using var page = pdf.GetPage((uint)index);
             using var stream = new InMemoryRandomAccessStream();
-            // Sharp at the fitted width on a high-resolution screen, and when zoomed in a little.
             await page.RenderToStreamAsync(stream, new PdfPageRenderOptions { DestinationWidth = 1600 });
             var bitmap = new BitmapImage();
             await bitmap.SetSourceAsync(stream);

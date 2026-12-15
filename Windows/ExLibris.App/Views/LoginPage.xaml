@@ -16,8 +16,6 @@
                 </Border>
                 <TextBlock Text="Ex Libris" HorizontalAlignment="Center"
                            FontFamily="Georgia" FontSize="34" FontWeight="SemiBold" />
-                <TextBlock Text="Your Audiobookshelf library, on your PC." HorizontalAlignment="Center"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
 
             <TextBox x:Name="ServerBox" Header="Server address"

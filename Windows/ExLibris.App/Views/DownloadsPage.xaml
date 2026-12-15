@@ -26,7 +26,6 @@
         </Grid>
 
         <ScrollViewer Grid.Row="1">
-            <!-- Rows fill the width up to 900 pixels, keeping the buttons at the right end. -->
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" MaxWidth="930" />
@@ -45,7 +44,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Button Padding="0" Background="Transparent" BorderThickness="0" Click="OnOpen" Tag="{x:Bind}"
-                                    ToolTipService.ToolTip="Open the book">
+                                    ToolTipService.ToolTip="Open the book" AutomationProperties.Name="{x:Bind helpers:Accessible.Open(Title)}">
                                 <controls:CoverView Width="56" Height="56" Corner="6" ItemId="{x:Bind ItemId}" />
                             </Button>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
@@ -59,7 +58,7 @@
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                 <Button Click="OnPlay" Tag="{x:Bind}" Visibility="{x:Bind helpers:Show.If(IsComplete), Mode=OneWay}"
-                                        ToolTipService.ToolTip="Play">
+                                        ToolTipService.ToolTip="Play" AutomationProperties.Name="{x:Bind helpers:Accessible.Play(Title)}">
                                     <FontIcon Glyph="&#xE768;" FontSize="14" />
                                 </Button>
                                 <Button Content="Retry" Click="OnRetry" Tag="{x:Bind}" Visibility="{x:Bind helpers:Show.If(IsFailed), Mode=OneWay}" />
@@ -76,8 +75,6 @@
                     Visibility="{x:Bind helpers:Show.If(ViewModel.IsEmpty), Mode=OneWay}">
             <FontIcon Glyph="&#xE896;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
             <TextBlock Text="Nothing downloaded" HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" />
-            <TextBlock Text="Use Download on a book's page to listen without a connection." HorizontalAlignment="Center"
-                       TextAlignment="Center" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </Grid>
 </Page>

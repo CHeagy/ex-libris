@@ -1,0 +1,45 @@
+# Ex Libris for Windows
+
+C#, WinUI 3, .NET 10. Solution: `ExLibris.Windows.sln`.
+
+## Build and test
+
+```
+dotnet build ExLibris.App
+dotnet test ExLibris.Tests
+```
+
+## Release
+
+1. Raise `<Version>` in `ExLibris.App/ExLibris.App.csproj`.
+2. Add the version to `../site/exlibris/changelog.json`, newest first: its date and a line per change.
+   The app's update banner and the download page link to it at https://lyfa.in/exlibris/changelog.html.
+3. `powershell -ExecutionPolicy Bypass -File build-release.ps1`
+   (needs Inno Setup 6: `winget install JRSoftware.InnoSetup`).
+4. With `EXLIBRIS_UPDATES_HOST` set to the server's ssh address (e.g. `you@lyfa.in`), step 3 also
+   publishes: `publish-release.ps1` copies the changelog to `/var/www/lyfa.in/exlibris/`, then the installer, then `setup-x64.json`, into
+   `/var/www/lyfa.in/updates/exlibris/windows/` (or `$EXLIBRIS_UPDATES_DIR/windows`) and checks
+   `https://lyfa.in/updates/exlibris/windows/` serves them. Run it on its own to publish a build already made,
+   or after editing the changelog.
+
+- Signing key: `%USERPROFILE%\.exlibris-release` (never in the repository). Public key:
+  `ExLibris.App/Services/UpdateConfig.cs`. Tool: `Tools/ReleaseSigner`.
+- `Installer/ExLibris.iss` and the `.ps1` files must stay plain ASCII. Never change the AppId.
+- After changing trimming settings or adding a library, try every page, playback, the reader and
+  Check for Updates in a published build.
+- Test feed: set `EXLIBRIS_UPDATE_FEED` to another `setup-x64.json`.
+- Test switches (`--page=`, `--admin=`, `--open-first`, `--play`, `--mute`, `--no-progress`, `--snapshot=` and
+  others in `Helpers/TestHooks.cs` callers) work in Debug builds, and in Release builds only with
+  `EXLIBRIS_TEST_HOOKS=1`.
+
+## Keyboard
+
+Ctrl+P play or pause, Ctrl+Left/Right skip, Ctrl+Shift+Left/Right chapters, Ctrl+B bookmark,
+Ctrl+L the playing book, Ctrl+1-9 sidebar sections, Ctrl+F search, F5 refresh, Alt+Left back.
+
+Only one copy runs per install folder: opening it again brings the running window forward.
+
+## Data
+
+`%LOCALAPPDATA%\ExLibris`: settings, cached server answers, downloads, bookmarks, logs.
+Sign-in: Windows Credential Locker.

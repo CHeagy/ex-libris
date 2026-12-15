@@ -7,23 +7,24 @@ namespace ExLibris.App;
 
 public partial class App : Application
 {
+    private static App? _current;
+    private static DispatcherQueue? _ui;
     private MainWindow? _window;
 
     public App()
     {
         InitializeComponent();
-        // A crash's whole story (where it happened, not just what) goes in the log.
+        _current = this;
         UnhandledException += (_, e) => Log.Error("Unhandled error", e.Exception, withStack: true);
     }
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
-        AppServices.Start(DispatcherQueue.GetForCurrentThread());
+        _ui = DispatcherQueue.GetForCurrentThread();
+        AppServices.Start(_ui);
         Log.Info($"Launched, version {Core.Api.AbsClient.ClientVersion}, signed in: {AppServices.State.IsSignedIn}");
 
-        // Debug aid: "ExLibris.exe --spoil-token" makes the server refuse the saved access token,
-        // so the app has to refresh it (look for "Access token refreshed" in the log).
-        if (Environment.GetCommandLineArgs().Contains("--spoil-token")) AppServices.Api.SpoilAccessTokenForTesting();
+        if (Helpers.TestHooks.Has("--spoil-token")) AppServices.Api.SpoilAccessTokenForTesting();
 
         _window = new MainWindow();
         _window.Activate();
@@ -32,4 +33,10 @@ public partial class App : Application
         AppServices.Updater.Start(DispatcherQueue.GetForCurrentThread());
         await AppServices.State.BootstrapAsync();
     }
+
+    public static void BringToFront() => _ui?.TryEnqueue(() =>
+    {
+        Log.Info("Opened again; showing this window");
+        _current?._window?.BringToFront();
+    });
 }

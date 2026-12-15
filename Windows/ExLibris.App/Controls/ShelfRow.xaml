@@ -5,7 +5,6 @@
     xmlns:controls="using:ExLibris.App.Controls"
     xmlns:api="using:ExLibris.Core.Api">
 
-    <!-- One Home shelf: its name, arrows to page along it, and its books in a row. -->
     <Grid RowSpacing="4">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

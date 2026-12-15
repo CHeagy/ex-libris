@@ -67,6 +67,7 @@ h1, h2, h3 { font-family: ui-serif, "New York", Georgia, "Times New Roman", seri
 .meta { color: var(--muted); font-size: .92rem; margin: 4px 0 16px; min-height: 1.4em; }
 .notes { font-size: .95rem; margin: 0 0 18px; flex: 1; }
 .notes:empty { display: none; }
+.notes a { color: var(--accent-deep); font-weight: 500; }
 .spacer { flex: 1; }
 
 .button {
@@ -148,7 +149,7 @@ footer a { color: inherit; }
         <article class="card" id="iphone">
             <header><h2>iPhone</h2><span class="tag">Your phone</span></header>
             <p class="meta">TestFlight</p>
-            <p class="notes">Available by invitation.</p>
+            <p class="notes">Available by invitation. <a href="changelog.html#ios">What's new</a></p>
             <a class="button quiet" href="https://apps.apple.com/app/testflight/id899247664">Get TestFlight</a>
         </article>
     </section>
@@ -183,11 +184,16 @@ footer a { color: inherit; }
     };
     const plain = html => new DOMParser().parseFromString(html || "", "text/html").body.textContent.trim();
 
-    function show(card, { version, bytes, date, notes, href }) {
+    function show(card, { version, bytes, date, notes, href, changes }) {
         const el = document.getElementById(card);
         el.querySelector("[data-meta]").textContent =
             [`Version ${version}`, bytes ? size(bytes) : "", date ? day(date) : ""].filter(Boolean).join(" · ");
-        el.querySelector("[data-notes]").textContent = notes || "";
+        const notesEl = el.querySelector("[data-notes]");
+        notesEl.textContent = notes || "";
+        if (changes) {
+            if (notes) notesEl.append(" ");
+            notesEl.append(Object.assign(document.createElement("a"), { href: changes, textContent: "What's new" }));
+        }
         const button = el.querySelector("[data-download]");
         button.href = href;
         button.removeAttribute("aria-disabled");
@@ -218,7 +224,7 @@ footer a { color: inherit; }
         }).filter(item => item.href.endsWith(".zip"));
         if (!items.length) throw new Error("no items");
         const latest = items.sort((a, b) => b.build - a.build)[0];
-        show("mac", latest);
+        show("mac", { ...latest, changes: `changelog.html#mac-${latest.version}-${latest.build}` });
         const major = Number((latest.minimum || "").split(".")[0]);
         const names = { 14: "Sonoma", 15: "Sequoia", 26: "Tahoe" };
         if (major) document.querySelector("#mac [data-requires]").textContent =
@@ -236,6 +242,7 @@ footer a { color: inherit; }
             date: manifest.published,
             notes: manifest.notes,
             href: new URL(manifest.url, location.origin + base).pathname,
+            changes: `changelog.html#windows-${manifest.version}`,
         });
     }
 

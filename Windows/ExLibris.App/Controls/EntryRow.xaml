@@ -4,7 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:ExLibris.App.Controls">
 
-    <!-- One book or episode in a series, collection or playlist. -->
     <Button x:Name="Root" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,6"
             Background="Transparent" BorderThickness="0" Click="OnClick">
         <Grid ColumnSpacing="12">

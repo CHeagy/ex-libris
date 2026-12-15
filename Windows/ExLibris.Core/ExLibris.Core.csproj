@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Everything that isn't UI: talking to the server, models, storage, sync rules. -->
   <PropertyGroup>
     <RootNamespace>ExLibris.Core</RootNamespace>
   </PropertyGroup>

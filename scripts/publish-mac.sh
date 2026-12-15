@@ -17,6 +17,10 @@ zip=$(ls "$dir"/ExLibris-*-"$build".zip 2>/dev/null | head -1)
 [ -n "$zip" ] && [ -f "$dir/appcast.xml" ] || stop "no Mac release files in $dir; run scripts/release.sh --mac first"
 grep -q "<sparkle:version>$build</sparkle:version>" "$dir/appcast.xml" || stop "$dir/appcast.xml doesn't list build $build"
 
+scripts/publish-site.sh
+curl -fsS https://lyfa.in/exlibris/changelog.json | grep -q "\"build\": $build" \
+    || stop "the changelog on lyfa.in has no entry for build $build"
+
 share=(-o ControlMaster=auto -o "ControlPath=/tmp/exlibris-%C" -o ControlPersist=60)
 
 echo "[Mac] Copying $(basename "$zip") to $host:$remote/…"

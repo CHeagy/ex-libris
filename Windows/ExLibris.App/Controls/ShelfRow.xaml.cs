@@ -30,7 +30,6 @@ public sealed partial class ShelfRow : UserControl
         UpdateArrows();
     }
 
-    // A mouse wheel scrolls the page, not the row, so the arrows page along it.
     private void OnBack(object sender, RoutedEventArgs e) => Page(-1);
     private void OnForward(object sender, RoutedEventArgs e) => Page(1);
 

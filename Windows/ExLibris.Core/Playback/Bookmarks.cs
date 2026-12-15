@@ -6,29 +6,20 @@ using ExLibris.Core.Diagnostics;
 
 namespace ExLibris.Core.Playback;
 
-/// <summary>
-/// A saved moment in a book. Stored on the server with your account, so bookmarks made here show
-/// up in the Audiobookshelf web player and the Apple app too. Podcast episodes can't have them:
-/// the server keys bookmarks by book and time only. Mirrors ExLibris/App/Bookmarks.swift.
-/// </summary>
 public sealed class Bookmark
 {
     public required string LibraryItemId { get; init; }
     public string Title { get; set; } = "";
-    /// <summary>Seconds from the start of the book.</summary>
     public required double Time { get; init; }
-    /// <summary>Milliseconds since 1970.</summary>
     public double? CreatedAt { get; init; }
 
     [JsonIgnore] public string Id => $"{LibraryItemId}@{TimeParameter}";
 
-    /// <summary>The time as the server expects it in an address: whole seconds without a trailing ".0".</summary>
     [JsonIgnore]
     public string TimeParameter => Time == Math.Round(Time)
         ? ((long)Time).ToString(CultureInfo.InvariantCulture)
         : Time.ToString("R", CultureInfo.InvariantCulture);
 
-    /// <summary>The name to show: "Bookmark" for one that has none.</summary>
     [JsonIgnore] public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? "Bookmark" : Title;
 
     public Bookmark Copy(string? title = null) =>
@@ -37,18 +28,12 @@ public sealed class Bookmark
 
 public enum BookmarkChangeKind { Create, Rename, Delete }
 
-/// <summary>A change made here that the server hasn't had yet.</summary>
 public sealed class BookmarkChange
 {
     public BookmarkChangeKind Kind { get; init; }
     public required Bookmark Bookmark { get; init; }
 }
 
-/// <summary>
-/// All your bookmarks (%LOCALAPPDATA%\ExLibris\bookmarks.json): the server's, with changes made
-/// here that it hasn't had yet laid over them. Changes show at once and are sent in order; made
-/// while the server can't be reached, they wait on this PC. Used from one thread.
-/// </summary>
 public sealed class BookmarkStore
 {
     private readonly string _file;
@@ -63,25 +48,15 @@ public sealed class BookmarkStore
         All = Applying(_queue, _server);
     }
 
-    /// <summary>Everything, as it should be once the server has every change.</summary>
     public IReadOnlyList<Bookmark> All { get; private set; }
 
-    /// <summary>Changes the server hasn't had yet.</summary>
     public int PendingCount => _queue.Count;
 
-    /// <summary>Raised whenever <see cref="All"/> changes.</summary>
     public event Action? Changed;
 
-    /// <summary>A book's bookmarks, in listening order.</summary>
     public IReadOnlyList<Bookmark> ForItem(string itemId) =>
         All.Where(b => b.LibraryItemId == itemId).OrderBy(b => b.Time).ToList();
 
-    // ---- Changes ----
-
-    /// <summary>
-    /// Adds a bookmark at a whole second. Returns the existing one if there's already a bookmark
-    /// there (the server keeps one per second).
-    /// </summary>
     public Bookmark Add(string itemId, double time, string title)
     {
         time = Math.Max(0, Math.Floor(time));
@@ -95,7 +70,6 @@ public sealed class BookmarkStore
         return bookmark;
     }
 
-    /// <summary>Renames a bookmark. Returns false if there was nothing to change.</summary>
     public bool Rename(Bookmark bookmark, string title)
     {
         title = title.Trim();
@@ -114,9 +88,6 @@ public sealed class BookmarkStore
         Save();
     }
 
-    // ---- Server ----
-
-    /// <summary>Takes the bookmarks from the server's copy of your account (/api/me).</summary>
     public void ApplyServer(IEnumerable<Bookmark> bookmarks)
     {
         _server = bookmarks.ToList();
@@ -124,12 +95,6 @@ public sealed class BookmarkStore
         Save();
     }
 
-    /// <summary>
-    /// Sends waiting changes to the server, oldest first. Stops at the first one that doesn't reach
-    /// it (still away, or the sign-in needs renewing), and drops any the server refuses (a bookmark
-    /// already deleted elsewhere, say) rather than retrying forever.
-    /// </summary>
-    /// <returns>Whether anything was sent.</returns>
     public async Task<bool> FlushAsync(Func<BookmarkChange, Task> send)
     {
         if (_flushing || _queue.Count == 0) return false;
@@ -154,7 +119,6 @@ public sealed class BookmarkStore
                     Log.Info($"Bookmark changes not sent yet: {e.Message}");
                     break;
                 }
-                // Signing out while the request was out clears the queue.
                 if (_queue.Count == 0 || _queue[0] != change) return sent;
                 _queue.RemoveAt(0);
                 _server = Applying([change], _server);
@@ -168,7 +132,6 @@ public sealed class BookmarkStore
         return sent;
     }
 
-    /// <summary>Forgets everything (on sign-out).</summary>
     public void Reset()
     {
         _server = [];
@@ -176,8 +139,6 @@ public sealed class BookmarkStore
         Rebuild();
         Save();
     }
-
-    // ---- Private ----
 
     private void Rebuild()
     {

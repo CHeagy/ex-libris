@@ -8,10 +8,6 @@ using Microsoft.UI.Xaml.Media;
 
 namespace ExLibris.App.Controls;
 
-/// <summary>
-/// A row for a book or episode: its place in the list, cover, title, and Finished, time left or
-/// length. Like SeriesBookRow and PlaylistEntryRow in the Apple apps.
-/// </summary>
 public sealed partial class EntryRow : UserControl
 {
     private static readonly Brush FinishedBrush = new SolidColorBrush(ColorHelper.FromArgb(255, 0x3F, 0xB9, 0x50));
@@ -33,7 +29,6 @@ public sealed partial class EntryRow : UserControl
         set => SetValue(EntryProperty, value);
     }
 
-    /// <summary>Its place in the list; 0 leaves the number out.</summary>
     public static readonly DependencyProperty NumberProperty = DependencyProperty.Register(
         nameof(Number), typeof(int), typeof(EntryRow), new PropertyMetadata(0, (d, _) => ((EntryRow)d).Update()));
 
@@ -43,7 +38,6 @@ public sealed partial class EntryRow : UserControl
         set => SetValue(NumberProperty, value);
     }
 
-    /// <summary>A small line above the title, such as "Book 2".</summary>
     public static readonly DependencyProperty LabelProperty = DependencyProperty.Register(
         nameof(Label), typeof(string), typeof(EntryRow), new PropertyMetadata(null, (d, _) => ((EntryRow)d).Update()));
 
@@ -77,11 +71,12 @@ public sealed partial class EntryRow : UserControl
             StatusText.Text = $"{TextFormat.ShortDuration(Math.Max(0, total - progress.CurrentTime))} left";
         else
             StatusText.Text = TextFormat.ShortDuration(entry.Duration ?? 0);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Root, Helpers.Accessible.Join(
+            Number > 0 ? NumberText.Text + "." : null, Label, entry.Title, entry.Subtitle, StatusText.Text));
     }
 
     private void OnClick(object sender, RoutedEventArgs e)
     {
-        // Episodes will play from here once playback arrives (step 4); books open their page.
         if (Entry?.LibraryItem is { } item) Navigation.OpenItem(item);
     }
 }

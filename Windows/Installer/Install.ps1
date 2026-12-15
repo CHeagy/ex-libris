@@ -1,14 +1,9 @@
-# Installs Ex Libris for the current Windows user: copies the app to
-# %LOCALAPPDATA%\Programs\Ex Libris, adds it to the Start menu, and lists it in
-# Settings > Apps so it can be uninstalled there. Needs no administrator rights.
-# Run by "Install Ex Libris.cmd" next to it. Installing again updates it in place.
-# Sign-in, settings and downloads live in %LOCALAPPDATA%\ExLibris and are kept.
 param(
     [string]$Destination = (Join-Path $env:LOCALAPPDATA 'Programs\Ex Libris'),
-    [switch]$Quiet,          # no message boxes, no launch (for testing)
-    [switch]$NoShortcuts,    # skip the Start menu and Settings > Apps entries (for testing)
-    [switch]$Update,         # run by the app to update itself: no messages unless it fails, reopen after
-    [int]$WaitForPid = 0     # with -Update: the app's process, which closes by itself first
+    [switch]$Quiet,
+    [switch]$NoShortcuts,
+    [switch]$Update,
+    [int]$WaitForPid = 0
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
@@ -35,14 +30,11 @@ if (-not (Test-Path (Join-Path $source 'ExLibris.exe'))) {
 
 try {
     Write-Log "Updating $Destination from $source"
-    # In an update, the app closes itself after starting this: wait for it.
     if ($WaitForPid -gt 0) {
         $app = Get-Process -Id $WaitForPid -ErrorAction SilentlyContinue
         if ($app -and -not $app.WaitForExit(60000)) { Stop-Process -Id $WaitForPid -Force; Start-Sleep 1 }
     }
 
-    # A copy running from the install folder would lock its files: close it the normal
-    # way, which saves your place in what's playing.
     $running = Get-Process ExLibris -ErrorAction SilentlyContinue |
         Where-Object { $_.Path -and $_.Path.StartsWith($Destination, [StringComparison]::OrdinalIgnoreCase) }
     foreach ($p in $running) {
@@ -50,7 +42,6 @@ try {
         if (-not $p.WaitForExit(15000)) { Stop-Process -Id $p.Id -Force }
     }
 
-    # Copy the app, removing files an older version had that this one doesn't.
     New-Item -ItemType Directory -Force -Path $Destination | Out-Null
     & robocopy.exe $source $Destination /MIR /NFL /NDL /NJH /NJS /NP /R:2 /W:1 /XF Uninstall.ps1 | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Copying the files failed (robocopy code $LASTEXITCODE)." }
@@ -61,7 +52,6 @@ try {
     $version = (Get-Item $exe).VersionInfo.ProductVersion -replace '\+.*$', ''
 
     if (-not $NoShortcuts) {
-        # Start menu
         $programs = [Environment]::GetFolderPath('Programs')
         $shell = New-Object -ComObject WScript.Shell
         $link = $shell.CreateShortcut((Join-Path $programs 'Ex Libris.lnk'))
@@ -71,7 +61,6 @@ try {
         $link.Description = 'Listen to and read your Audiobookshelf library'
         $link.Save()
 
-        # Settings > Apps
         $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ExLibris'
         New-Item -Path $key -Force | Out-Null
         $sizeKB = [int]((Get-ChildItem $Destination -Recurse -File | Measure-Object Length -Sum).Sum / 1KB)

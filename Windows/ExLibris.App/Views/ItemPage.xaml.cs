@@ -13,7 +13,6 @@ using Windows.Storage.Streams;
 
 namespace ExLibris.App.Views;
 
-/// <summary>A book (or podcast) page. Like ItemDetailView.swift.</summary>
 public sealed partial class ItemPage : Page
 {
     public ItemViewModel ViewModel { get; private set; } = null!;
@@ -23,7 +22,6 @@ public sealed partial class ItemPage : Page
     {
         InitializeComponent();
         Unloaded += (_, _) => ViewModel?.Detach();
-        // The full-size cover starts fitted to the window.
         Zoom.SizeChanged += (_, e) =>
         {
             ZoomFrame.Width = ZoomImage.MaxWidth = e.NewSize.Width;
@@ -39,27 +37,23 @@ public sealed partial class ItemPage : Page
         ViewModel.Attach();
         Bindings.Update();
         _ = ViewModel.LoadAsync();
-        // --zoom-cover opens the cover full size (for checking by snapshot).
-        if (Environment.GetCommandLineArgs().Contains("--zoom-cover")) OnCoverClick(this, new RoutedEventArgs());
-        // --play presses Play once (for checking by snapshot; use with --mute --no-progress).
-        if (!_autoPlayed && Environment.GetCommandLineArgs().Contains("--play"))
+        if (Helpers.TestHooks.Has("--zoom-cover")) OnCoverClick(this, new RoutedEventArgs());
+        if (!_autoPlayed && Helpers.TestHooks.Has("--play"))
         {
             _autoPlayed = true;
             _ = ViewModel.PlayCommand.ExecuteAsync(null);
         }
-        // --download presses Download once; --remove-download takes the download off this PC.
-        if (!_autoDownloaded && Environment.GetCommandLineArgs().Contains("--download"))
+        if (!_autoDownloaded && Helpers.TestHooks.Has("--download"))
         {
             _autoDownloaded = true;
             _ = ViewModel.DownloadCommand.ExecuteAsync(null);
         }
-        if (!_autoDownloaded && Environment.GetCommandLineArgs().Contains("--remove-download"))
+        if (!_autoDownloaded && Helpers.TestHooks.Has("--remove-download"))
         {
             _autoDownloaded = true;
             _ = ViewModel.RemoveDownloadAsync();
         }
-        // --read opens the reader once (use with --no-progress so trying it doesn't move your place).
-        if (!_autoRead && Environment.GetCommandLineArgs().Contains("--read"))
+        if (!_autoRead && Helpers.TestHooks.Has("--read"))
         {
             _autoRead = true;
             DispatcherQueue.TryEnqueue(() => ViewModel.ReadCommand.Execute(null));
@@ -83,8 +77,6 @@ public sealed partial class ItemPage : Page
         ViewModel.LoadCommand.Execute(null);
     }
 
-    // ---- Links ----
-
     private void OnAuthorClick(object sender, RoutedEventArgs e)
     {
         if (Clicked.Item<AuthorRef>(sender) is { } author) Navigation.OpenAuthor(author.Id);
@@ -96,8 +88,6 @@ public sealed partial class ItemPage : Page
         var libraryId = ViewModel.Item.LibraryId ?? AppServices.State.SelectedLibrary?.Id;
         if (libraryId is not null) Navigation.OpenSeries(series.Id, libraryId, series.Name);
     }
-
-    // ---- Description: six lines, with More for the rest ----
 
     private void OnDescriptionSizeChanged(object sender, SizeChangedEventArgs e)
     {
@@ -111,12 +101,9 @@ public sealed partial class ItemPage : Page
         MoreButton.Content = _expanded ? "Less" : "More";
     }
 
-    // ---- The cover, full size ----
-
     private async void OnCoverClick(object sender, RoutedEventArgs e)
     {
         var id = ViewModel.ItemId;
-        // The saved cover straight away, then the original from the server.
         ZoomImage.Source = CoverLoader.Cached(id)?.Image;
         ZoomScroller.ChangeView(0, 0, 1, disableAnimation: true);
         Zoom.Visibility = Visibility.Visible;
@@ -142,10 +129,8 @@ public sealed partial class ItemPage : Page
 
     private void OnZoomBackgroundTapped(object sender, TappedRoutedEventArgs e) => CloseZoom();
 
-    /// <summary>A click on the picture itself doesn't close it.</summary>
     private void OnZoomImageTapped(object sender, TappedRoutedEventArgs e) => e.Handled = true;
 
-    /// <summary>Double-click zooms in on that spot, or back out.</summary>
     private void OnZoomImageDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
         e.Handled = true;
@@ -176,7 +161,6 @@ public sealed partial class ItemPage : Page
         if (Clicked.Item<BookmarkRow>(sender) is { } row) _ = ViewModel?.PlayFromAsync(row.Bookmark.Time);
     }
 
-    /// <summary>Right-click, the Menu key or Shift+F10: Rename… and Delete.</summary>
     private void OnBookmarkContextRequested(UIElement sender, ContextRequestedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: BookmarkRow row } element) return;
@@ -189,7 +173,6 @@ public sealed partial class ItemPage : Page
         if (Clicked.Item<EpisodeRow>(sender) is { } row) _ = ViewModel?.PlayEpisodeAsync(row.Id);
     }
 
-    /// <summary>Download, Cancel or Retry; once downloaded, a menu to remove it.</summary>
     private void OnDownloadClick(object sender, RoutedEventArgs e)
     {
         if (ViewModel is not { } vm) return;

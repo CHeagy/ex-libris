@@ -10,7 +10,6 @@ namespace ExLibris.Tests;
 
 internal static class TestSetup
 {
-    /// <summary>Keeps the tests' log and files out of the real %LOCALAPPDATA%\ExLibris.</summary>
     [ModuleInitializer]
     internal static void Init()
     {
@@ -18,7 +17,6 @@ internal static class TestSetup
     }
 }
 
-/// <summary>A pretend server: answers each request with the function given, and records what it saw.</summary>
 internal sealed class FakeServer : HttpMessageHandler
 {
     public sealed record Seen(string Method, Uri Url, string? Authorization, string? Body, Dictionary<string, string> Headers);

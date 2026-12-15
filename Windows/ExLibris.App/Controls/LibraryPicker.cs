@@ -6,10 +6,6 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace ExLibris.App.Controls;
 
-/// <summary>
-/// Chooses the library, when there's more than one. A small drop-down button showing the
-/// current library's name, like LibraryPicker in HomeView.swift.
-/// </summary>
 public sealed partial class LibraryPicker : DropDownButton
 {
     private readonly MenuFlyout _menu = new() { Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.BottomEdgeAlignedLeft };

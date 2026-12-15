@@ -5,7 +5,6 @@ namespace ExLibris.Core.Text;
 
 public static partial class TextFormat
 {
-    /// <summary>"12h 5m", "3h", "45m", "&lt;1m"; empty for nothing. Like shortDuration in ExLibrisApp.swift.</summary>
     public static string ShortDuration(double seconds)
     {
         if (!double.IsFinite(seconds) || seconds <= 0) return "";
@@ -15,8 +14,6 @@ public static partial class TextFormat
         return m > 0 ? $"{m}m" : "<1m";
     }
 
-    /// <summary>"4:05" or "1:02:03", for chapter lengths and positions.</summary>
-    /// <summary>"412 MB", "1.3 GB", "820 KB"</summary>
     public static string FileSize(long bytes) => bytes switch
     {
         >= 1L << 30 => $"{bytes / (double)(1L << 30):0.0} GB",
@@ -31,17 +28,24 @@ public static partial class TextFormat
         return t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes}:{t.Seconds:00}";
     }
 
-    /// <summary>"1 book", "3 books".</summary>
     public static string Count(int n, string noun) =>
         n == 1 ? $"1 {noun}" : $"{n.ToString("N0", CultureInfo.CurrentCulture)} {noun}s";
 
-    /// <summary>Joins the parts that aren't empty with " · ".</summary>
+    public static string Relative(DateTimeOffset? date, DateTimeOffset now)
+    {
+        if (date is not { } d) return "never";
+        var ago = now - d;
+        if (ago < TimeSpan.FromMinutes(1)) return "just now";
+        if (ago < TimeSpan.FromHours(1)) return $"{(int)ago.TotalMinutes} min ago";
+        if (ago < TimeSpan.FromDays(1)) return $"{(int)ago.TotalHours} hr ago";
+        if (ago < TimeSpan.FromDays(2)) return "yesterday";
+        if (ago < TimeSpan.FromDays(31)) return $"{(int)ago.TotalDays} days ago";
+        if (ago < TimeSpan.FromDays(365)) return ago.TotalDays < 61 ? "1 month ago" : $"{(int)(ago.TotalDays / 30.4)} months ago";
+        return ago.TotalDays < 730 ? "1 year ago" : $"{(int)(ago.TotalDays / 365.25)} years ago";
+    }
+
     public static string Dot(params string?[] parts) => string.Join(" · ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
 
-    /// <summary>
-    /// Plain text from the simple HTML Audiobookshelf keeps in descriptions: line breaks and
-    /// paragraphs kept, tags dropped, common entities decoded. Like strippingHTML in ItemDetailView.swift.
-    /// </summary>
     public static string StripHtml(string? html)
     {
         if (string.IsNullOrEmpty(html)) return "";
@@ -53,7 +57,6 @@ public static partial class TextFormat
         return s.Trim();
     }
 
-    /// <summary>"AB" for "Ann Brown"; the first letters of the first two words.</summary>
     public static string Initials(string name) =>
         string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpper(w[0], CultureInfo.CurrentCulture)));
 

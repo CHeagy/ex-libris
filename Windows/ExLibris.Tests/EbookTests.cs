@@ -34,12 +34,8 @@ public class EbookPositionTests : IDisposable
         positions.Save("b1", "epubcfi(/6/8)", 0.3, Server("epubcfi(/6/4)", 1000));
         var savedAt = positions.Position("b1")!.UpdatedAt;
 
-        // The server still has the place it had when this one was saved: nobody read on elsewhere,
-        // even though listening to the audio made its timestamp newer.
         Assert.Equal("epubcfi(/6/8)", positions.StartPosition(Server("epubcfi(/6/4)", savedAt + 60_000), "b1")?.Location);
-        // Read on another device since: the server's place wins.
         Assert.Equal("epubcfi(/6/20)", positions.StartPosition(Server("epubcfi(/6/20)", savedAt + 60_000), "b1")?.Location);
-        // A different place, but older than this PC's: this PC's wins.
         Assert.Equal("epubcfi(/6/8)", positions.StartPosition(Server("epubcfi(/6/20)", savedAt - 60_000), "b1")?.Location);
     }
 
@@ -61,7 +57,6 @@ public class EbookPositionTests : IDisposable
         var later = positions.Position("b1")!.UpdatedAt + 60_000;
         var sent = new List<string>();
 
-        // b2 was read on another device since: not sent. b3 can't be sent (offline): kept for later.
         var any = await positions.FlushPendingAsync(
             id => id == "b2" ? new MediaProgress { LibraryItemId = "b2", EbookLocation = "9", LastUpdate = later } : null,
             (id, p) =>

@@ -40,7 +40,7 @@ public sealed class BookmarkTests : IDisposable
         Assert.Equal("Bookmark", user.Bookmarks[1].DisplayTitle);
 
         var without = JsonSerializer.Deserialize<User>("""{"id":"u1","username":"claire"}""", Json.Options)!;
-        Assert.Null(without.Bookmarks); // not sent: keep what we have
+        Assert.Null(without.Bookmarks);
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class BookmarkTests : IDisposable
 
         Assert.Equal(125, first.Time);
         Assert.Equal("Chapter 3", first.Title);
-        Assert.Equal((first.Id, "Chapter 3"), (again.Id, again.Title)); // the one already there
+        Assert.Equal((first.Id, "Chapter 3"), (again.Id, again.Title));
         Assert.Single(store.All);
         Assert.Equal(1, store.PendingCount);
         Assert.Equal(1, changes);
@@ -81,9 +81,8 @@ public sealed class BookmarkTests : IDisposable
         store.Rename(early, "The beginning");
         store.Delete(store.ForItem("b2")[0]);
         store.Add("b1", 200, "Middle");
-        Assert.False(store.Rename(store.ForItem("b1")[0], "  ")); // a blank name changes nothing
+        Assert.False(store.Rename(store.ForItem("b1")[0], "  "));
 
-        // The server's next answer doesn't have the changes yet; they still show.
         store.ApplyServer([B("b1", 300, "Later"), B("b1", 60, "Early"), B("b2", 10, "Other book")]);
         var reopened = new BookmarkStore(_file);
         foreach (var s in new[] { store, reopened })
@@ -158,7 +157,7 @@ public sealed class BookmarkTests : IDisposable
         Assert.True(await store.FlushAsync(_ =>
         {
             sent++;
-            store.Reset(); // signed out mid-request
+            store.Reset();
             return Task.CompletedTask;
         }));
         Assert.Equal(1, sent);

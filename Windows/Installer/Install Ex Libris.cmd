@@ -1,5 +1,4 @@
 @echo off
-rem Installs Ex Libris for this Windows user. See Install.ps1.
 if not exist "%~dp0app\ExLibris.exe" goto notextracted
 powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0Install.ps1"
 goto :eof
