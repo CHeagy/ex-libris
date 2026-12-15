@@ -1,7 +1,7 @@
 #!/bin/bash
 # Usage: scripts/release.sh [--ios] [--mac] [--dry-run]
 #
-# Each release needs an entry for its version and build in site/exlibris/changelog.json.
+# Each release needs an entry for its version and build in site/exlibris/changelog/<ios|mac>.json.
 #
 # Environment:
 #   ASC_KEY_ID, ASC_ISSUER_ID   App Store Connect API key (required)
@@ -60,7 +60,7 @@ changes_html() {
     python3 - "$1" "$version" "$build" <<'EOF'
 import html, json, sys
 platform, version, build = sys.argv[1], sys.argv[2], int(sys.argv[3])
-for entry in json.load(open("site/exlibris/changelog.json")).get(platform, []):
+for entry in json.load(open(f"site/exlibris/changelog/{platform}.json")):
     if entry.get("version") == version and entry.get("build") == build and entry.get("changes"):
         print("<ul>" + "".join(f"<li>{html.escape(c)}</li>" for c in entry["changes"]) + "</ul>")
         sys.exit(0)
@@ -71,7 +71,7 @@ changes_text() {
     python3 - "$1" "$version" "$build" <<'EOF'
 import json, sys
 platform, version, build = sys.argv[1], sys.argv[2], int(sys.argv[3])
-for entry in json.load(open("site/exlibris/changelog.json")).get(platform, []):
+for entry in json.load(open(f"site/exlibris/changelog/{platform}.json")):
     if entry.get("version") == version and entry.get("build") == build and entry.get("changes"):
         print("\n".join("• " + c for c in entry["changes"]))
         sys.exit(0)
@@ -82,7 +82,7 @@ for platform in ios mac; do
     if [ "$platform" = ios ] && [ $ios -eq 0 ]; then continue; fi
     if [ "$platform" = mac ] && [ $mac -eq 0 ]; then continue; fi
     changes_html "$platform" > /dev/null || [ $upload -eq 0 ] \
-        || stop "add a \"$platform\" entry with \"version\": \"$version\", \"build\": $build to site/exlibris/changelog.json and commit it"
+        || stop "add an entry with \"version\": \"$version\", \"build\": $build to site/exlibris/changelog/$platform.json and commit it"
 done
 
 feed="https://lyfa.in/updates/exlibris/mac"

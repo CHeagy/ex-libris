@@ -18,7 +18,7 @@ zip=$(ls "$dir"/ExLibris-*-"$build".zip 2>/dev/null | head -1)
 grep -q "<sparkle:version>$build</sparkle:version>" "$dir/appcast.xml" || stop "$dir/appcast.xml doesn't list build $build"
 
 scripts/publish-site.sh
-curl -fsS https://lyfa.in/exlibris/changelog.json | grep -q "\"build\": $build" \
+curl -fsS https://lyfa.in/exlibris/changelog/mac.json | grep -q "\"build\": $build" \
     || stop "the changelog on lyfa.in has no entry for build $build"
 
 share=(-o ControlMaster=auto -o "ControlPath=/tmp/exlibris-%C" -o ControlPersist=60)

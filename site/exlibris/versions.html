@@ -136,12 +136,16 @@ footer a { color: inherit; }
         }
     };
 
-    let data;
-    try {
-        const response = await fetch("changelog.json", { cache: "no-cache" });
-        if (!response.ok) throw new Error(response.status);
-        data = await response.json();
-    } catch {
+    const load = async key => {
+        try {
+            const response = await fetch(`changelog/${key}.json`, { cache: "no-cache" });
+            return response.ok ? await response.json() : [];
+        } catch {
+            return [];
+        }
+    };
+    const data = Object.fromEntries(await Promise.all(order.map(async key => [key, await load(key)])));
+    if (!order.some(key => data[key].length)) {
         log.replaceChildren(make("p", { className: "status", textContent: "The version list couldn't be loaded." }));
         return;
     }

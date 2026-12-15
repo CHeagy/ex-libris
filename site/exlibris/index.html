@@ -252,9 +252,9 @@ footer a { color: inherit; }
     }
 
     async function iphone() {
-        const response = await fetch("changelog.json", { cache: "no-cache" });
+        const response = await fetch("changelog/ios.json", { cache: "no-cache" });
         if (!response.ok) throw new Error(response.status);
-        const latest = ((await response.json()).ios || [])[0];
+        const latest = (await response.json())[0];
         if (!latest) return;
         const card = document.getElementById("iphone");
         const label = latest.build ? `Version ${latest.version} (${latest.build})` : `Version ${latest.version}`;
