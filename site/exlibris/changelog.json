@@ -1,6 +1,13 @@
 {
     "windows": [
         {
+            "version": "0.5.2",
+            "date": "2026-12-14",
+            "changes": [
+                "The update notice is shorter and links to this page to show what's new."
+            ]
+        },
+        {
             "version": "0.5.1",
             "date": "2026-12-14",
             "changes": [
