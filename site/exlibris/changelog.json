@@ -71,6 +71,14 @@
     ],
     "windows": [
         {
+            "version": "0.7.0",
+            "date": "2026-12-14",
+            "changes": [
+                "Edit a book's details: click Edit on its page, or right-click it and choose Edit Details. Change the title, authors, narrators, series, genres, tags, description and more, then save with Ctrl+S.",
+                "Match a book with Audible or another source your server offers to fill in its details, and change its cover."
+            ]
+        },
+        {
             "version": "0.6.0",
             "date": "2026-12-14",
             "changes": [
