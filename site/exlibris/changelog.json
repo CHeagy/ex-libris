@@ -71,6 +71,14 @@
     ],
     "windows": [
         {
+            "version": "0.8.0",
+            "date": "2026-12-15",
+            "changes": [
+                "Listening stats, from the sidebar or the account menu: time listened today, in the last 7 days and in total, your streak, a chart of the last 30 days, and your most-listened books.",
+                "Point at a day on the chart, or use the arrow keys, to see how long you listened that day."
+            ]
+        },
+        {
             "version": "0.7.0",
             "date": "2026-12-14",
             "changes": [
