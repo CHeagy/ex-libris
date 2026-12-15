@@ -38,6 +38,7 @@ public sealed partial class NowPlayingBar : UserControl
     {
         InitializeComponent();
         Scrubber.ThumbToolTipValueConverter = new ClockConverter();
+        Scrubber.ValueChanged += OnScrubberChanged;
         Scrubber.AddHandler(PointerPressedEvent, new PointerEventHandler((_, _) =>
         {
             _dragging = true;
@@ -112,8 +113,7 @@ public sealed partial class NowPlayingBar : UserControl
     {
         if (_dragging) return;
         _updating = true;
-        Scrubber.Maximum = Math.Max(1, Player.SpanLength);
-        Scrubber.Value = Player.SpanPosition;
+        Scrubber.Follow(Player.SpanPosition, Math.Max(1, Player.SpanLength));
         _updating = false;
     }
 
