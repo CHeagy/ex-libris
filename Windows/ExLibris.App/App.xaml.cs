@@ -32,6 +32,20 @@ public partial class App : Application
 
         AppServices.Updater.Start(DispatcherQueue.GetForCurrentThread());
         await AppServices.State.BootstrapAsync();
+        Taskbar.RefreshJumpList();
+        Taskbar.Run(Core.Storage.LaunchAction.Parse(Environment.GetCommandLineArgs()));
+    }
+
+    /// <summary>Someone opened Ex Libris while it was running, perhaps from the jump list.</summary>
+    public static void OpenedAgain(string? arguments)
+    {
+        BringToFront();
+        _ui?.TryEnqueue(() =>
+        {
+            var action = Core.Storage.LaunchAction.Parse(Taskbar.SplitCommandLine(arguments));
+            if (action is not null) Log.Info("Opened again with a jump list action");
+            Taskbar.Run(action);
+        });
     }
 
     public static void BringToFront() => _ui?.TryEnqueue(() =>

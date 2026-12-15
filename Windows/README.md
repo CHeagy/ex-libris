@@ -39,6 +39,9 @@ Ctrl+L the playing book, Ctrl+1-9 sidebar sections, Ctrl+F search, F5 refresh, A
 On a playlist or collection you can edit: Alt+Up/Down moves the focused book, Delete removes it.
 On a book's Edit Details page: Ctrl+S saves.
 On Listening Stats, the Left and Right arrow keys (and Home and End) step through the chart's days.
+The taskbar preview has Back, Play/Pause and Forward buttons while a book is loaded. Right-click the taskbar icon for
+Continue Listening (or just Resume Listening when Windows' recent-items setting is off); `--listen <itemId>` and
+`--resume` do the same from a command line.
 
 Only one copy runs per install folder: opening it again brings the running window forward.
 
