@@ -173,6 +173,12 @@ public sealed partial class ItemPage : Page
         if (Clicked.Item<EpisodeRow>(sender) is { } row) _ = ViewModel?.PlayEpisodeAsync(row.Id);
     }
 
+    private void OnEpisodeContextRequested(UIElement sender, ContextRequestedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: EpisodeRow row } element && ViewModel?.Item is { } item)
+            ItemMenu.Show(element, new MenuTarget(item, row.Id), e);
+    }
+
     private void OnDownloadClick(object sender, RoutedEventArgs e)
     {
         if (ViewModel is not { } vm) return;

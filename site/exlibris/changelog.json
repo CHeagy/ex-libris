@@ -71,6 +71,15 @@
     ],
     "windows": [
         {
+            "version": "0.6.0",
+            "date": "2026-12-14",
+            "changes": [
+                "Playlists and collections: right-click a book (or a podcast episode) to add it to a playlist or collection, or start a new one.",
+                "Rename or delete a playlist, and edit a collection's name and description or delete it, from its page.",
+                "Reorder a playlist or collection by dragging the handle beside each book, or with Alt+Up and Alt+Down. Right-click a book there, or press Delete, to remove it."
+            ]
+        },
+        {
             "version": "0.5.2",
             "date": "2026-12-14",
             "changes": [

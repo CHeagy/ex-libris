@@ -19,6 +19,7 @@ public static class AppServices
     public static EbookPositions EbookPositions { get; private set; } = null!;
     public static BookmarkStore Bookmarks { get; private set; } = null!;
     public static LiveUpdates Live { get; private set; } = null!;
+    public static Lists Lists { get; private set; } = null!;
     public static Updater Updater { get; private set; } = null!;
     public static DispatcherQueue UI { get; private set; } = null!;
 
@@ -37,6 +38,7 @@ public static class AppServices
         Ebooks = new EbookFiles(Api, AppPaths.EbooksFolder);
         Player = new Player(Api, State, localProgress, Settings, Downloads, ui);
         Live = new LiveUpdates(Api, State, Player, ui);
+        Lists = new Lists(Api, State);
         Updater = new Updater(Settings);
         Preferences.WatchMeteredConnections();
         Downloads.ResumeIncomplete();

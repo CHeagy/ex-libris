@@ -533,6 +533,44 @@ public sealed class AbsClient
     public Task<BookCollection> CollectionAsync(string id, CancellationToken ct = default) =>
         GetAsync<BookCollection>($"api/collections/{id}", ct: ct);
 
+    public Task CreatePlaylistAsync(string libraryId, string name, PlaylistItemRef first, CancellationToken ct = default) =>
+        SendAsync("POST", "api/playlists", body: new { libraryId, name, items = new[] { first } }, ct: ct);
+
+    public Task AddToPlaylistAsync(string playlistId, PlaylistItemRef item, CancellationToken ct = default) =>
+        SendAsync("POST", $"api/playlists/{playlistId}/item", body: item, ct: ct);
+
+    public Task RemoveFromPlaylistAsync(string playlistId, PlaylistItemRef item, CancellationToken ct = default) =>
+        SendAsync("DELETE", item.EpisodeId is null
+            ? $"api/playlists/{playlistId}/item/{item.LibraryItemId}"
+            : $"api/playlists/{playlistId}/item/{item.LibraryItemId}/{item.EpisodeId}", ct: ct);
+
+    public Task RenamePlaylistAsync(string playlistId, string name, CancellationToken ct = default) =>
+        SendAsync("PATCH", $"api/playlists/{playlistId}", body: new { name }, ct: ct);
+
+    public Task ReorderPlaylistAsync(string playlistId, IReadOnlyList<PlaylistItemRef> items, CancellationToken ct = default) =>
+        SendAsync("PATCH", $"api/playlists/{playlistId}", body: new { items }, ct: ct);
+
+    public Task DeletePlaylistAsync(string playlistId, CancellationToken ct = default) =>
+        SendAsync("DELETE", $"api/playlists/{playlistId}", ct: ct);
+
+    public Task CreateCollectionAsync(string libraryId, string name, string firstBookId, CancellationToken ct = default) =>
+        SendAsync("POST", "api/collections", body: new { libraryId, name, books = new[] { firstBookId } }, ct: ct);
+
+    public Task AddToCollectionAsync(string collectionId, string bookId, CancellationToken ct = default) =>
+        SendAsync("POST", $"api/collections/{collectionId}/book", body: new { id = bookId }, ct: ct);
+
+    public Task RemoveFromCollectionAsync(string collectionId, string bookId, CancellationToken ct = default) =>
+        SendAsync("DELETE", $"api/collections/{collectionId}/book/{bookId}", ct: ct);
+
+    public Task UpdateCollectionAsync(string collectionId, string name, string description, CancellationToken ct = default) =>
+        SendAsync("PATCH", $"api/collections/{collectionId}", body: new { name, description }, ct: ct);
+
+    public Task ReorderCollectionAsync(string collectionId, IReadOnlyList<string> bookIds, CancellationToken ct = default) =>
+        SendAsync("PATCH", $"api/collections/{collectionId}", body: new { books = bookIds }, ct: ct);
+
+    public Task DeleteCollectionAsync(string collectionId, CancellationToken ct = default) =>
+        SendAsync("DELETE", $"api/collections/{collectionId}", ct: ct);
+
     public static readonly string[] SupportedMimeTypes =
         ["audio/flac", "audio/mpeg", "audio/mp4", "audio/aac", "audio/x-m4a", "audio/x-m4b", "audio/wav", "audio/x-wav"];
 
