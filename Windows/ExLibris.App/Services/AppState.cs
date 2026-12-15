@@ -29,7 +29,13 @@ public sealed partial class AppState : ObservableObject
         MayDelete = settings.GetBool(SettingKeys.MayDelete);
         MayDownload = settings.GetBool(SettingKeys.MayDownload, fallback: true);
         SelectedLibraryId = settings.GetString(SettingKeys.SelectedLibraryId);
-        if (IsSignedIn) SetLibraries(api.CachedLibraries() ?? []);
+        if (IsSignedIn)
+        {
+            SetLibraries(api.CachedLibraries() ?? []);
+            // Until the server answers (or if it can't be reached), start from the positions it last reported.
+            ApplyProgress(ProgressSnapshot.Load(cache, api.ServerUrl), save: false);
+            Log.Info($"Started with {_progress.Count} saved positions");
+        }
         IsOnline = api.Connectivity.IsOnline;
 
         api.SignedOut += () => AppServices.OnUI(ResetSignedOutState);
@@ -193,14 +199,20 @@ public sealed partial class AppState : ObservableObject
         }
     }
 
-    private void ApplyProgress(IEnumerable<MediaProgress> list)
+    private void ApplyProgress(IEnumerable<MediaProgress> list, bool save = true)
     {
         var map = new Dictionary<string, MediaProgress>();
         foreach (var p in list)
             if (!map.TryGetValue(p.Key, out var old) || (p.LastUpdate ?? 0) > (old.LastUpdate ?? 0)) map[p.Key] = p;
         _progress = map;
+        if (save) SaveProgressSnapshot();
         OnPropertyChanged(nameof(ProgressCount));
         ProgressChanged?.Invoke();
+    }
+
+    private void SaveProgressSnapshot()
+    {
+        if (IsSignedIn || _api.IsSignedIn) ProgressSnapshot.Save(_cache, _api.ServerUrl, _progress.Values);
     }
 
     private static void ApplyBookmarks(User user)
@@ -231,6 +243,7 @@ public sealed partial class AppState : ObservableObject
     {
         if (_progress.TryGetValue(progress.Key, out var old) && (progress.LastUpdate ?? 0) <= (old.LastUpdate ?? 0)) return false;
         _progress = new Dictionary<string, MediaProgress>(_progress) { [progress.Key] = progress };
+        SaveProgressSnapshot();
         OnPropertyChanged(nameof(ProgressCount));
         ProgressChanged?.Invoke();
         return true;

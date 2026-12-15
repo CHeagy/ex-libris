@@ -57,3 +57,30 @@ public sealed class TaskbarTests
         Assert.Equal("\"c:\\dir \\\\\"", LaunchAction.Join(["c:\\dir \\"]));
     }
 }
+
+public sealed class ProgressSnapshotTests
+{
+    [Fact]
+    public void Positions_are_kept_per_server_and_go_with_the_cache()
+    {
+        var cache = new ExLibris.Core.Storage.ResponseCache(Path.Combine(Path.GetTempPath(), "exlibris-tests", Guid.NewGuid().ToString("N")));
+        var server = new Uri("https://abs.example.com");
+        Assert.Empty(ProgressSnapshot.Load(cache, server));
+
+        ProgressSnapshot.Save(cache, server, [
+            new ExLibris.Core.Api.MediaProgress { LibraryItemId = "b1", CurrentTime = 61197, Duration = 92227, LastUpdate = 1700000000000 },
+            new ExLibris.Core.Api.MediaProgress { LibraryItemId = "p1", EpisodeId = "e1", CurrentTime = 12, IsFinished = true },
+        ]);
+        var back = ProgressSnapshot.Load(cache, server);
+        Assert.Equal(2, back.Count);
+        Assert.Equal(61197, back[0].CurrentTime);
+        Assert.Equal(1700000000000, back[0].LastUpdate);
+        Assert.Equal("p1-e1", back[1].Key);
+        Assert.True(back[1].IsFinished);
+
+        Assert.Empty(ProgressSnapshot.Load(cache, new Uri("https://other.example.com")));
+        Assert.Empty(ProgressSnapshot.Load(cache, null));
+        cache.RemoveAll();
+        Assert.Empty(ProgressSnapshot.Load(cache, server));
+    }
+}
