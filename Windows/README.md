@@ -29,6 +29,13 @@ dotnet test ExLibris.Tests
   others in `Helpers/TestHooks.cs` callers) work in Debug builds, and in Release builds only with
   `EXLIBRIS_TEST_HOOKS=1`.
 
+## Keyboard
+
+Ctrl+P play or pause, Ctrl+Left/Right skip, Ctrl+Shift+Left/Right chapters, Ctrl+B bookmark,
+Ctrl+L the playing book, Ctrl+1-9 sidebar sections, Ctrl+F search, F5 refresh, Alt+Left back.
+
+Only one copy runs per install folder: opening it again brings the running window forward.
+
 ## Data
 
 `%LOCALAPPDATA%\ExLibris`: settings, cached server answers, downloads, bookmarks, logs.

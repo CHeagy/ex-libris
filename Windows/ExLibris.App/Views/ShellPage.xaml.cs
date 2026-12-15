@@ -62,6 +62,25 @@ public sealed partial class ShellPage : Page
         var ctrlB = new KeyboardAccelerator { Key = VirtualKey.B, Modifiers = VirtualKeyModifiers.Control };
         ctrlB.Invoked += (_, e) => e.Handled = BookmarkActions.AddAtCurrentPosition() is not null;
         KeyboardAccelerators.Add(ctrlB);
+
+        var ctrl = VirtualKeyModifiers.Control;
+        var ctrlShift = VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift;
+        Shortcut(VirtualKey.P, ctrl, () => Playing(p => p.TogglePlayPause()));
+        Shortcut(VirtualKey.Left, ctrl, () => !Typing() && Playing(p => p.SkipBack()));
+        Shortcut(VirtualKey.Right, ctrl, () => !Typing() && Playing(p => p.SkipForward()));
+        Shortcut(VirtualKey.Left, ctrlShift, () => !Typing() && Playing(p => p.PreviousChapter(), needsChapters: true));
+        Shortcut(VirtualKey.Right, ctrlShift, () => !Typing() && Playing(p => p.NextChapter(), needsChapters: true));
+        Shortcut(VirtualKey.L, ctrl, () =>
+        {
+            if (!Player.HasItem) return false;
+            _ = Controls.NowPlayingBar.OpenPlayingBookAsync();
+            return true;
+        });
+        for (var n = 1; n <= 9; n++)
+        {
+            var position = n;
+            Shortcut(VirtualKey.Number0 + n, ctrl, () => GoToPosition(position));
+        }
         PointerPressed += (_, e) =>
         {
             if (e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.XButton1Pressed) e.Handled = GoBack();
@@ -82,6 +101,35 @@ public sealed partial class ShellPage : Page
                 Nav.IsBackEnabled = false;
             }
         }
+    }
+
+    private static Player Player => AppServices.Player;
+
+    private void Shortcut(VirtualKey key, VirtualKeyModifiers modifiers, Func<bool> action)
+    {
+        var accelerator = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
+        accelerator.Invoked += (_, e) => e.Handled = action();
+        KeyboardAccelerators.Add(accelerator);
+    }
+
+    private static bool Playing(Action<Player> action, bool needsChapters = false)
+    {
+        if (!Player.HasItem || needsChapters && Player.Chapters.Count == 0) return false;
+        action(Player);
+        return true;
+    }
+
+    private bool Typing() =>
+        FocusManager.GetFocusedElement(XamlRoot) is TextBox or PasswordBox or RichEditBox or AutoSuggestBox;
+
+    private bool GoToPosition(int position)
+    {
+        var tag = Nav.MenuItems.OfType<NavigationViewItem>()
+            .Where(i => i.Visibility == Visibility.Visible)
+            .ElementAtOrDefault(position - 1)?.Tag as string;
+        if (tag is null) return false;
+        Go(tag);
+        return true;
     }
 
     private NavigationViewItem? ItemFor(string tag) =>

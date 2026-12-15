@@ -29,7 +29,7 @@
             </Grid.ColumnDefinitions>
 
             <Button Style="{StaticResource BarButton}" Padding="4" HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Left" Click="OnOpenBook" ToolTipService.ToolTip="Open the book"
+                    HorizontalContentAlignment="Left" Click="OnOpenBook" ToolTipService.ToolTip="Open the book (Ctrl+L)" AutomationProperties.AcceleratorKey="Control+L"
                     AutomationProperties.Name="{x:Bind helpers:Accessible.Open(Player.Title), Mode=OneWay}">
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
@@ -50,7 +50,7 @@
 
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
-                    <Button Style="{StaticResource BarButton}" Click="OnPreviousChapter" ToolTipService.ToolTip="Previous chapter" AutomationProperties.Name="Previous chapter">
+                    <Button Style="{StaticResource BarButton}" Click="OnPreviousChapter" ToolTipService.ToolTip="Previous chapter (Ctrl+Shift+Left)" AutomationProperties.AcceleratorKey="Control+Shift+Left" AutomationProperties.Name="Previous chapter">
                         <FontIcon Glyph="&#xE892;" FontSize="16" />
                     </Button>
                     <Button Style="{StaticResource BarButton}" x:Name="SkipBackButton" Click="OnSkipBack">
@@ -73,7 +73,7 @@
                             <FontIcon Glyph="&#xEB9D;" FontSize="16" />
                         </StackPanel>
                     </Button>
-                    <Button Style="{StaticResource BarButton}" Click="OnNextChapter" ToolTipService.ToolTip="Next chapter" AutomationProperties.Name="Next chapter">
+                    <Button Style="{StaticResource BarButton}" Click="OnNextChapter" ToolTipService.ToolTip="Next chapter (Ctrl+Shift+Right)" AutomationProperties.AcceleratorKey="Control+Shift+Right" AutomationProperties.Name="Next chapter">
                         <FontIcon Glyph="&#xE893;" FontSize="16" />
                     </Button>
                 </StackPanel>
@@ -115,7 +115,7 @@
                     </Button.Flyout>
                 </Button>
                 <Button x:Name="BookmarkButton" Style="{StaticResource BarButton}" Click="OnAddBookmark"
-                        ToolTipService.ToolTip="Add bookmark (Ctrl+B)" AutomationProperties.Name="Add bookmark">
+                        ToolTipService.ToolTip="Add bookmark (Ctrl+B)" AutomationProperties.Name="Add bookmark" AutomationProperties.AcceleratorKey="Control+B">
                     <Grid Width="16" Height="16">
                         <PathIcon x:Name="BookmarkGlyph" Data="F0 M3.5,1.5 L12.5,1.5 L12.5,15 L8,11.6 L3.5,15 Z M4.75,2.75 L4.75,12.5 L8,10.05 L11.25,12.5 L11.25,2.75 Z" />
                         <PathIcon x:Name="BookmarkGlyphFilled" Data="M3.5,1.5 L12.5,1.5 L12.5,15 L8,11.6 L3.5,15 Z" Visibility="Collapsed"

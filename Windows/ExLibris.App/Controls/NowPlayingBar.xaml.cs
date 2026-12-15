@@ -74,8 +74,11 @@ public sealed partial class NowPlayingBar : UserControl
         var forward = (int)Player.SkipForwardSeconds;
         SkipBackText.Text = back.ToString();
         SkipForwardText.Text = forward.ToString();
-        ToolTipService.SetToolTip(SkipBackButton, $"Back {back} seconds");
-        ToolTipService.SetToolTip(SkipForwardButton, $"Forward {forward} seconds");
+        ToolTipService.SetToolTip(SkipBackButton, $"Back {back} seconds (Ctrl+Left)");
+        ToolTipService.SetToolTip(SkipForwardButton, $"Forward {forward} seconds (Ctrl+Right)");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAcceleratorKey(SkipBackButton, "Control+Left");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAcceleratorKey(SkipForwardButton, "Control+Right");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAcceleratorKey(PlayButton, "Control+P");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(SkipBackButton, $"Back {back} seconds");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(SkipForwardButton, $"Forward {forward} seconds");
     }
@@ -101,7 +104,7 @@ public sealed partial class NowPlayingBar : UserControl
     {
         PlayGlyph.Glyph = Player.IsPlaying ? "" : "";
         var label = Player.IsPlaying ? "Pause" : "Play";
-        ToolTipService.SetToolTip(PlayButton, label);
+        ToolTipService.SetToolTip(PlayButton, $"{label} (Ctrl+P)");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PlayButton, label);
     }
 
@@ -143,9 +146,11 @@ public sealed partial class NowPlayingBar : UserControl
     private void OnStop(object sender, RoutedEventArgs e) => _ = Player.StopAsync();
     private void OnErrorClosed(InfoBar sender, InfoBarClosedEventArgs args) => Player.ErrorMessage = null;
 
-    private async void OnOpenBook(object sender, RoutedEventArgs e)
+    private void OnOpenBook(object sender, RoutedEventArgs e) => _ = OpenPlayingBookAsync();
+
+    public static async Task OpenPlayingBookAsync()
     {
-        if (Player.Current is not { } current) return;
+        if (AppServices.Player.Current is not { } current) return;
         try
         {
             Navigation.OpenItem(await AppServices.Api.ItemAsync(current.ItemId));
