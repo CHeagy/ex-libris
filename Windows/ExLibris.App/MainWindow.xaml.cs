@@ -1,7 +1,9 @@
 using ExLibris.App.Services;
 using ExLibris.App.Views;
 using Microsoft.UI.Windowing;
+using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
+using Microsoft.Windows.AppLifecycle;
 
 namespace ExLibris.App;
 
@@ -34,10 +36,23 @@ public sealed partial class MainWindow : Window
         if (_closing || !AppServices.Player.HasItem) return;
         args.Cancel = true;
         _closing = true;
+        AppInstance.GetCurrent().UnregisterKey();
         AppWindow.Hide();
         await Task.WhenAny(AppServices.Player.StopAsync(wait: true), Task.Delay(TimeSpan.FromSeconds(5)));
         Close();
     }
+
+    public void BringToFront()
+    {
+        if (_closing) return;
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter) presenter.Restore();
+        AppWindow.Show();
+        Activate();
+        SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr window);
 
     private void ShowCurrentPage()
     {

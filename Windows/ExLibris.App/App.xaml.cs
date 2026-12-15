@@ -7,17 +7,21 @@ namespace ExLibris.App;
 
 public partial class App : Application
 {
+    private static App? _current;
+    private static DispatcherQueue? _ui;
     private MainWindow? _window;
 
     public App()
     {
         InitializeComponent();
+        _current = this;
         UnhandledException += (_, e) => Log.Error("Unhandled error", e.Exception, withStack: true);
     }
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
-        AppServices.Start(DispatcherQueue.GetForCurrentThread());
+        _ui = DispatcherQueue.GetForCurrentThread();
+        AppServices.Start(_ui);
         Log.Info($"Launched, version {Core.Api.AbsClient.ClientVersion}, signed in: {AppServices.State.IsSignedIn}");
 
         if (Helpers.TestHooks.Has("--spoil-token")) AppServices.Api.SpoilAccessTokenForTesting();
@@ -29,4 +33,10 @@ public partial class App : Application
         AppServices.Updater.Start(DispatcherQueue.GetForCurrentThread());
         await AppServices.State.BootstrapAsync();
     }
+
+    public static void BringToFront() => _ui?.TryEnqueue(() =>
+    {
+        Log.Info("Opened again; showing this window");
+        _current?._window?.BringToFront();
+    });
 }

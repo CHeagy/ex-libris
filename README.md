@@ -3,7 +3,7 @@
 An Audiobookshelf client for iPhone, CarPlay, Mac and Windows.
 
 - **iPhone and Mac:** SwiftUI, one codebase (`ExLibris/`).
-- **Windows:** C# and WinUI 3 (`Windows/`, see `Windows/PLAN.md`).
+- **Windows:** C# and WinUI 3 (`Windows/`, see `Windows/README.md`).
 - **Download page:** https://lyfa.in/exlibris/
 
 ## Features

@@ -1,0 +1,51 @@
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.Windows.AppLifecycle;
+
+namespace ExLibris.App;
+
+public static class Program
+{
+    [STAThread]
+    private static int Main()
+    {
+        WinRT.ComWrappersSupport.InitializeComWrappers();
+        if (HandedToRunningCopy()) return 0;
+        Application.Start(start =>
+        {
+            SynchronizationContext.SetSynchronizationContext(new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
+            _ = new App();
+        });
+        return 0;
+    }
+
+    private static bool HandedToRunningCopy()
+    {
+        var folder = AppContext.BaseDirectory.TrimEnd('\\').ToLowerInvariant();
+        var key = "ExLibris-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(folder)))[..16];
+        AppInstance running;
+        try
+        {
+            running = AppInstance.FindOrRegisterForKey(key);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+        if (running.IsCurrent)
+        {
+            running.Activated += (_, _) => App.BringToFront();
+            return false;
+        }
+        AllowSetForegroundWindow(running.ProcessId);
+        var args = AppInstance.GetCurrent().GetActivatedEventArgs();
+        Task.Run(() => running.RedirectActivationToAsync(args).AsTask().Wait()).Wait(TimeSpan.FromSeconds(10));
+        return true;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool AllowSetForegroundWindow(uint processId);
+}
