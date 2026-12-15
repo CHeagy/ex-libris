@@ -34,11 +34,14 @@ public partial class App : Application
         await AppServices.State.BootstrapAsync();
         Taskbar.RefreshJumpList();
         Taskbar.Run(Core.Storage.LaunchAction.Parse(Environment.GetCommandLineArgs()));
+        if (Helpers.TestHooks.Has("--mini") || Helpers.TestHooks.Value("--mini") is not null)
+            await MiniPlayer.OpenForTestingAsync(Helpers.TestHooks.Value("--mini"));
     }
 
     /// <summary>Someone opened Ex Libris while it was running, perhaps from the jump list.</summary>
     public static void OpenedAgain(string? arguments)
     {
+        Log.Info("Opened again; showing this window");
         BringToFront();
         _ui?.TryEnqueue(() =>
         {
@@ -48,9 +51,9 @@ public partial class App : Application
         });
     }
 
-    public static void BringToFront() => _ui?.TryEnqueue(() =>
-    {
-        Log.Info("Opened again; showing this window");
-        _current?._window?.BringToFront();
-    });
+    public static void BringToFront() => _ui?.TryEnqueue(() => _current?._window?.BringToFront());
+
+    public static void MinimizeMainWindow() => _current?._window?.Minimize();
+
+    public static Microsoft.UI.WindowId? MainWindowId => _current?._window?.AppWindow.Id;
 }

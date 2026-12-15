@@ -210,6 +210,10 @@
                         </Flyout>
                     </Button.Flyout>
                 </Button>
+                <Button Style="{StaticResource BarButton}" Click="OnMiniPlayer" ToolTipService.ToolTip="Mini player (Ctrl+Shift+M)"
+                        AutomationProperties.Name="Mini player" AutomationProperties.AcceleratorKey="Control+Shift+M">
+                    <FontIcon Glyph="&#xE8A7;" FontSize="16" />
+                </Button>
                 <Button Style="{StaticResource BarButton}" Click="OnStop" ToolTipService.ToolTip="Close the player" AutomationProperties.Name="Close the player">
                     <FontIcon Glyph="&#xE711;" FontSize="14" />
                 </Button>

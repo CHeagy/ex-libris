@@ -144,6 +144,7 @@ public sealed partial class NowPlayingBar : UserControl
     private void OnPreviousChapter(object sender, RoutedEventArgs e) => Player.PreviousChapter();
     private void OnNextChapter(object sender, RoutedEventArgs e) => Player.NextChapter();
     private void OnStop(object sender, RoutedEventArgs e) => _ = Player.StopAsync();
+    private void OnMiniPlayer(object sender, RoutedEventArgs e) => MiniPlayer.Open();
     private void OnErrorClosed(InfoBar sender, InfoBarClosedEventArgs args) => Player.ErrorMessage = null;
 
     private void OnOpenBook(object sender, RoutedEventArgs e) => _ = OpenPlayingBookAsync();
