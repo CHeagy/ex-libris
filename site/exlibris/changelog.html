@@ -169,7 +169,7 @@ footer a { color: inherit; }
         const ua = navigator.userAgent;
         const platform = navigator.userAgentData?.platform || navigator.platform || "";
         if (/iPhone|iPad|iPod|Watch/.test(ua)) return "ios";
-        if (/Mac/.test(platform) && navigator.maxTouchPoints > 1) return "ios";
+        if (/Mac/.test(platform) && navigator.maxTouchPoints > 0) return "ios";
         if (/Mac/.test(platform) || /Macintosh/.test(ua)) return "mac";
         if (/Win/.test(platform) || /Windows/.test(ua)) return "windows";
         return null;
