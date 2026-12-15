@@ -48,16 +48,15 @@ a { color: var(--accent-deep); }
 .top h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: -.01em; }
 .top p { margin: 4px 0 0; color: var(--muted); }
 
-nav.platforms { display: flex; gap: 10px; margin-bottom: 28px; }
-nav.platforms a {
-    text-decoration: none; font-weight: 600; color: var(--ink);
-    padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+nav.platforms { display: flex; gap: 6px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+nav.platforms button {
+    font: inherit; font-weight: 600; color: var(--muted); background: none; cursor: pointer;
+    padding: 8px 16px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent;
 }
-nav.platforms a:hover { border-color: var(--accent); }
-nav.platforms:has(a:only-child) { display: none; }
-
-section.platform + section.platform { margin-top: 48px; }
-section.platform > h2 { font-size: 1.7rem; margin-bottom: 16px; }
+nav.platforms button:hover { color: var(--ink); }
+nav.platforms button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+nav.platforms button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+nav.platforms:has(button:only-child) { display: none; }
 
 article {
     background: var(--card);
@@ -91,7 +90,7 @@ footer a { color: inherit; }
             <p><a href="./">Download Ex Libris</a></p>
         </div>
     </header>
-    <nav class="platforms" aria-label="Platforms"></nav>
+    <nav class="platforms" role="tablist" aria-label="Platforms"></nav>
     <div id="log"><p class="status">Loading…</p></div>
 </main>
 <footer>
@@ -124,16 +123,22 @@ footer a { color: inherit; }
         return;
     }
 
-    const sections = [];
+    const tabs = [];
+    const panels = [];
     for (const [key, name] of platforms) {
         const entries = data[key] || [];
         if (!entries.length) continue;
-        nav.append(make("a", { href: "#" + key, textContent: name }));
-        const section = make("section", { className: "platform", id: key }, [make("h2", { textContent: name })]);
+        const tab = make("button", { type: "button", id: "tab-" + key, textContent: name });
+        tab.setAttribute("role", "tab");
+        tab.setAttribute("aria-controls", key);
+        tab.dataset.key = key;
+        const panel = make("section", { className: "platform", id: key, hidden: true });
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", tab.id);
         for (const entry of entries) {
             const id = entry.build ? `${key}-${entry.version}-${entry.build}` : `${key}-${entry.version}`;
             const label = entry.build ? `Version ${entry.version} (${entry.build})` : `Version ${entry.version}`;
-            section.append(make("article", { id }, [
+            panel.append(make("article", { id }, [
                 make("header", {}, [
                     make("h3", {}, [make("a", { href: "#" + id, textContent: label })]),
                     make("time", { dateTime: entry.date, textContent: day(entry.date) }),
@@ -141,15 +146,78 @@ footer a { color: inherit; }
                 make("ul", {}, (entry.changes || []).map(change => make("li", { textContent: change }))),
             ]));
         }
-        sections.push(section);
+        tabs.push(tab);
+        panels.push(panel);
     }
-    log.replaceChildren(...sections);
+    if (!tabs.length) {
+        log.replaceChildren(make("p", { className: "status", textContent: "No changes yet." }));
+        return;
+    }
+    nav.append(...tabs);
+    log.replaceChildren(...panels);
 
-    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (target) {
-        location.hash = "";
-        location.hash = target.id;
+    const select = key => {
+        for (const tab of tabs) {
+            const on = tab.dataset.key === key;
+            tab.setAttribute("aria-selected", on);
+            tab.tabIndex = on ? 0 : -1;
+        }
+        for (const panel of panels) panel.hidden = panel.id !== key;
+    };
+
+    const deviceKey = () => {
+        const ua = navigator.userAgent;
+        const platform = navigator.userAgentData?.platform || navigator.platform || "";
+        if (/iPhone|iPad|iPod|Watch/.test(ua)) return "ios";
+        if (/Mac/.test(platform) && navigator.maxTouchPoints > 1) return "ios";
+        if (/Mac/.test(platform) || /Macintosh/.test(ua)) return "mac";
+        if (/Win/.test(platform) || /Windows/.test(ua)) return "windows";
+        return null;
+    };
+    const has = key => tabs.some(tab => tab.dataset.key === key);
+
+    const fromHash = () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        if (!id) return null;
+        const target = document.getElementById(id);
+        if (!target) return null;
+        const panel = target.closest("section.platform");
+        return panel ? { key: panel.id, target } : null;
+    };
+
+    const show = () => {
+        const hit = fromHash();
+        if (hit) {
+            select(hit.key);
+            if (hit.target.tagName === "ARTICLE") hit.target.scrollIntoView();
+            else scrollTo(0, 0);
+            return true;
+        }
+        return false;
+    };
+
+    if (!show()) {
+        const device = deviceKey();
+        select(has(device) ? device : tabs[0].dataset.key);
     }
+    addEventListener("hashchange", show);
+
+    nav.addEventListener("click", event => {
+        const tab = event.target.closest("button[role=tab]");
+        if (!tab) return;
+        select(tab.dataset.key);
+        history.replaceState(null, "", "#" + tab.dataset.key);
+    });
+    nav.addEventListener("keydown", event => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!step) return;
+        const index = tabs.indexOf(document.activeElement);
+        if (index < 0) return;
+        const next = tabs[(index + step + tabs.length) % tabs.length];
+        next.focus();
+        next.click();
+        event.preventDefault();
+    });
 })();
 </script>
 </body>
