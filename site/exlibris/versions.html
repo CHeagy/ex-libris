@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ex Libris Versions</title>
+<meta name="description" content="Download earlier versions of Ex Libris for Mac and Windows.">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="theme-color" content="#d9541a">
+<style>
+:root {
+    --paper: #fbf5ea;
+    --card: #fffdf8;
+    --ink: #3a1d0e;
+    --muted: #7a5a45;
+    --line: #ecdcc6;
+    --accent: #d9541a;
+    --accent-deep: #b8410f;
+    --shadow: 0 1px 2px rgb(58 29 14 / .06), 0 8px 24px rgb(58 29 14 / .08);
+    color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #1c130d;
+        --card: #261a12;
+        --ink: #f6e9d8;
+        --muted: #c2a68d;
+        --line: #3b2a1e;
+        --accent: #f07a3a;
+        --accent-deep: #f48d52;
+        --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .3);
+    }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 760px; margin: 0 auto; padding: 48px 24px 40px; }
+h1, h2, h3 { font-family: ui-serif, "New York", Georgia, "Times New Roman", serif; font-weight: 700; line-height: 1.15; margin: 0; }
+a { color: var(--accent-deep); }
+
+.top { display: flex; align-items: center; gap: 18px; margin-bottom: 36px; }
+.top img { width: 72px; height: 72px; flex: none; margin: -6px; }
+.top h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: -.01em; }
+.top p { margin: 4px 0 0; color: var(--muted); }
+
+section.platform + section.platform { margin-top: 40px; }
+section.platform > h2 { font-size: 1.6rem; margin-bottom: 14px; }
+
+.list {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+.row { display: flex; align-items: center; gap: 16px; padding: 14px 20px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row .what { flex: 1; min-width: 0; }
+.row h3 { font-size: 1.15rem; }
+.row .meta { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+.row .meta a { color: inherit; }
+.tag { font-size: .75rem; font-weight: 700; color: var(--accent-deep); border: 1px solid currentColor; border-radius: 999px; padding: 1px 8px; margin-left: 8px; vertical-align: 2px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+.download {
+    flex: none; text-decoration: none; font-weight: 600; color: #fff; background: var(--accent);
+    padding: 8px 16px; border-radius: 10px; white-space: nowrap;
+}
+.download:hover { background: var(--accent-deep); }
+@media (prefers-color-scheme: dark) { .download { color: #1c130d; } }
+.hint { color: var(--muted); font-size: .92rem; margin: 12px 4px 0; }
+
+.status { color: var(--muted); }
+
+footer { max-width: 760px; margin: 0 auto; padding: 24px 24px 48px; color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); }
+footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+    <header class="top">
+        <img src="icon.png" alt="">
+        <div>
+            <h1>All Versions</h1>
+            <p><a href="./">Download Ex Libris</a> · <a href="changelog.html">What's new</a></p>
+        </div>
+    </header>
+    <div id="log"><p class="status">Loading…</p></div>
+</main>
+<footer>
+    Requires an <a href="https://www.audiobookshelf.org">Audiobookshelf</a> server. Not affiliated with the Audiobookshelf project. <a href="privacy.html">Privacy</a>
+</footer>
+
+<script>
+(async () => {
+    const feeds = "/updates/exlibris/";
+    const platforms = {
+        mac: {
+            name: "Mac",
+            file: entry => entry.build && `${feeds}mac/ExLibris-${entry.version}-${entry.build}.zip`,
+            hint: "To stay on an older version, turn off Check for Updates Automatically in Settings.",
+        },
+        windows: {
+            name: "Windows",
+            file: entry => `${feeds}windows/ExLibris-Setup-${entry.version}-x64.exe`,
+            hint: "Run the installer over the version you have. When a newer version is out, choose Later to keep this one.",
+        },
+    };
+    const device = /Win/.test(navigator.userAgentData?.platform || navigator.platform || "") || /Windows/.test(navigator.userAgent) ? "windows" : "mac";
+    const order = device === "windows" ? ["windows", "mac"] : ["mac", "windows"];
+
+    const log = document.getElementById("log");
+    const make = (tag, props = {}, children = []) => {
+        const el = Object.assign(document.createElement(tag), props);
+        el.append(...children);
+        return el;
+    };
+    const day = value => {
+        const date = new Date(value + "T12:00:00");
+        return isNaN(date) ? "" : date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+    };
+    const size = bytes => `${(bytes / 1048576).toFixed(1)} MB`;
+    const check = async url => {
+        try {
+            const response = await fetch(url, { method: "HEAD", cache: "no-cache" });
+            return response.ok ? Number(response.headers.get("Content-Length")) || 0 : null;
+        } catch {
+            return null;
+        }
+    };
+
+    let data;
+    try {
+        const response = await fetch("changelog.json", { cache: "no-cache" });
+        if (!response.ok) throw new Error(response.status);
+        data = await response.json();
+    } catch {
+        log.replaceChildren(make("p", { className: "status", textContent: "The version list couldn't be loaded." }));
+        return;
+    }
+
+    const sections = await Promise.all(order.map(async key => {
+        const platform = platforms[key];
+        const entries = (data[key] || []).filter(entry => platform.file(entry));
+        const found = await Promise.all(entries.map(async entry => ({ entry, url: platform.file(entry), bytes: await check(platform.file(entry)) })));
+        const available = found.filter(item => item.bytes !== null);
+        if (!available.length) return null;
+
+        const rows = available.map(({ entry, url, bytes }, index) => {
+            const id = entry.build ? `${key}-${entry.version}-${entry.build}` : `${key}-${entry.version}`;
+            const label = entry.build ? `Version ${entry.version} (${entry.build})` : `Version ${entry.version}`;
+            const title = make("h3", { textContent: label });
+            if (index === 0) title.append(make("span", { className: "tag", textContent: "Latest" }));
+            const meta = make("p", { className: "meta" }, [
+                [day(entry.date), bytes ? size(bytes) : ""].filter(Boolean).join(" · ") + " · ",
+                make("a", { href: `changelog.html#${id}`, textContent: "What's new" }),
+            ]);
+            return make("div", { className: "row" }, [
+                make("div", { className: "what" }, [title, meta]),
+                make("a", { className: "download", href: url, textContent: "Download", download: "" }),
+            ]);
+        });
+        return make("section", { className: "platform", id: key }, [
+            make("h2", { textContent: platform.name }),
+            make("div", { className: "list" }, rows),
+            make("p", { className: "hint", textContent: platform.hint }),
+        ]);
+    }));
+
+    const shown = sections.filter(Boolean);
+    log.replaceChildren(...(shown.length ? shown : [make("p", { className: "status", textContent: "No downloads are available right now." })]));
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target) target.scrollIntoView();
+})();
+</script>
+</body>
+</html>
