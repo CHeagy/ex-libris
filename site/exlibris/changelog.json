@@ -71,6 +71,15 @@
     ],
     "windows": [
         {
+            "version": "0.9.0",
+            "date": "2026-12-15",
+            "changes": [
+                "Back, Play/Pause and Forward buttons on the taskbar preview while a book is playing.",
+                "Right-click Ex Libris in the taskbar to continue a recent book, or to resume listening when Windows is set not to show recent items.",
+                "Starting without a connection now picks up downloaded books where you left off, instead of from the beginning."
+            ]
+        },
+        {
             "version": "0.8.0",
             "date": "2026-12-15",
             "changes": [
