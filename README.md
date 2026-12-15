@@ -1,8 +1,8 @@
 # Ex Libris
 
-An Audiobookshelf client for iPhone, CarPlay, Mac and Windows.
+An Audiobookshelf client for iPhone, Apple Watch, CarPlay, Mac and Windows.
 
-- **iPhone and Mac:** SwiftUI, one codebase (`ExLibris/`).
+- **iPhone, Apple Watch and Mac:** SwiftUI, one codebase (`ExLibris/`, Watch in `ExLibrisWatch/`).
 - **Windows:** C# and WinUI 3 (`Windows/`, see `Windows/README.md`).
 - **Download page:** https://lyfa.in/exlibris/
 
@@ -18,6 +18,7 @@ An Audiobookshelf client for iPhone, CarPlay, Mac and Windows.
 - Administration: library scans, users, listening sessions, backups
 - Listening stats
 - iPhone: CarPlay, widgets, Live Activity, Siri and Shortcuts, alternate app icons
+- Apple Watch: Now Playing controls, Continue Listening, complications (installed with the iPhone app from TestFlight)
 - Mac: keyboard shortcuts, menu commands, in-app updates
 
 ## Building
@@ -76,7 +77,11 @@ Other scripts:
 | `ExLibris/Reader` | E-book storage and reader ([epub.js](https://github.com/futurepress/epub.js), [JSZip](https://github.com/Stuk/jszip); licenses in `Web/`) |
 | `ExLibris/CarPlay` | CarPlay |
 | `ExLibris/Mac` | Mac app, window, menus, updater |
+| `ExLibris/Watch` | iPhone side of the Watch connection |
 | `ExLibrisWidgets` | Widgets and Live Activity |
+| `ExLibrisWatch` | Apple Watch app |
+| `ExLibrisWatchWidgets` | Watch complications |
+| `WatchShared` | Messages shared by iPhone and Watch |
 | `Windows` | Windows app |
 | `site` | Download page |
 | `scripts` | Build, release and publishing scripts |
