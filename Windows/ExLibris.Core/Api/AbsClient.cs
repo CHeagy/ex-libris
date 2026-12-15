@@ -442,6 +442,9 @@ public sealed class AbsClient
 
     public Task<User> MeAsync(CancellationToken ct = default) => GetAsync<User>("api/me", cached: false, ct: ct);
 
+    public Task<ListeningStats> ListeningStatsAsync(CancellationToken ct = default) =>
+        GetAsync<ListeningStats>("api/me/listening-stats", ct: ct);
+
     public async Task<List<Library>> LibrariesAsync(CancellationToken ct = default) =>
         (await GetAsync<LibrariesResponse>("api/libraries", ct: ct)).Libraries;
 
