@@ -97,4 +97,6 @@ public static class SettingKeys
     public const string AllowMeteredDownloads = "allowMeteredDownloads";
     public const string LastUpdateCheck = "lastUpdateCheck";
     public const string DismissedUpdate = "dismissedUpdate";
+    public const string MatchProvider = "matchProvider";
+    public const string CoverProvider = "coverProvider";
 }

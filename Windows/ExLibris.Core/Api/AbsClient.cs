@@ -571,6 +571,37 @@ public sealed class AbsClient
     public Task DeleteCollectionAsync(string collectionId, CancellationToken ct = default) =>
         SendAsync("DELETE", $"api/collections/{collectionId}", ct: ct);
 
+    public Task UpdateItemAsync(string itemId, BookEdit edit, CancellationToken ct = default) =>
+        SendAsync("PATCH", $"api/items/{itemId}/media", body: edit.ToBody(), ct: ct);
+
+    public Task SetCoverAsync(string itemId, string url, CancellationToken ct = default) =>
+        SendAsync("POST", $"api/items/{itemId}/cover", body: new { url }, ct: ct);
+
+    public async Task<MatchProviders> MatchProvidersAsync(CancellationToken ct = default)
+    {
+        using var doc = JsonDocument.Parse(await SendAsync("GET", "api/search/providers", ct: ct));
+        return MatchProviders.From(doc.RootElement);
+    }
+
+    public async Task<List<BookMatch>> SearchBooksAsync(string title, string author, string provider, string itemId,
+                                                        CancellationToken ct = default)
+    {
+        var query = new Dictionary<string, string> { ["title"] = title, ["author"] = author, ["provider"] = provider, ["id"] = itemId };
+        using var doc = JsonDocument.Parse(await SendAsync("GET", "api/search/books", query, timeout: SearchTimeout, ct: ct));
+        return BookMatch.ListFrom(doc.RootElement);
+    }
+
+    public async Task<List<string>> SearchCoversAsync(string title, string author, string provider, CancellationToken ct = default)
+    {
+        var query = new Dictionary<string, string> { ["title"] = title, ["author"] = author, ["provider"] = provider };
+        using var doc = JsonDocument.Parse(await SendAsync("GET", "api/search/covers", query, timeout: SearchTimeout, ct: ct));
+        if (!doc.RootElement.TryGetProperty("results", out var results) || results.ValueKind != JsonValueKind.Array) return [];
+        return [.. results.EnumerateArray().Where(r => r.ValueKind == JsonValueKind.String)
+            .Select(r => r.GetString()!.Trim()).Where(r => r.Length > 0).Distinct()];
+    }
+
+    private static readonly TimeSpan SearchTimeout = TimeSpan.FromSeconds(45);
+
     public static readonly string[] SupportedMimeTypes =
         ["audio/flac", "audio/mpeg", "audio/mp4", "audio/aac", "audio/x-m4a", "audio/x-m4b", "audio/wav", "audio/x-wav"];
 

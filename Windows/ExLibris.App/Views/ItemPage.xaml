@@ -139,6 +139,13 @@
                                     <TextBlock Text="{x:Bind ViewModel.FinishLabel, Mode=OneWay}" />
                                 </StackPanel>
                             </Button>
+                            <Button Click="OnEditClick" Visibility="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+                                    AutomationProperties.Name="Edit details" ToolTipService.ToolTip="Edit this book's details on the server">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                                    <TextBlock Text="Edit" />
+                                </StackPanel>
+                            </Button>
                             <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsWorking, Mode=OneWay}"
                                           Visibility="{x:Bind ViewModel.IsWorking, Mode=OneWay}" />
                         </controls:WrapPanel>
