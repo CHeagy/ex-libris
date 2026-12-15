@@ -151,8 +151,8 @@ footer a { color: inherit; }
 
         <article class="card" id="iphone">
             <header><h2>iPhone</h2><span class="tag">Your phone</span></header>
-            <p class="meta">TestFlight</p>
-            <p class="notes">Public beta, with the Apple Watch app. Open the link on your iPhone. <a href="changelog.html#ios">What's new</a></p>
+            <p class="meta" data-meta>TestFlight</p>
+            <p class="notes">Public beta, with the Apple Watch app. Open the link on your iPhone. <a data-changes href="changelog.html#ios">What's new</a></p>
             <a class="button" href="https://testflight.apple.com/join/b9SUgkTf">Join the Beta</a>
             <a class="button quiet" href="https://apps.apple.com/app/testflight/id899247664">Get TestFlight</a>
         </article>
@@ -184,7 +184,7 @@ footer a { color: inherit; }
 
     const size = bytes => `${(bytes / 1048576).toFixed(bytes < 104857600 ? 1 : 0)} MB`;
     const day = value => {
-        const date = new Date(value);
+        const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value || "") ? value + "T12:00:00" : value);
         return isNaN(date) ? "" : date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
     };
     const plain = html => new DOMParser().parseFromString(html || "", "text/html").body.textContent.trim();
@@ -251,12 +251,25 @@ footer a { color: inherit; }
         });
     }
 
+    async function iphone() {
+        const response = await fetch("changelog.json", { cache: "no-cache" });
+        if (!response.ok) throw new Error(response.status);
+        const latest = ((await response.json()).ios || [])[0];
+        if (!latest) return;
+        const card = document.getElementById("iphone");
+        const label = latest.build ? `Version ${latest.version} (${latest.build})` : `Version ${latest.version}`;
+        card.querySelector("[data-meta]").textContent = [label, day(latest.date)].filter(Boolean).join(" · ");
+        card.querySelector("[data-changes]").href =
+            `changelog.html#ios-${latest.version}${latest.build ? "-" + latest.build : ""}`;
+    }
+
     mac().catch(() => unavailable("mac"));
+    iphone().catch(() => {});
     windows().catch(() => unavailable("windows"));
 
     const agent = navigator.userAgent;
     const platform = (navigator.userAgentData?.platform || navigator.platform || "").toLowerCase();
-    const touchMac = platform.startsWith("mac") && navigator.maxTouchPoints > 1;
+    const touchMac = platform.startsWith("mac") && navigator.maxTouchPoints > 0;
     let yours = null;
     if (/iphone|ipad|ipod/i.test(agent) || touchMac) yours = "iphone";
     else if (platform.startsWith("mac")) yours = "mac";
