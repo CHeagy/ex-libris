@@ -136,7 +136,8 @@ public static class Taskbar
         switch (e.PropertyName)
         {
             case nameof(Player.Current):
-                if (Player.Current is { } now && Recent.Add(new RecentEntry(now.ItemId, now.EpisodeId, now.Title)))
+                // Test runs (--no-progress) leave the listener's history alone.
+                if (Player.Current is { } now && !Helpers.TestHooks.Has("--no-progress") && Recent.Add(new RecentEntry(now.ItemId, now.EpisodeId, now.Title)))
                 {
                     SaveRecent();
                     RefreshJumpList();

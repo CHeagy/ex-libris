@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 
 namespace ExLibris.App.Helpers;
 
@@ -37,6 +38,31 @@ public static class TabWalk
             var moved = await FocusManager.TryFocusAsync(next, FocusState.Keyboard);
             Log.Info($"Tab {i} ({keys[i - 1]}): {Describe(next)}{(moved.Succeeded ? "" : " (couldn't focus)")}{(seen.Add(next) ? "" : " (again)")}");
         }
+    }
+
+    /// <summary>
+    /// Test hook (--headings): logs every heading in the screen reader's view of the window, in order,
+    /// which is what Narrator's H key steps through in scan mode.
+    /// </summary>
+    public static async Task ListHeadingsAsync(XamlRoot root)
+    {
+        await Task.Delay(TimeSpan.FromSeconds(6));
+        if (root.Content is null) return;
+        var found = 0;
+        void Visit(DependencyObject element)
+        {
+            if (element is UIElement { Visibility: Visibility.Collapsed }) return;
+            if (element is UIElement ui &&
+                (FrameworkElementAutomationPeer.FromElement(ui) ?? FrameworkElementAutomationPeer.CreatePeerForElement(ui)) is { } peer &&
+                peer.GetHeadingLevel() is var level && level != AutomationHeadingLevel.None)
+            {
+                found++;
+                Log.Info($"Heading {level.ToString().Replace("Level", "level ")}: {peer.GetName()}{(peer.IsOffscreen() ? " (scrolled out of view)" : "")}");
+            }
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(element); i++) Visit(VisualTreeHelper.GetChild(element, i));
+        }
+        Visit(root.Content);
+        Log.Info($"Headings: {found} found");
     }
 
     private static string Describe(DependencyObject element)
