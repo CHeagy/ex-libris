@@ -8,6 +8,7 @@
 
     <Page.Resources>
         <Style x:Key="SectionHeading" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
+            <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
             <Setter Property="Margin" Value="0,8,0,0" />
         </Style>
     </Page.Resources>
@@ -24,13 +25,13 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Spacing="2">
-                <TextBlock Text="Edit Details" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="Edit Details" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
                 <TextBlock Text="{x:Bind ViewModel.BookTitle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                            TextTrimming="CharacterEllipsis" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsSaving, Mode=OneWay}"
-                              Visibility="{x:Bind ViewModel.IsSaving, Mode=OneWay}" />
+                              Visibility="{x:Bind ViewModel.IsSaving, Mode=OneWay}" AutomationProperties.Name="Saving" />
                 <Button x:Name="SaveButton" Style="{StaticResource AccentButtonStyle}" MinWidth="96" Click="OnSaveClick"
                         IsEnabled="{x:Bind ViewModel.CanSave, Mode=OneWay}" ToolTipService.ToolTip="Save (Ctrl+S)">
                     <Button.KeyboardAccelerators>
@@ -49,7 +50,7 @@
                 <InfoBar Severity="Error" Title="Couldn't load this book" Message="{x:Bind ViewModel.LoadError, Mode=OneWay}"
                          IsOpen="{x:Bind helpers:Show.HasText(ViewModel.LoadError), Mode=OneWay}" IsClosable="False" />
                 <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" HorizontalAlignment="Left"
-                              Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+                              Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}" AutomationProperties.Name="Loading" />
 
                 <StackPanel x:Name="Form" Spacing="14" Visibility="Collapsed">
                     <Grid ColumnSpacing="20">

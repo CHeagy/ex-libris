@@ -1,4 +1,6 @@
 using ExLibris.Core.Api;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
 
 namespace ExLibris.App.Helpers;
 
@@ -16,4 +18,12 @@ public static class Accessible
     public static string SleepTimer(string? left) => Join("Sleep timer", left);
     public static string Author(string? name, int? books) => Join(name, Cards.BookCount(books));
     public static string Series(string? name, List<LibraryItem> books) => Join(name, Cards.SeriesStatus(books));
+
+    /// <summary>Asks screen readers to say a message that appears without taking focus (a passing confirmation).</summary>
+    public static void Announce(UIElement near, string message, string kind)
+    {
+        var peer = FrameworkElementAutomationPeer.FromElement(near) ?? FrameworkElementAutomationPeer.CreatePeerForElement(near);
+        peer?.RaiseNotificationEvent(AutomationNotificationKind.ActionCompleted,
+            AutomationNotificationProcessing.ImportantMostRecent, message, kind);
+    }
 }

@@ -28,6 +28,19 @@ public static partial class TextFormat
         return t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes}:{t.Seconds:00}";
     }
 
+    /// <summary>A time as a screen reader should say it: "1 hour 3 minutes 5 seconds".</summary>
+    public static string Spoken(double seconds)
+    {
+        if (!double.IsFinite(seconds) || seconds < 0) seconds = 0;
+        var total = (long)Math.Floor(seconds);
+        long h = total / 3600, m = total % 3600 / 60, s = total % 60;
+        var parts = new List<string>();
+        if (h > 0) parts.Add(h == 1 ? "1 hour" : $"{h} hours");
+        if (m > 0) parts.Add(m == 1 ? "1 minute" : $"{m} minutes");
+        if (s > 0 || parts.Count == 0) parts.Add(s == 1 ? "1 second" : $"{s} seconds");
+        return string.Join(" ", parts);
+    }
+
     public static string Count(int n, string noun) =>
         n == 1 ? $"1 {noun}" : $"{n.ToString("N0", CultureInfo.CurrentCulture)} {noun}s";
 

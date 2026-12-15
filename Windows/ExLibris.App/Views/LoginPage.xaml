@@ -43,7 +43,7 @@
                     <TextBlock Text="Sign In" FontWeight="SemiBold"
                                Visibility="{x:Bind helpers:Show.Unless(ViewModel.IsWorking), Mode=OneWay}" />
                     <ProgressRing Width="18" Height="18" IsActive="{x:Bind ViewModel.IsWorking, Mode=OneWay}"
-                                  Visibility="{x:Bind ViewModel.IsWorking, Mode=OneWay}" />
+                                  Visibility="{x:Bind ViewModel.IsWorking, Mode=OneWay}" AutomationProperties.Name="Signing in" />
                 </Grid>
             </Button>
 

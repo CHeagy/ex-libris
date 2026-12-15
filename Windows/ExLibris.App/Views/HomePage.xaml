@@ -19,7 +19,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}"
-                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" AutomationProperties.HeadingLevel="Level1" />
             <controls:LibraryPicker Grid.Column="1" VerticalAlignment="Center" />
             <Button Grid.Column="2" Command="{x:Bind ViewModel.LoadCommand}" Background="Transparent" BorderThickness="0"
                     ToolTipService.ToolTip="Refresh (F5)" AutomationProperties.Name="Refresh">
@@ -34,7 +34,7 @@
             <StackPanel Spacing="20" Padding="0,4,0,28">
                 <InfoBar Severity="Warning" IsClosable="False" Margin="36,0" Title="You're offline"
                          IsOpen="{x:Bind helpers:Show.Not(State.IsOnline), Mode=OneWay}" />
-                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Shelves}">
+                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Shelves}" TabFocusNavigation="Local">
                     <ItemsRepeater.Layout>
                         <StackLayout Spacing="24" />
                     </ItemsRepeater.Layout>
@@ -48,7 +48,7 @@
         </ScrollViewer>
 
         <ProgressRing Grid.Row="1" IsActive="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}"
-                      Visibility="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" />
+                      Visibility="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" AutomationProperties.Name="Loading" />
 
         <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="420"
                     Visibility="{x:Bind ViewModel.ShowEmpty, Mode=OneWay}">

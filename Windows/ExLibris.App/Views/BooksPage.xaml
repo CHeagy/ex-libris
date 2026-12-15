@@ -28,7 +28,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}"
-                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" AutomationProperties.HeadingLevel="Level1" />
             <controls:LibraryPicker Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" />
             <AutoSuggestBox x:Name="SearchBox" Grid.Column="2" Width="260" VerticalAlignment="Center"
                             PlaceholderText="{x:Bind ViewModel.SearchPrompt, Mode=OneWay}" QueryIcon="Find"
@@ -78,7 +78,7 @@
                     </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>
                 <ProgressRing Margin="0,16" IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                              Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+                              Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}" AutomationProperties.Name="Loading books" />
             </StackPanel>
         </ScrollViewer>
 

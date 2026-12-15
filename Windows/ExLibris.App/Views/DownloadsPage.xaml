@@ -18,7 +18,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="Downloads" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="Downloads" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
                 <TextBlock Text="{x:Bind ViewModel.Summary, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
             <Button Grid.Column="1" Content="Remove All…" VerticalAlignment="Center" Click="OnRemoveAll"
@@ -54,7 +54,7 @@
                                 <TextBlock Text="{x:Bind Status, Mode=OneWay}" FontSize="12" TextTrimming="CharacterEllipsis"
                                            Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                                 <ProgressBar Value="{x:Bind Percent, Mode=OneWay}" MaxWidth="320" HorizontalAlignment="Stretch"
-                                             Visibility="{x:Bind helpers:Show.If(IsDownloading), Mode=OneWay}" />
+                                             Visibility="{x:Bind helpers:Show.If(IsDownloading), Mode=OneWay}" AutomationProperties.Name="Download progress" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                 <Button Click="OnPlay" Tag="{x:Bind}" Visibility="{x:Bind helpers:Show.If(IsComplete), Mode=OneWay}"

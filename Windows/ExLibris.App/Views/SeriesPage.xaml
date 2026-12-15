@@ -24,7 +24,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{x:Bind ViewModel.Title}" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center" />
+            <TextBlock Text="{x:Bind ViewModel.Title}" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1" />
             <controls:LibraryPicker Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" />
             <AutoSuggestBox x:Name="SearchBox" Grid.Column="2" Width="260" VerticalAlignment="Center" QueryIcon="Find"
                             PlaceholderText="{x:Bind ViewModel.SearchPrompt}" AutomationProperties.Name="Search"
@@ -62,7 +62,7 @@
             </StackPanel>
         </ScrollViewer>
         <ProgressRing Grid.Row="1" IsActive="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}"
-                      Visibility="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" />
+                      Visibility="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" AutomationProperties.Name="Loading series" />
         <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="420"
                     Visibility="{x:Bind ViewModel.ShowEmpty, Mode=OneWay}">
             <FontIcon Glyph="&#xE81E;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />

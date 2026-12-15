@@ -27,7 +27,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Administration" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock Text="Administration" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
 
         <SelectorBar x:Name="Sections" Grid.Row="1" SelectionChanged="OnSectionChanged" Margin="-12,0,0,0">
             <SelectorBarItem x:Name="LibrariesTab" Text="Libraries" Tag="libraries">
@@ -98,7 +98,7 @@
                     <Button Click="OnRefreshUsers" ToolTipService.ToolTip="Refresh" AutomationProperties.Name="Refresh users">
                         <FontIcon Glyph="&#xE72C;" FontSize="14" />
                     </Button>
-                    <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsLoadingUsers, Mode=OneWay}" />
+                    <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsLoadingUsers, Mode=OneWay}" AutomationProperties.Name="Loading users" />
                 </StackPanel>
                 <ListView x:Name="UserList" Grid.Row="1" ItemsSource="{x:Bind ViewModel.Users}" SelectionMode="None"
                           IsItemClickEnabled="True" ItemClick="OnUserClick" ContextRequested="OnUserContextRequested"
@@ -157,7 +157,7 @@
                         <FontIcon Glyph="&#xE72C;" FontSize="14" />
                     </Button>
                     <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsLoadingSessions, Mode=OneWay}" />
+                        <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsLoadingSessions, Mode=OneWay}" AutomationProperties.Name="Loading listening sessions" />
                         <TextBlock Text="{x:Bind ViewModel.SessionsSummary, Mode=OneWay}" Style="{StaticResource Secondary}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Grid>
@@ -215,7 +215,7 @@
                     <Button Click="OnRefreshBackups" ToolTipService.ToolTip="Refresh" AutomationProperties.Name="Refresh backups">
                         <FontIcon Glyph="&#xE72C;" FontSize="14" />
                     </Button>
-                    <ProgressRing Width="20" Height="20" IsActive="{x:Bind helpers:Show.Either(ViewModel.IsLoadingBackups, ViewModel.IsBackingUp), Mode=OneWay}" />
+                    <ProgressRing Width="20" Height="20" IsActive="{x:Bind helpers:Show.Either(ViewModel.IsLoadingBackups, ViewModel.IsBackingUp), Mode=OneWay}" AutomationProperties.Name="Working on backups" />
                     <TextBlock Text="Backing up…" Style="{StaticResource Secondary}" VerticalAlignment="Center"
                                Visibility="{x:Bind ViewModel.IsBackingUp, Mode=OneWay}" />
                 </StackPanel>

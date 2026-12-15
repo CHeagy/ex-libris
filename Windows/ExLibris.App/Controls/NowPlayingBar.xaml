@@ -64,7 +64,7 @@
                         <Grid>
                             <FontIcon x:Name="PlayGlyph" FontSize="18" Glyph="&#xE768;" />
                             <ProgressRing Width="36" Height="36" IsActive="{x:Bind Player.IsBuffering, Mode=OneWay}"
-                                          Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                                          Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" AutomationProperties.Name="Buffering" />
                         </Grid>
                     </Button>
                     <Button Style="{StaticResource BarButton}" x:Name="SkipForwardButton" Click="OnSkipForward">
@@ -86,7 +86,7 @@
                     <TextBlock x:Name="ElapsedText" Text="{x:Bind Player.ElapsedText, Mode=OneWay}" FontSize="12" MinWidth="44"
                                TextAlignment="Right" VerticalAlignment="Center"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <Slider x:Name="Scrubber" Grid.Column="1" Minimum="0" StepFrequency="1" SmallChange="15" LargeChange="60"
+                    <controls:TimeSlider x:Name="Scrubber" Grid.Column="1" Minimum="0" StepFrequency="1" SmallChange="15" LargeChange="60"
                             VerticalAlignment="Center" ValueChanged="OnScrubberChanged"
                             AutomationProperties.Name="Position in chapter" />
                     <TextBlock Grid.Column="2" Text="{x:Bind Player.RemainingText, Mode=OneWay}" FontSize="12" MinWidth="44"

@@ -40,6 +40,7 @@ public static class BookmarkActions
             AcceptsReturn = false,
             MinWidth = 320,
         };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, "Bookmark name");
         box.SelectAll();
         var dialog = new ContentDialog
         {

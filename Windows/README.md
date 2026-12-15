@@ -31,6 +31,9 @@ dotnet test ExLibris.Tests
 - Test switches (`--page=`, `--admin=`, `--open-first`, `--play`, `--mute`, `--no-progress`, `--snapshot=` and
   others in `Helpers/TestHooks.cs` callers) work in Debug builds, and in Release builds only with
   `EXLIBRIS_TEST_HOOKS=1`.
+- Accessibility: `--tab-walk=40` (or keys such as `--tab-walk=TTTRRDD`: Tab, Right, Down, …) moves focus the way
+  those keys do and logs each stop with the name Narrator reads, flagging any with no name. Page titles are
+  level-1 headings and section titles level-2, so Narrator's H key jumps between them.
 
 ## Keyboard
 

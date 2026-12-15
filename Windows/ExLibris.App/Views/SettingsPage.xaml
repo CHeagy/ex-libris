@@ -13,6 +13,7 @@
             <Setter Property="Padding" Value="16,4" />
         </Style>
         <Style x:Key="SectionHeader" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+            <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
             <Setter Property="Margin" Value="2,24,0,8" />
         </Style>
         <Style x:Key="Row" TargetType="Grid">
@@ -37,7 +38,7 @@
 
     <ScrollViewer>
         <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="36,24,30,36">
-            <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
 
             <TextBlock Text="Account" Style="{StaticResource SectionHeader}" />
             <Border Style="{StaticResource Card}">
@@ -69,7 +70,7 @@
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="Light or dark" />
                     </StackPanel>
-                    <RadioButtons x:Name="AppearanceChoice" Grid.Column="1" MaxColumns="3" SelectionChanged="OnAppearanceChanged">
+                    <RadioButtons x:Name="AppearanceChoice" Grid.Column="1" AutomationProperties.Name="Light or dark" MaxColumns="3" SelectionChanged="OnAppearanceChanged">
                         <RadioButton Content="System" Tag="system" />
                         <RadioButton Content="Light" Tag="light" />
                         <RadioButton Content="Dark" Tag="dark" />
@@ -184,7 +185,7 @@
                                              AutomationProperties.Name="{x:Bind Updater.ChangesLabel, Mode=OneWay}"
                                              Visibility="{x:Bind Updater.HasChanges, Mode=OneWay}" />
                             <ProgressBar Value="{x:Bind Updater.DownloadPercent, Mode=OneWay}" Margin="0,6,0,0" MaxWidth="360" HorizontalAlignment="Left" Width="360"
-                                         Visibility="{x:Bind Updater.IsDownloading, Mode=OneWay}" />
+                                         Visibility="{x:Bind Updater.IsDownloading, Mode=OneWay}" AutomationProperties.Name="Update download progress" />
                         </StackPanel>
                         <Button x:Name="UpdateButton" Grid.Column="1" VerticalAlignment="Center" Click="OnUpdateAction"
                                 Content="{x:Bind Updater.ActionLabel, Mode=OneWay}" IsEnabled="{x:Bind Updater.CanAct, Mode=OneWay}"
