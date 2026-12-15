@@ -71,6 +71,10 @@ section.platform > h2 { font-size: 1.6rem; margin-bottom: 14px; }
 }
 .download:hover { background: var(--accent-deep); }
 @media (prefers-color-scheme: dark) { .download { color: #1c130d; } }
+@media (max-width: 560px) {
+    .row { flex-wrap: wrap; gap: 10px; }
+    .row .what { flex-basis: 100%; }
+}
 .hint { color: var(--muted); font-size: .92rem; margin: 12px 4px 0; }
 
 .status { color: var(--muted); }
