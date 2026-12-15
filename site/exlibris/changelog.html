@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's New in Ex Libris</title>
+<meta name="description" content="Changes in each version of Ex Libris.">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="theme-color" content="#d9541a">
+<style>
+:root {
+    --paper: #fbf5ea;
+    --card: #fffdf8;
+    --ink: #3a1d0e;
+    --muted: #7a5a45;
+    --line: #ecdcc6;
+    --accent: #d9541a;
+    --accent-deep: #b8410f;
+    --shadow: 0 1px 2px rgb(58 29 14 / .06), 0 8px 24px rgb(58 29 14 / .08);
+    color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #1c130d;
+        --card: #261a12;
+        --ink: #f6e9d8;
+        --muted: #c2a68d;
+        --line: #3b2a1e;
+        --accent: #f07a3a;
+        --accent-deep: #f48d52;
+        --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .3);
+    }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 760px; margin: 0 auto; padding: 48px 24px 40px; }
+h1, h2, h3 { font-family: ui-serif, "New York", Georgia, "Times New Roman", serif; font-weight: 700; line-height: 1.15; margin: 0; }
+a { color: var(--accent-deep); }
+
+.top { display: flex; align-items: center; gap: 18px; margin-bottom: 36px; }
+.top img { width: 72px; height: 72px; flex: none; margin: -6px; }
+.top h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: -.01em; }
+.top p { margin: 4px 0 0; color: var(--muted); }
+
+nav.platforms { display: flex; gap: 10px; margin-bottom: 28px; }
+nav.platforms a {
+    text-decoration: none; font-weight: 600; color: var(--ink);
+    padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+}
+nav.platforms a:hover { border-color: var(--accent); }
+nav.platforms:has(a:only-child) { display: none; }
+
+section.platform + section.platform { margin-top: 48px; }
+section.platform > h2 { font-size: 1.7rem; margin-bottom: 16px; }
+
+article {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+}
+article + article { margin-top: 14px; }
+article:target { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+article header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+article h3 { font-size: 1.3rem; }
+article h3 a { color: inherit; text-decoration: none; }
+article h3 a:hover { text-decoration: underline; }
+article time { color: var(--muted); font-size: .92rem; }
+article ul { margin: 10px 0 0; padding-left: 1.2em; }
+article li + li { margin-top: 6px; }
+
+.status { color: var(--muted); }
+
+footer { max-width: 760px; margin: 0 auto; padding: 24px 24px 48px; color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); }
+footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+    <header class="top">
+        <img src="icon.png" alt="">
+        <div>
+            <h1>What's New</h1>
+            <p><a href="./">Download Ex Libris</a></p>
+        </div>
+    </header>
+    <nav class="platforms" aria-label="Platforms"></nav>
+    <div id="log"><p class="status">Loading…</p></div>
+</main>
+<footer>
+    Requires an <a href="https://www.audiobookshelf.org">Audiobookshelf</a> server. Not affiliated with the Audiobookshelf project.
+</footer>
+
+<script>
+(async () => {
+    const platforms = [["mac", "Mac"], ["windows", "Windows"]];
+    const log = document.getElementById("log");
+    const nav = document.querySelector("nav.platforms");
+
+    const day = value => {
+        const date = new Date(value + "T12:00:00");
+        return isNaN(date) ? "" : date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+    };
+    const make = (tag, props = {}, children = []) => {
+        const el = Object.assign(document.createElement(tag), props);
+        el.append(...children);
+        return el;
+    };
+
+    let data;
+    try {
+        const response = await fetch("changelog.json", { cache: "no-cache" });
+        if (!response.ok) throw new Error(response.status);
+        data = await response.json();
+    } catch {
+        log.replaceChildren(make("p", { className: "status", textContent: "The changelog couldn't be loaded." }));
+        return;
+    }
+
+    const sections = [];
+    for (const [key, name] of platforms) {
+        const entries = data[key] || [];
+        if (!entries.length) continue;
+        nav.append(make("a", { href: "#" + key, textContent: name }));
+        const section = make("section", { className: "platform", id: key }, [make("h2", { textContent: name })]);
+        for (const entry of entries) {
+            const id = `${key}-${entry.version}`;
+            section.append(make("article", { id }, [
+                make("header", {}, [
+                    make("h3", {}, [make("a", { href: "#" + id, textContent: `Version ${entry.version}` })]),
+                    make("time", { dateTime: entry.date, textContent: day(entry.date) }),
+                ]),
+                make("ul", {}, (entry.changes || []).map(change => make("li", { textContent: change }))),
+            ]));
+        }
+        sections.push(section);
+    }
+    log.replaceChildren(...sections);
+
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target) {
+        location.hash = "";
+        location.hash = target.id;
+    }
+})();
+</script>
+</body>
+</html>

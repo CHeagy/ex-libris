@@ -4,6 +4,8 @@ public static class UpdateConfig
 {
     public const string BaseUrl = "https://lyfa.in/updates/exlibris/";
 
+    public static Uri Changes(string version) => new($"https://lyfa.in/exlibris/changelog.html#windows-{version}");
+
     public static string Platform => "windows-" + System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
 
     public const string PublicKey =

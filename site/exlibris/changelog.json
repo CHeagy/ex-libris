@@ -1,0 +1,66 @@
+{
+    "windows": [
+        {
+            "version": "0.5.1",
+            "date": "2026-12-14",
+            "changes": [
+                "Keyboard shortcuts: Ctrl+P plays or pauses, Ctrl+Left and Ctrl+Right skip back and forward, Ctrl+Shift+Left and Ctrl+Shift+Right change chapter, Ctrl+L opens the playing book, and Ctrl+1 to Ctrl+6 open the sidebar sections.",
+                "The player's buttons show their shortcut when you point at them.",
+                "Opening Ex Libris while it's already open brings that window back instead of starting a second copy."
+            ]
+        },
+        {
+            "version": "0.5.0",
+            "date": "2026-12-14",
+            "changes": [
+                "Administration for admin accounts: scan libraries, add and edit users, review and delete listening sessions, and make or delete server backups.",
+                "Checks for updates every time it opens."
+            ]
+        },
+        {
+            "version": "0.4.1",
+            "date": "2026-12-14",
+            "changes": [
+                "Every button and control has a name for screen readers.",
+                "Shorter text throughout the app.",
+                "A file that won't play no longer stops the player."
+            ]
+        },
+        {
+            "version": "0.4.0",
+            "date": "2026-12-14",
+            "changes": [
+                "Bookmarks: press Ctrl+B or the bookmark button while listening, then jump to, rename or delete them. They sync with your other devices."
+            ]
+        },
+        {
+            "version": "0.3.1",
+            "date": "2026-12-14",
+            "changes": [
+                "A much smaller download: the installer went from 62 MB to 24 MB."
+            ]
+        },
+        {
+            "version": "0.3.0",
+            "date": "2026-12-14",
+            "changes": [
+                "A standard Windows installer, with a Start menu shortcut and an entry in Settings > Apps.",
+                "Uninstalling asks whether to keep your downloads and settings."
+            ]
+        },
+        {
+            "version": "0.2.0",
+            "date": "2026-12-14",
+            "changes": [
+                "Updates install from inside the app."
+            ]
+        },
+        {
+            "version": "0.1.0",
+            "date": "2026-12-14",
+            "changes": [
+                "First version: Home, books, series, authors, collections and playlists, search and filters, streaming and offline downloads, chapters, speed, sleep timer, EPUB and PDF reading, live updates from the server, and Settings."
+            ]
+        }
+    ]
+}

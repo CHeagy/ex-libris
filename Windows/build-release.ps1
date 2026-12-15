@@ -1,7 +1,7 @@
-# Usage: build-release.ps1 -Notes "What's new" [-Version x.y.z] [-LegacyZip]
+# Usage: build-release.ps1 [-Version x.y.z] [-LegacyZip]
+# The version needs an entry in site\exlibris\changelog.json first.
 # With EXLIBRIS_UPDATES_HOST set it also publishes (publish-release.ps1). Otherwise upload the .exe (and .zip) before the .json files.
 param(
-    [string]$Notes = '',
     [string]$Version = '',
     [switch]$LegacyZip
 )
@@ -15,8 +15,13 @@ $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFile
     Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) { throw 'Inno Setup 6 is needed: winget install JRSoftware.InnoSetup' }
 
+$planned = if ($Version) { $Version } else { ([xml](Get-Content (Join-Path $root 'ExLibris.App\ExLibris.App.csproj') -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1 }
+$changelog = Join-Path (Split-Path $root) 'site\exlibris\changelog.json'
+$entry = (Get-Content $changelog -Raw -Encoding UTF8 | ConvertFrom-Json).windows | Where-Object { $_.version -eq $planned }
+if (-not $entry -or -not $entry.changes) { throw "Add version $planned to site\exlibris\changelog.json first." }
+
 function Write-Signed([string]$file, [string]$manifest) {
-    dotnet run --project (Join-Path $root 'Tools\ReleaseSigner') -c Release -- sign $file windows-x64 $script:version $manifest $Notes
+    dotnet run --project (Join-Path $root 'Tools\ReleaseSigner') -c Release -- sign $file windows-x64 $script:version $manifest
     if ($LASTEXITCODE -ne 0) { throw 'Signing failed.' }
 }
 

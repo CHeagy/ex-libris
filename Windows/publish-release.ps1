@@ -1,5 +1,6 @@
 # Usage: publish-release.ps1 [-Version x.y.z]
-# Needs EXLIBRIS_UPDATES_HOST (the server's ssh address, e.g. you@lyfa.in). Optional: EXLIBRIS_UPDATES_DIR.
+# Needs EXLIBRIS_UPDATES_HOST (the server's ssh address, e.g. you@lyfa.in). Optional: EXLIBRIS_UPDATES_DIR, EXLIBRIS_SITE_DIR.
+# Publishes the changelog page first, then the update.
 param([string]$Version = '')
 $ErrorActionPreference = 'Stop'
 $upload = Join-Path $PSScriptRoot 'dist\upload\windows'
@@ -8,10 +9,15 @@ if (-not $server) { throw "Set EXLIBRIS_UPDATES_HOST to the server's ssh address
 $base = if ($env:EXLIBRIS_UPDATES_DIR) { $env:EXLIBRIS_UPDATES_DIR } else { '/var/www/lyfa.in/updates/exlibris' }
 $remote = "$base/windows"
 $feed = 'https://lyfa.in/updates/exlibris/windows'
+$siteDir = if ($env:EXLIBRIS_SITE_DIR) { $env:EXLIBRIS_SITE_DIR } else { '/var/www/lyfa.in/exlibris' }
+$site = 'https://lyfa.in/exlibris'
+$changelogFiles = 'changelog.json', 'changelog.html' | ForEach-Object { Join-Path (Split-Path $PSScriptRoot) "site\exlibris\$_" }
 
 $setupJson = Join-Path $upload 'setup-x64.json'
 if (-not (Test-Path $setupJson)) { throw "Nothing to publish in $upload; run build-release.ps1 first." }
 if (-not $Version) { $Version = (Get-Content $setupJson -Raw | ConvertFrom-Json).version }
+$entry = (Get-Content $changelogFiles[0] -Raw -Encoding UTF8 | ConvertFrom-Json).windows | Where-Object { $_.version -eq $Version }
+if (-not $entry -or -not $entry.changes) { throw "Add version $Version to site\exlibris\changelog.json first." }
 
 $staging = Join-Path ([IO.Path]::GetTempPath()) "exlibris-publish-$PID"
 New-Item -ItemType Directory -Force -Path $staging | Out-Null
@@ -35,9 +41,15 @@ try {
         $checks += [pscustomobject]@{ Name = $name; Url = $info.url; Size = [long]$info.size }
     }
 
-    Write-Output "Copying version $Version to ${server}:$remote/ ..."
-    ssh $server "mkdir -p '$remote'"
+    Write-Output "Copying the changelog to ${server}:$siteDir/ ..."
+    ssh $server "mkdir -p '$remote' '$siteDir'"
     if ($LASTEXITCODE -ne 0) { throw "Couldn't reach $server." }
+    scp -q @changelogFiles "${server}:$siteDir/"
+    if ($LASTEXITCODE -ne 0) { throw 'Copying the changelog failed; the update was not published.' }
+    $online = Invoke-RestMethod "$site/changelog.json?check=$([DateTime]::UtcNow.Ticks)" -UseBasicParsing
+    if (-not ($online.windows | Where-Object { $_.version -eq $Version })) { throw "Copied, but $site/changelog.json doesn't list $Version; the update was not published." }
+
+    Write-Output "Copying version $Version to ${server}:$remote/ ..."
     scp -q @files "${server}:$remote/"
     if ($LASTEXITCODE -ne 0) { throw 'Copying the files failed; the update was not published.' }
     ssh $server ($renames -join ' && ')

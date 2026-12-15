@@ -199,8 +199,9 @@ public sealed partial class ShellPage : Page
     private void UpdateUpdateBar()
     {
         if (Updater.Available is not { } update) return;
-        UpdateBar.Message = $"Ex Libris {update.Version} is ready to install."
-            + (update.Notes.Length > 0 ? $" New: {update.Notes}" : "");
+        UpdateBar.Message = $"Ex Libris {update.Version} is ready to install.";
+        UpdateChangesLink.NavigateUri = Services.UpdateConfig.Changes(update.Version);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(UpdateChangesLink, $"What's new in version {update.Version}");
     }
 
     private void OnSignOut(object sender, RoutedEventArgs e) => _ = AccountActions.SignOutAsync(XamlRoot);

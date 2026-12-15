@@ -12,12 +12,15 @@ dotnet test ExLibris.Tests
 ## Release
 
 1. Raise `<Version>` in `ExLibris.App/ExLibris.App.csproj`.
-2. `powershell -ExecutionPolicy Bypass -File build-release.ps1 -Notes "What's new"`
+2. Add the version to `../site/exlibris/changelog.json`, newest first: its date and a line per change.
+   The app's update banner and the download page link to it at https://lyfa.in/exlibris/changelog.html.
+3. `powershell -ExecutionPolicy Bypass -File build-release.ps1`
    (needs Inno Setup 6: `winget install JRSoftware.InnoSetup`).
-3. With `EXLIBRIS_UPDATES_HOST` set to the server's ssh address (e.g. `you@lyfa.in`), step 2 also
-   publishes: `publish-release.ps1` copies the installer, then `setup-x64.json`, into
+4. With `EXLIBRIS_UPDATES_HOST` set to the server's ssh address (e.g. `you@lyfa.in`), step 3 also
+   publishes: `publish-release.ps1` copies the changelog to `/var/www/lyfa.in/exlibris/`, then the installer, then `setup-x64.json`, into
    `/var/www/lyfa.in/updates/exlibris/windows/` (or `$EXLIBRIS_UPDATES_DIR/windows`) and checks
-   `https://lyfa.in/updates/exlibris/windows/` serves them. Run it on its own to publish a build already made.
+   `https://lyfa.in/updates/exlibris/windows/` serves them. Run it on its own to publish a build already made,
+   or after editing the changelog.
 
 - Signing key: `%USERPROFILE%\.exlibris-release` (never in the repository). Public key:
   `ExLibris.App/Services/UpdateConfig.cs`. Tool: `Tools/ReleaseSigner`.

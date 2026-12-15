@@ -180,8 +180,9 @@
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Updates" />
                             <TextBlock Text="{x:Bind Updater.StatusText, Mode=OneWay}" Style="{StaticResource Note}" />
-                            <TextBlock Text="{x:Bind Updater.Notes, Mode=OneWay}" Style="{StaticResource Note}"
-                                       Visibility="{x:Bind Updater.HasNotes, Mode=OneWay}" />
+                            <HyperlinkButton Content="What's new" Padding="0" FontSize="12" NavigateUri="{x:Bind Updater.ChangesUrl, Mode=OneWay}"
+                                             AutomationProperties.Name="{x:Bind Updater.ChangesLabel, Mode=OneWay}"
+                                             Visibility="{x:Bind Updater.HasChanges, Mode=OneWay}" />
                             <ProgressBar Value="{x:Bind Updater.DownloadPercent, Mode=OneWay}" Margin="0,6,0,0" MaxWidth="360" HorizontalAlignment="Left" Width="360"
                                          Visibility="{x:Bind Updater.IsDownloading, Mode=OneWay}" />
                         </StackPanel>

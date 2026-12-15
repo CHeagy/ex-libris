@@ -37,7 +37,7 @@ public sealed partial class Updater : ObservableObject
     public static bool IsInstalledCopy =>
         File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe")) || File.Exists(Path.Combine(AppContext.BaseDirectory, "Uninstall.ps1"));
 
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ActionLabel), nameof(Notes), nameof(HasNotes))]
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ActionLabel), nameof(ChangesUrl), nameof(HasChanges), nameof(ChangesLabel))]
     public partial UpdateManifest? Available { get; private set; }
 
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(CanAct), nameof(ActionLabel))]
@@ -48,8 +48,9 @@ public sealed partial class Updater : ObservableObject
     [ObservableProperty] public partial double DownloadPercent { get; private set; }
     [ObservableProperty] public partial bool ShowBanner { get; private set; }
 
-    public string Notes => Available?.Notes ?? "";
-    public bool HasNotes => Notes.Length > 0;
+    public Uri? ChangesUrl => Available is { } update ? UpdateConfig.Changes(update.Version) : null;
+    public bool HasChanges => Available is not null;
+    public string ChangesLabel => Available is { } update ? $"What's new in version {update.Version}" : "";
     public bool CanAct => IsConfigured && !IsBusy;
     public string ActionLabel => Available is not null && IsInstalledCopy ? $"Install Version {Available.Version}" : "Check for Updates";
 
