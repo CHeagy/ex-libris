@@ -100,7 +100,7 @@ footer a { color: inherit; }
 
 <script>
 (async () => {
-    const platforms = [["mac", "Mac"], ["windows", "Windows"]];
+    const platforms = [["mac", "Mac"], ["windows", "Windows"], ["ios", "iPhone"]];
     const log = document.getElementById("log");
     const nav = document.querySelector("nav.platforms");
 
@@ -131,10 +131,11 @@ footer a { color: inherit; }
         nav.append(make("a", { href: "#" + key, textContent: name }));
         const section = make("section", { className: "platform", id: key }, [make("h2", { textContent: name })]);
         for (const entry of entries) {
-            const id = `${key}-${entry.version}`;
+            const id = entry.build ? `${key}-${entry.version}-${entry.build}` : `${key}-${entry.version}`;
+            const label = entry.build ? `Version ${entry.version} (${entry.build})` : `Version ${entry.version}`;
             section.append(make("article", { id }, [
                 make("header", {}, [
-                    make("h3", {}, [make("a", { href: "#" + id, textContent: `Version ${entry.version}` })]),
+                    make("h3", {}, [make("a", { href: "#" + id, textContent: label })]),
                     make("time", { dateTime: entry.date, textContent: day(entry.date) }),
                 ]),
                 make("ul", {}, (entry.changes || []).map(change => make("li", { textContent: change }))),

@@ -36,12 +36,13 @@ Requires Xcode 16 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 ## Releasing
 
 ```bash
-scripts/release.sh --notes "What's new"   # both apps
-scripts/release.sh --ios                  # iPhone only
-scripts/release.sh --mac --notes "…"      # Mac only
-scripts/release.sh --dry-run              # archive only
+scripts/release.sh             # both apps
+scripts/release.sh --ios       # iPhone only
+scripts/release.sh --mac       # Mac only
+scripts/release.sh --dry-run   # archive only
 ```
 
+- **Changelog:** add an entry for the version and build to `site/exlibris/changelog.json` (`"mac"` and `"ios"`) and commit it first. It appears at https://lyfa.in/exlibris/changelog.html and becomes the Mac update's notes.
 - **iPhone:** uploaded to TestFlight.
 - **Mac:** signed with Developer ID, notarized, and published to `https://lyfa.in/updates/exlibris/mac/` for Sparkle.
 

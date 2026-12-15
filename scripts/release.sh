@@ -1,5 +1,7 @@
 #!/bin/bash
-# Usage: scripts/release.sh [--ios] [--mac] [--notes "text"] [--dry-run]
+# Usage: scripts/release.sh [--ios] [--mac] [--dry-run]
+#
+# Each release needs an entry for its version and build in site/exlibris/changelog.json.
 #
 # Environment:
 #   ASC_KEY_ID, ASC_ISSUER_ID   App Store Connect API key (required)
@@ -14,16 +16,12 @@ cd "$(dirname "$0")/.."
 ios=0
 mac=0
 upload=1
-notes=""
-expect_notes=0
 for arg in "$@"; do
-    if [ $expect_notes -eq 1 ]; then notes=$arg; expect_notes=0; continue; fi
     case "$arg" in
         --ios) ios=1 ;;
         --mac) mac=1 ;;
-        --notes) expect_notes=1 ;;
         --dry-run) upload=0 ;;
-        -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "Unknown option: $arg (try --help)" >&2; exit 1 ;;
     esac
 done
@@ -58,11 +56,28 @@ if [ $ios -eq 1 ]; then
     echo "Newest on App Store Connect is $latest, so $build is new."
 fi
 
+changes_html() {
+    python3 - "$1" "$version" "$build" <<'EOF'
+import html, json, sys
+platform, version, build = sys.argv[1], sys.argv[2], int(sys.argv[3])
+for entry in json.load(open("site/exlibris/changelog.json")).get(platform, []):
+    if entry.get("version") == version and entry.get("build") == build and entry.get("changes"):
+        print("<ul>" + "".join(f"<li>{html.escape(c)}</li>" for c in entry["changes"]) + "</ul>")
+        sys.exit(0)
+sys.exit(1)
+EOF
+}
+for platform in ios mac; do
+    if [ "$platform" = ios ] && [ $ios -eq 0 ]; then continue; fi
+    if [ "$platform" = mac ] && [ $mac -eq 0 ]; then continue; fi
+    changes_html "$platform" > /dev/null || [ $upload -eq 0 ] \
+        || stop "add a \"$platform\" entry with \"version\": \"$version\", \"build\": $build to site/exlibris/changelog.json and commit it"
+done
+
 feed="https://lyfa.in/updates/exlibris/mac"
 updates_host="${EXLIBRIS_UPDATES_HOST:-}"
 updates_dir="${EXLIBRIS_UPDATES_DIR:-/var/www/lyfa.in/updates/exlibris}/mac"
 if [ $mac -eq 1 ]; then
-    [ -n "$notes" ] || [ $upload -eq 0 ] || stop "say what's new for the Mac update: --notes \"…\""
     published=$(curl -fsS "$feed/appcast.xml" 2>/dev/null \
         | sed -n 's/.*<sparkle:version>\([0-9]*\)<\/sparkle:version>.*/\1/p' | sort -n | tail -1 || true)
     if [ -n "$published" ] && [ "$build" -le "$published" ]; then
@@ -188,13 +203,11 @@ direct_mac() {
     mkdir -p "$dir"
     ditto -c -k --sequesterRsrc --keepParent "$app" "$dir/$zipname"
     curl -fsS "$feed/appcast.xml" -o "$dir/appcast.xml" 2>/dev/null || rm -f "$dir/appcast.xml"
-    local escaped=${notes//&/&amp;}
-    escaped=${escaped//</&lt;}
-    escaped=${escaped//>/&gt;}
-    printf '<p>%s</p>\n' "$escaped" > "$dir/${zipname%.zip}.html"
+    changes_html mac > "$dir/${zipname%.zip}.html"
 
     echo "[Mac] Making the appcast… (the keychain may ask to let generate_appcast use the key)"
     if ! "$bin" --account exlibris --download-url-prefix "$feed/" --embed-release-notes \
+            --full-release-notes-url "https://lyfa.in/exlibris/changelog.html#mac" \
             "$dir" > "$out/appcast-mac.log" 2>&1; then
         cat "$out/appcast-mac.log" >&2
         stop "[Mac] generate_appcast failed"

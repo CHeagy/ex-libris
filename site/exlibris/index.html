@@ -149,7 +149,7 @@ footer a { color: inherit; }
         <article class="card" id="iphone">
             <header><h2>iPhone</h2><span class="tag">Your phone</span></header>
             <p class="meta">TestFlight</p>
-            <p class="notes">Available by invitation.</p>
+            <p class="notes">Available by invitation. <a href="changelog.html#ios">What's new</a></p>
             <a class="button quiet" href="https://apps.apple.com/app/testflight/id899247664">Get TestFlight</a>
         </article>
     </section>
@@ -224,7 +224,7 @@ footer a { color: inherit; }
         }).filter(item => item.href.endsWith(".zip"));
         if (!items.length) throw new Error("no items");
         const latest = items.sort((a, b) => b.build - a.build)[0];
-        show("mac", latest);
+        show("mac", { ...latest, changes: `changelog.html#mac-${latest.version}-${latest.build}` });
         const major = Number((latest.minimum || "").split(".")[0]);
         const names = { 14: "Sonoma", 15: "Sequoia", 26: "Tahoe" };
         if (major) document.querySelector("#mac [data-requires]").textContent =
