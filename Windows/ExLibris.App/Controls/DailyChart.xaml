@@ -1,0 +1,31 @@
+<UserControl
+    x:Class="ExLibris.App.Controls.DailyChart"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="True" UseSystemFocusVisuals="True"
+    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+    AutomationProperties.Name="Listening per day"
+    AutomationProperties.HelpText="Use the Left and Right arrow keys to hear each day.">
+
+    <Grid>
+        <!-- Brushes for the bars, which are drawn in code, follow the theme through these. -->
+        <Border x:Name="BarBrush" Background="{ThemeResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />
+        <Border x:Name="GridBrush" Background="{ThemeResource DividerStrokeColorDefaultBrush}" Visibility="Collapsed" />
+
+        <Canvas x:Name="Plot" Background="Transparent"
+                PointerMoved="OnPointerMoved" PointerExited="OnPointerExited" PointerPressed="OnPointerPressed" />
+
+        <Border x:Name="Callout" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Top"
+                Padding="8,4" CornerRadius="6" IsHitTestVisible="False"
+                Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource SurfaceStrokeColorFlyoutBrush}" BorderThickness="1">
+            <StackPanel HorizontalAlignment="Center">
+                <TextBlock x:Name="CalloutDate" FontSize="11" HorizontalAlignment="Center" />
+                <TextBlock x:Name="CalloutTime" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+            </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="Announcer" Opacity="0" IsHitTestVisible="False" AutomationProperties.LiveSetting="Polite" />
+    </Grid>
+</UserControl>

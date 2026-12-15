@@ -27,6 +27,9 @@
             </NavigationViewItem>
         </NavigationView.MenuItems>
         <NavigationView.FooterMenuItems>
+            <NavigationViewItem Content="Listening Stats" Tag="stats">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE9D2;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
             <NavigationViewItem x:Name="AdminItem" Content="Administration" Tag="admin" Visibility="Collapsed">
                 <NavigationViewItem.Icon><FontIcon Glyph="&#xE7EF;" /></NavigationViewItem.Icon>
             </NavigationViewItem>
@@ -57,6 +60,11 @@
                         <MenuFlyout Placement="TopEdgeAlignedLeft">
                             <MenuFlyoutItem x:Name="AccountInfoItem" IsEnabled="False" />
                             <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Text="Listening Stats" Click="OnListeningStats">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE9D2;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
                             <MenuFlyoutItem Text="Change Password…" Click="OnChangePassword">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon Glyph="&#xE8D7;" />
