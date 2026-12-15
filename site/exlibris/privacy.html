@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ex Libris Privacy Policy</title>
+<meta name="description" content="Ex Libris collects no personal data.">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="theme-color" content="#d9541a">
+<style>
+:root {
+    --paper: #fbf5ea;
+    --card: #fffdf8;
+    --ink: #3a1d0e;
+    --muted: #7a5a45;
+    --line: #ecdcc6;
+    --accent: #d9541a;
+    --accent-deep: #b8410f;
+    --shadow: 0 1px 2px rgb(58 29 14 / .06), 0 8px 24px rgb(58 29 14 / .08);
+    color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #1c130d;
+        --card: #261a12;
+        --ink: #f6e9d8;
+        --muted: #c2a68d;
+        --line: #3b2a1e;
+        --accent: #f07a3a;
+        --accent-deep: #f48d52;
+        --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .3);
+    }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 760px; margin: 0 auto; padding: 48px 24px 40px; }
+h1, h2, h3 { font-family: ui-serif, "New York", Georgia, "Times New Roman", serif; font-weight: 700; line-height: 1.15; margin: 0; }
+a { color: var(--accent-deep); }
+
+.top { display: flex; align-items: center; gap: 18px; margin-bottom: 36px; }
+.top img { width: 72px; height: 72px; flex: none; margin: -6px; }
+.top h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: -.01em; }
+.top p { margin: 4px 0 0; color: var(--muted); }
+
+section + section { margin-top: 28px; }
+h2 { font-size: 1.35rem; margin-bottom: 8px; }
+p, ul { margin: 0 0 10px; }
+li + li { margin-top: 6px; }
+.updated { color: var(--muted); font-size: .92rem; }
+
+footer { max-width: 760px; margin: 0 auto; padding: 24px 24px 48px; color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); }
+footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+    <header class="top">
+        <img src="icon.png" alt="">
+        <div>
+            <h1>Privacy Policy</h1>
+            <p><a href="./">Download Ex Libris</a></p>
+        </div>
+    </header>
+
+    <section>
+        <p><strong>Ex Libris collects no personal data.</strong> It has no accounts, analytics, advertising or tracking.</p>
+        <p class="updated">Updated December 15, 2026</p>
+    </section>
+
+    <section>
+        <h2>Your Audiobookshelf server</h2>
+        <p>Ex Libris connects only to the Audiobookshelf server you sign in to. Your library, listening progress, bookmarks and other changes are sent to that server and nowhere else. Whoever runs the server is responsible for what it stores.</p>
+    </section>
+
+    <section>
+        <h2>On your device</h2>
+        <p>Your server address and sign-in token are kept in the device's Keychain. Settings, downloads and saved e-books stay on the device and are removed when you delete the app.</p>
+    </section>
+
+    <section>
+        <h2>Updates</h2>
+        <p>The Mac and Windows apps check lyfa.in for new versions. Like any website, lyfa.in sees the request's IP address and the app's version, and keeps them in ordinary server logs. Nothing else is sent. The iPhone and Apple Watch apps are updated through Apple.</p>
+    </section>
+
+    <section>
+        <h2>Apple</h2>
+        <p>If you test Ex Libris through TestFlight, Apple shares crash reports and any feedback you send with the developer, as described in Apple's TestFlight terms.</p>
+    </section>
+
+    <section>
+        <h2>Contact</h2>
+        <p id="contact">Email me at <span>me (at) claireheagy (dot) com</span></p>
+    </section>
+</main>
+<footer>
+    Requires an <a href="https://www.audiobookshelf.org">Audiobookshelf</a> server. Not affiliated with the Audiobookshelf project.
+</footer>
+<script>
+(() => {
+    const a = String.fromCharCode(...[116, 118, 106, 53, 128, 110, 104, 108, 111, 108, 121, 112, 104, 115, 106, 71, 108, 116].map(c => c - 7)).split("").reverse().join("");
+    const link = document.createElement("a");
+    link.href = "mail" + "to:" + a;
+    link.textContent = a;
+    document.querySelector("#contact span").replaceWith(link);
+})();
+</script>
+</body>
+</html>
