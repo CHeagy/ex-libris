@@ -1,5 +1,17 @@
 [
     {
+        "version": "1.0.0",
+        "date": "2026-12-15",
+        "changes": [
+            "Works better with Narrator and other screen readers: page and section titles are headings, so you can jump between them (Narrator key + Space for scan mode, then H).",
+            "The position slider reads the time in words, such as \"5 minutes 34 seconds of 36 minutes 24 seconds\", and stays quiet while a book plays instead of reading out every second.",
+            "Narrator now says \"Bookmarked at …\" when you add a bookmark, and the new size when you change the reader's text size.",
+            "Loading spinners and progress bars say what they are, and the page colour and Light or dark choices are labelled.",
+            "On Home, Tab now moves from shelf to shelf; the arrow keys move along a shelf.",
+            "\"Finished\" uses Windows' own colour for success, so it is easier to read on a light background and follows high-contrast themes."
+        ]
+    },
+    {
         "version": "0.9.0",
         "date": "2026-12-15",
         "changes": [
