@@ -107,6 +107,7 @@ Environment variables:
 |---|---|
 | `scripts/release.sh` | Builds and publishes the Apple apps (above). |
 | `scripts/publish-mac.sh <build>` | Publishes an existing Mac build. |
+| `scripts/test-mac.sh [--open]` | Builds a Mac test copy from the working copy, signed with Developer ID like a release so it shares the installed app's keychain access. `build/test/Ex Libris.app`. |
 | `scripts/publish-site.sh` | Publishes `site/exlibris/`. Stops when the working copy is behind `origin/main`. |
 | `swift scripts/testflight.swift public <build>` | Adds an uploaded iPhone build to the public beta and submits it for review. |
 | `swift scripts/make-icons.swift` | Generates the app icons from `Design/AppIcons/`. |
