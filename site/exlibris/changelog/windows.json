@@ -1,5 +1,12 @@
 [
     {
+        "version": "1.4.1",
+        "date": "2026-12-15",
+        "changes": [
+            "The back arrow is at the top left of the page, level with the menu button, instead of above it in the sidebar."
+        ]
+    },
+    {
         "version": "1.4.0",
         "date": "2026-12-15",
         "changes": [
