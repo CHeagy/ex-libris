@@ -166,6 +166,8 @@ struct MacPlayerBar: View {
 
     private var extras: some View {
         HStack(spacing: 14) {
+            VolumeButton()
+
             Menu {
                 Picker("Speed", selection: Binding(get: { player.playbackRate }, set: { player.setRate($0) })) {
                     ForEach(PlayerManager.rates, id: \.self) { Text($0.rateLabel).tag($0) }
@@ -198,8 +200,6 @@ struct MacPlayerBar: View {
                 .buttonStyle(.plain)
                 .disabled(player.chapters.isEmpty && !BookmarkStore.canBookmarkCurrent)
                 .help("Chapters and Bookmarks")
-
-            VolumeButton()
 
             RoutePicker().frame(width: 24, height: 24).help("Output")
 

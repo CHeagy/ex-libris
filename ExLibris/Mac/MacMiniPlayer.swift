@@ -49,6 +49,7 @@ final class MiniPlayerWindow: NSObject, NSWindowDelegate {
 
     private func makePanel() -> NSPanel {
         let content = NSHostingView(rootView: MiniPlayerView().appEnvironment())
+        content.safeAreaRegions = []
         let panel = NSPanel(contentRect: NSRect(origin: .zero, size: content.fittingSize),
                             styleMask: [.titled, .closable, .fullSizeContentView],
                             backing: .buffered, defer: false)
@@ -61,14 +62,18 @@ final class MiniPlayerWindow: NSObject, NSWindowDelegate {
         panel.isReleasedWhenClosed = false
         panel.isExcludedFromWindowsMenu = true
         panel.collectionBehavior = [.fullScreenAuxiliary, .moveToActiveSpace]
-        panel.standardWindowButton(.miniaturizeButton)?.isHidden = true
-        panel.standardWindowButton(.zoomButton)?.isHidden = true
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            panel.standardWindowButton(button)?.isHidden = true
+        }
         panel.contentView = content
         panel.delegate = self
         if !panel.setFrameUsingName("MiniPlayer"), let screen = NSScreen.main?.visibleFrame {
             let size = panel.frame.size
             panel.setFrameOrigin(NSPoint(x: screen.maxX - size.width - 20, y: screen.minY + 20))
         }
+        let top = panel.frame.maxY
+        panel.setContentSize(content.fittingSize)
+        panel.setFrameTopLeftPoint(NSPoint(x: panel.frame.minX, y: top))
         panel.setFrameAutosaveName("MiniPlayer")
         return panel
     }
@@ -99,9 +104,7 @@ struct MiniPlayerView: View {
                 Text("Nothing playing").foregroundStyle(.secondary).frame(maxWidth: .infinity)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 26)
-        .padding(.bottom, 12)
+        .padding(14)
         .frame(width: 340)
         .onChange(of: player.current == nil) { _, stopped in
             if stopped { MiniPlayerWindow.shared.close() }
@@ -128,6 +131,21 @@ struct MiniPlayerView: View {
     }
 
     private var controls: some View {
+        HStack(spacing: 0) {
+            VolumeButton()
+                .frame(width: 40, alignment: .leading)
+            Spacer(minLength: 0)
+            transport
+            Spacer(minLength: 0)
+            Button { MiniPlayerWindow.shared.close() } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                .help("Show Full Window")
+                .accessibilityLabel("Show Full Window")
+                .frame(width: 40, alignment: .trailing)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var transport: some View {
         HStack(spacing: 18) {
             Button { player.previousChapter() } label: { Image(systemName: "backward.end.fill") }
                 .disabled(player.chapters.isEmpty)
@@ -159,13 +177,7 @@ struct MiniPlayerView: View {
                 .disabled(player.chapters.isEmpty)
                 .help("Next Chapter")
                 .accessibilityLabel("Next Chapter")
-            Spacer(minLength: 0)
-            VolumeButton()
-            Button { MiniPlayerWindow.shared.close() } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                .help("Show Full Window")
-                .accessibilityLabel("Show Full Window")
         }
-        .buttonStyle(.plain)
     }
 }
 #endif
