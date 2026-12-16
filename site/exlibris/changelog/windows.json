@@ -1,5 +1,13 @@
 [
     {
+        "version": "1.3.0",
+        "date": "2026-12-15",
+        "changes": [
+            "Closing the window while a book plays now keeps it playing, with an Ex Libris icon by the clock. Select the icon to open the window again, or right-click it for Play/Pause, skipping, the mini player and Quit.",
+            "Closing while paused still quits. Settings ▸ Playback ▸ Keep playing when the window is closed turns it off."
+        ]
+    },
+    {
         "version": "1.2.1",
         "date": "2026-12-15",
         "changes": [

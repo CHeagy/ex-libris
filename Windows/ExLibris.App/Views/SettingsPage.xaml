@@ -133,6 +133,17 @@
                         </StackPanel>
                         <ToggleSwitch x:Name="RewindSwitch" Grid.Column="1" AutomationProperties.Name="Rewind after pausing" OnContent="" OffContent="" MinWidth="0" Toggled="OnRewindToggled" />
                     </Grid>
+                    <Rectangle Style="{StaticResource Divider}" />
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Keep playing when the window is closed" />
+                            <TextBlock x:Name="KeepPlayingNote" Style="{StaticResource Note}" TextWrapping="Wrap"
+                                       Text="Ex Libris stays by the clock in the notification area. Select its icon to open it again, or right-click it to quit." />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="KeepPlayingSwitch" Grid.Column="1" AutomationProperties.Name="Keep playing when the window is closed"
+                                      AutomationProperties.FullDescription="{x:Bind KeepPlayingNote.Text}" OnContent="" OffContent="" MinWidth="0" Toggled="OnKeepPlayingToggled" />
+                    </Grid>
                 </StackPanel>
             </Border>
 

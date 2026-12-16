@@ -55,5 +55,7 @@ public partial class App : Application
 
     public static void MinimizeMainWindow() => _current?._window?.Minimize();
 
+    public static void Quit() => _ui?.TryEnqueue(() => _current?._window?.Quit());
+
     public static Microsoft.UI.WindowId? MainWindowId => _current?._window?.AppWindow.Id;
 }
