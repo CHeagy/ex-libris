@@ -1,109 +1,113 @@
 # Ex Libris for Windows
 
-C#, WinUI 3, .NET 10. Solution: `ExLibris.Windows.sln`.
+C#, WinUI 3 (Windows App SDK 2.7, unpackaged, self-contained), .NET 10, MVVM with CommunityToolkit.Mvvm.
+Solution: `ExLibris.Windows.sln`.
 
-Documentation for people using the app: `../site/exlibris/docs/` (https://lyfa.in/exlibris/docs/). Update it with
-the feature it describes. `DocsSiteTests` checks every link between its pages.
+Documentation: https://lyfa.in/exlibris/docs/ (source: `../site/exlibris/docs/`). `DocsSiteTests` checks every link
+and anchor between its pages; `ShortcutLinkTests` checks every `exlibris://` link on `shortcut-links.html`.
+
+## Projects
+
+| Path | Contents |
+|---|---|
+| `ExLibris.App` | WinUI app: `Views`, `ViewModels`, `Controls`, `Services` (player, downloads, updater, notification area icon, notifications), `Helpers` (test switches, window pictures), `Reader` (EPUB and PDF reader web files) |
+| `ExLibris.Core` | Platform-neutral code: `Api` (Audiobookshelf client and models), `Browse`, `Downloads`, `Playback`, `Storage` (settings, cache, launch actions), `Updates` (manifest and signature check), `Net`, `Text`, `Diagnostics` |
+| `ExLibris.Tests` | xUnit tests against a fake server (`TestSupport.cs`); no network access |
+| `Tools/ReleaseSigner` | Update signing key: `keygen`, `pubkey`, `sign` |
+| `Installer` | Inno Setup script (`ExLibris.iss`); zip installer scripts for `build-release.ps1 -LegacyZip` |
 
 ## Build and test
+
+Requires the .NET 10 SDK (`global.json`).
 
 ```
 dotnet build ExLibris.App
 dotnet test ExLibris.Tests
 ```
 
+Builds produce no warnings.
+
 ## Release
 
-1. Raise `<Version>` in `ExLibris.App/ExLibris.App.csproj`.
-2. Add the version to `../site/exlibris/changelog/windows.json`, newest first: its date and a line per change.
-   The app's update banner and the download page link to it at https://lyfa.in/exlibris/changelog.html.
+1. `<Version>` in `ExLibris.App/ExLibris.App.csproj`.
+2. An entry in `../site/exlibris/changelog/windows.json`, newest first: version, date, one line per change.
+   The update banner and the download page link to https://lyfa.in/exlibris/changelog.html.
 3. `powershell -ExecutionPolicy Bypass -File build-release.ps1`
-   (needs Inno Setup 6: `winget install JRSoftware.InnoSetup`).
-4. With `EXLIBRIS_UPDATES_HOST` set to the server's ssh address (e.g. `you@lyfa.in`), step 3 also
-   publishes: `publish-release.ps1` copies `changelog/windows.json` to `/var/www/lyfa.in/exlibris/changelog/`, then the installer, then `setup-x64.json`, into
-   `/var/www/lyfa.in/updates/exlibris/windows/` (or `$EXLIBRIS_UPDATES_DIR/windows`) and checks
-   `https://lyfa.in/updates/exlibris/windows/` serves them. Run it on its own to publish a build already made,
-   or after editing the changelog. It never copies the site's pages: publish those with `scripts/publish-site.sh` from an up-to-date `main`.
 
-- Signing key: `%USERPROFILE%\.exlibris-release` (never in the repository). Public key:
-  `ExLibris.App/Services/UpdateConfig.cs`. Tool: `Tools/ReleaseSigner`.
-- `Installer/ExLibris.iss` and the `.ps1` files must stay plain ASCII. Never change the AppId.
-- After changing trimming settings or adding a library, try every page, playback, the reader and
-  Check for Updates in a published build.
-- Test feed: set `EXLIBRIS_UPDATE_FEED` to another `setup-x64.json`.
-- Test switches (`--page=`, `--admin=`, `--open-first`, `--play`, `--mute`, `--no-progress`, `--snapshot=` and
-  others in `Helpers/TestHooks.cs` callers) work in Debug builds, and in Release builds only with
-  `EXLIBRIS_TEST_HOOKS=1`.
-- Accessibility: `--tab-walk=40` (or keys such as `--tab-walk=TTTRRDD`: Tab, Right, Down, …) moves focus the way
-  those keys do and logs each stop with the name Narrator reads, flagging any with no name. Page titles are
-  level-1 headings and section titles level-2, so Narrator's H key jumps between them (in scan mode,
-  Caps Lock+Space); `--headings` logs them. The position slider (`Controls/TimeSlider.cs`) wraps a Slider that
-  has no automation peer: the built-in one reports every playback tick to Narrator and fails fast with a
-  non-slider peer. Test runs with `--no-progress` also leave the recently played list alone.
+`build-release.ps1 [-Version <x.y.z>] [-LegacyZip]` publishes a trimmed, self-contained win-x64 build, builds the
+installer with Inno Setup 6 (`winget install JRSoftware.InnoSetup`), signs it, and writes
+`dist/upload/windows/ExLibris-Setup-<version>-x64.exe` and `setup-x64.json`. With `EXLIBRIS_UPDATES_HOST` set, it then
+runs `publish-release.ps1`.
 
-## Keyboard
+`publish-release.ps1 [-Version <x.y.z>]` copies, in order, `changelog/windows.json` to the site's `changelog/`, the
+installer, then `setup-x64.json`, and checks that `https://lyfa.in/updates/exlibris/windows/` serves them. It does not
+copy the site's pages; `../scripts/publish-site.sh` does, from an up-to-date `main`.
 
-Ctrl+P play or pause, Ctrl+Left/Right skip, Ctrl+Shift+Left/Right chapters, Ctrl+Up/Down volume, Ctrl+B bookmark,
-Ctrl+L the playing book, Ctrl+1-9 sidebar sections, Ctrl+F search, F5 refresh, Alt+Left back.
-On a playlist or collection you can edit: Alt+Up/Down moves the focused book, Delete removes it.
-On a book's Edit Details page: Ctrl+S saves.
-On Listening Stats, the Left and Right arrow keys (and Home and End) step through the chart's days.
-The taskbar preview has Back, Play/Pause and Forward buttons while a book is loaded. Right-click the taskbar icon for
-Continue Listening (or just Resume Listening when Windows' recent-items setting is off); `--listen <itemId>` and
-`--resume` do the same from a command line.
-Ctrl+Shift+M (or the button by the player's close button) switches to the mini player: a small window kept above
-other windows (`Services/MiniPlayer.cs`, `Controls/MiniPlayerView.xaml`). It minimizes the main window; Ctrl+Shift+M,
-its Back button or its close button bring the main window back. It remembers where it was moved to. Test switch:
-`--mini` (or `--mini=file.png` to save a picture of it) opens it once something plays.
+| Variable | Value | Default |
+|---|---|---|
+| `EXLIBRIS_UPDATES_HOST` | ssh address of the update server | none: no upload |
+| `EXLIBRIS_UPDATES_DIR` | Update folder on the server | `/var/www/lyfa.in/updates/exlibris` |
+| `EXLIBRIS_SITE_DIR` | Site folder on the server | `/var/www/lyfa.in/exlibris` |
+| `EXLIBRIS_UPDATE_FEED` | `setup-x64.json` URL read by the app in place of the published one | |
+| `EXLIBRIS_TEST_HOOKS` | `1` enables the test switches in a Release build | |
 
-Shortcuts that belong to a whole page or window (the pages' F5, Ctrl+F and Escape, and ShellPage's and the mini
-player's) need `KeyboardAcceleratorPlacementMode="Hidden"` on that page or window. Otherwise WinUI shows one of them
-("Alt+Left", "F5") as a tooltip wherever the pointer rests on something with no tooltip of its own. `--log-tooltips`
-logs each tooltip as it opens.
+Constraints:
 
-Only one copy runs per install folder: opening it again brings the running window forward.
+- Signing key: `%USERPROFILE%\.exlibris-release`, encrypted to the Windows account; never in the repository. Public
+  key: `ExLibris.App/Services/UpdateConfig.cs`.
+- `Installer/ExLibris.iss` and the `.ps1` files are plain ASCII.
+- The installer's AppId never changes.
+- After a change to trimming settings or a new library: check every page, playback, the reader and Check for Updates
+  in a published build.
 
-Closing the window while a book plays keeps it playing, with an icon in the notification area by the clock
-(`Services/TrayIcon.cs`, built on `Shell_NotifyIcon`; Settings ▸ Playback turns it off). Selecting the icon (click, or
-Win+B then Enter) opens the window again. Its menu (right-click, or Shift+F10) has Play/Pause, Back, Forward, Mini
-player, Open and Quit. Closing while paused or stopped still quits.
-Testing tip: the menu only behaves (closes, takes keys) when Windows lets the app come to the front, which it does
-for a real right-click but not for a test script posting messages.
+## Test switches
 
-Settings ▸ Playback ▸ Start when you sign in to Windows (off by default; `Services/Startup.cs`) adds `"ExLibris.exe"
---background` to the current user's Run key. Task Manager's Startup apps page lists it and can turn it off, which the
-switch respects. Started that way, Ex Libris waits by the clock with no window, and while it's on, closing the window
-always leaves it there (Quit is in the icon's menu). Only the installed copy offers it (the switch is greyed out in a
-development copy), so a build folder never ends up starting with Windows.
+Debug builds, or Release builds with `EXLIBRIS_TEST_HOOKS=1`. Defined in `Helpers/TestHooks.cs`.
 
-Settings has labels and switches only: no explanatory notes under them. How-to material goes on a page of the site.
+| Switch | Effect |
+|---|---|
+| `--page=<section>` | Opens `home`, `books`, `series`, `authors`, `lists`, `downloads`, `stats`, `settings` or `admin` |
+| `--admin=<section>` | Opens that section of Administration |
+| `--open-item=<itemId>` | Opens a book or podcast |
+| `--open-first` | Opens the first entry on Home, Series or Authors |
+| `--search=<text>` | Searches Books |
+| `--play`, `--download`, `--remove-download`, `--read`, `--zoom-cover` | Runs that action on the opened book |
+| `--menu-first` | Opens the first book menu after 8 seconds |
+| `--mini[=<file.png>]` | Opens the mini player once something plays; with a file, saves a picture of it |
+| `--mute` | Plays silently |
+| `--no-progress` | Sends no listening progress and leaves the recently played list unchanged |
+| `--reader-file=<path>` | Opens a local EPUB or PDF in the reader |
+| `--reader-turn=<n>`, `--reader-shot=<file.png>` | Turns n pages in the reader; saves a picture of it |
+| `--snapshot=<file.png>`, `--snapshot-delay=<seconds>` | Saves a picture of the main window (default delay 4) |
+| `--spoil-token` | Replaces the access token with an invalid one at start-up |
+| `--tab-walk=<n or keys>` | Moves focus n Tab presses, or by keys such as `TTRRDD` (`T` Tab, `R` Right, `L` Left, `U` Up, `D` Down), and logs each stop's accessible name; stops with no name are flagged |
+| `--headings` | Logs the headings and their levels |
+| `--log-tooltips` | Logs each tooltip as it opens |
 
-## Notifications
+Logs: `%LOCALAPPDATA%\ExLibris\Logs`.
 
-`Services/Notifications.cs`, using the Windows App SDK's `AppNotificationManager` (registered for this unpackaged
-app at start-up): a download finished or failed, the sleep timer pauses in a minute (with 15 More Minutes and Turn Off
-Timer buttons; it goes away once the timer changes), and a book or episode was finished. Each has a switch in
-Settings ▸ Notifications. None appear while one of Ex Libris's own windows is in front. Settings shows a link to
-Windows' notification settings when Windows has them turned off for Ex Libris.
+## Implementation notes
 
-## Shortcut links
-
-`exlibris://` links control playback from desktop shortcuts, other apps or a Stream Deck: `play`, `pause`,
-`play-pause`, `back[/seconds]`, `forward[/seconds]`, `next-chapter`, `previous-chapter`, `sleep/<minutes>`,
-`sleep/end-of-chapter`, `sleep/off`, `speed/<0.5-3>`, `speed/faster`, `speed/slower`, `volume/<0-100>`,
-`volume/up`, `volume/down`, `mute`, `mini-player`, `open`, `play/<itemId>[/<episodeId>]` and `book/<itemId>`. A book's
-menu has Copy Shortcut Link. They're documented for people at `site/exlibris/docs/shortcut-links.html`
-(https://lyfa.in/exlibris/docs/shortcut-links.html), and a test checks every link on that page still works. The parsing is `LaunchAction.ParseLink` in Core (tested in
-`ShortcutLinkTests`); `Services/Commands.cs` carries them out, as it does jump list entries, the notification area
-icon's menu and notification buttons. Links never show the window except `open` and `book/…`; one that isn't
-understood is ignored. Started by a link, Ex Libris waits by the clock.
-
-The installer registers the `exlibris` scheme (HKCU\Software\Classes\exlibris); a development copy isn't registered,
-but `ExLibris.exe "exlibris://pause"` works from a command line. Uninstalling runs `ExLibris.exe --quit` (which also
-closes a copy waiting by the clock with no window) and `--unregister` (removes the notification registration), and
-removes the Run entry.
+| Area | Source | Notes |
+|---|---|---|
+| Keyboard shortcuts | `Views/ShellPage.xaml.cs`, each page | Page- and window-wide accelerators need `KeyboardAcceleratorPlacementMode="Hidden"`; otherwise WinUI shows one as a tooltip on elements without one. List: https://lyfa.in/exlibris/docs/keyboard-shortcuts.html |
+| Back | `Controls/BackButton.cs`, `Services/Navigation.cs` | Top left of the page area, level with the menu button; shown while the frame can go back. Alt+Left and the mouse back button do the same. |
+| Headings | all pages | Page titles are level-1 headings, section titles level-2. |
+| Position slider | `Controls/TimeSlider.cs` | Wraps a Slider with no automation peer: the built-in peer reports every playback tick to Narrator. |
+| Single instance | `Program.cs` | One copy per install folder; a second launch hands its command line to the running copy. |
+| Mini player | `Services/MiniPlayer.cs`, `Controls/MiniPlayerView.xaml` | Always-on-top window; minimizes the main window; remembers its position. Ctrl+Shift+M. |
+| Notification area icon | `Services/TrayIcon.cs` (`Shell_NotifyIcon`) | Closing the window while playing keeps playing. Menu: Play/Pause, Back, Forward, Mini player, Open, Quit. The menu closes and takes keys only when Windows lets the app take the foreground, as for a real right-click. |
+| Start with Windows | `Services/Startup.cs` | Off by default. Adds `"ExLibris.exe" --background` to the user's Run key; respects Task Manager's Startup apps setting. Installed copy only. |
+| Notifications | `Services/Notifications.cs` (`AppNotificationManager`) | Download finished or failed, sleep timer's last minute (15 More Minutes, Turn Off Timer), book or episode finished. Not shown while an Ex Libris window is in front. |
+| Shortcut links | `ExLibris.Core/Storage/LaunchAction.cs`, `Services/Commands.cs` | `exlibris://` scheme, registered by the installer under `HKCU\Software\Classes\exlibris`. Links only control playback and open pages; unrecognised links are ignored. Reference: https://lyfa.in/exlibris/docs/shortcut-links.html |
+| Command line | `ExLibris.Core/Storage/LaunchAction.cs`, `Program.cs` | `--listen <itemId> [--episode <id>]`, `--resume`, `--background`, `--quit`, `--unregister`. A command line carrying an `exlibris://` link ignores `--quit` and `--unregister`. Reference: https://lyfa.in/exlibris/docs/command-line.html |
+| Taskbar | `Services/Taskbar.cs` | Back, Play/Pause and Forward buttons; Continue Listening jump list. |
+| Uninstall | `Installer/ExLibris.iss` | Runs `ExLibris.exe --quit` and `--unregister`; removes the Run entry. |
+| Settings | `Views/SettingsPage.xaml` | Labels and switches only. |
 
 ## Data
 
-`%LOCALAPPDATA%\ExLibris`: settings, cached server answers, downloads, bookmarks, logs.
-Sign-in: Windows Credential Locker.
+| Data | Location |
+|---|---|
+| Settings, cached server responses, downloads, bookmarks, logs | `%LOCALAPPDATA%\ExLibris` |
+| Sign-in | Windows Credential Locker |
