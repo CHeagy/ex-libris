@@ -19,8 +19,6 @@ Not affiliated with the Audiobookshelf project.
 - **Documentation:** https://lyfa.in/exlibris/docs/
 - **Changelog:** https://lyfa.in/exlibris/changelog.html
 
-## Screenshots
-
 <table>
   <tr>
     <td rowspan="2"><img src="Design/Screenshots/ios-home.jpg" alt="Ex Libris on iPhone: the Home page" width="285"></td>
