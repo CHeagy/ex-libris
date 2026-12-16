@@ -130,3 +130,12 @@ Environment variables:
 | `site` | Website |
 | `scripts` | Build, release and publishing scripts |
 | `PLANNING.md` | Planned work |
+
+## License
+
+[MIT](LICENSE). Bundled third-party code keeps its own license:
+
+| Component | License | Location |
+|---|---|---|
+| [epub.js](https://github.com/futurepress/epub.js) | BSD 2-Clause | `ExLibris/Reader/Web/epubjs-LICENSE.txt`, `Windows/ExLibris.App/Reader/Web/epubjs-LICENSE.txt` |
+| [JSZip](https://github.com/Stuk/jszip) | MIT (dual-licensed MIT or GPLv3) | `ExLibris/Reader/Web/jszip-LICENSE.txt`, `Windows/ExLibris.App/Reader/Web/jszip-LICENSE.txt` |
