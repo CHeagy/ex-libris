@@ -6,7 +6,7 @@ using Microsoft.UI.Xaml.Media;
 
 namespace ExLibris.App.Controls;
 
-/// <summary>The back arrow at the start of a page's title. Shown only while there's a page to go back to.</summary>
+/// <summary>The back arrow at the top left of the page area, level with the menu button. Shown only while there's a page to go back to.</summary>
 public sealed class BackButton : Button
 {
     public BackButton()
@@ -14,9 +14,11 @@ public sealed class BackButton : Button
         Content = new FontIcon { Glyph = "", FontSize = 16 };
         Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         BorderThickness = new Thickness(0);
-        Padding = new Thickness(8);
-        Margin = new Thickness(-8, 0, 6, 0);
-        VerticalAlignment = VerticalAlignment.Center;
+        Width = 40;
+        Height = 36;
+        Padding = new Thickness(0);
+        HorizontalAlignment = HorizontalAlignment.Left;
+        VerticalAlignment = VerticalAlignment.Top;
         ToolTipService.SetToolTip(this, "Back (Alt+Left)");
         AutomationProperties.SetName(this, "Back");
         Click += (_, _) => Navigation.GoBack();

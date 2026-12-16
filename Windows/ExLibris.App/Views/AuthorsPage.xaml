@@ -25,14 +25,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <controls:BackButton />
-                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Title}" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1" />
-            </Grid>
+            <TextBlock Text="{x:Bind ViewModel.Title}" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1" />
             <controls:LibraryPicker Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" />
             <AutoSuggestBox x:Name="SearchBox" Grid.Column="2" Width="260" VerticalAlignment="Center" QueryIcon="Find"
                             PlaceholderText="{x:Bind ViewModel.SearchPrompt}" AutomationProperties.Name="Search"

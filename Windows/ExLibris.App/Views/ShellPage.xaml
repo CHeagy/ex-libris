@@ -95,6 +95,7 @@
                 <HyperlinkButton x:Name="UpdateChangesLink" Content="What's new" Margin="0,-6,0,10" Padding="0" />
             </InfoBar>
             <Frame x:Name="ContentFrame" Grid.Row="1" Navigated="OnNavigated" />
+            <controls:BackButton Grid.Row="1" Margin="4,-7,0,0" />
             <controls:NowPlayingBar Grid.Row="2" />
         </Grid>
     </NavigationView>

@@ -27,14 +27,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <controls:BackButton />
-            <TextBlock Grid.Column="1" Text="Administration" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
-        </Grid>
+        <TextBlock Text="Administration" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
 
         <SelectorBar x:Name="Sections" Grid.Row="1" SelectionChanged="OnSectionChanged" Margin="-12,0,0,0">
             <SelectorBarItem x:Name="LibrariesTab" Text="Libraries" Tag="libraries">
