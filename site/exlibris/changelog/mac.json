@@ -1,6 +1,15 @@
 [
     {
         "version": "1.5",
+        "build": 205,
+        "date": "2026-12-16",
+        "changes": [
+            "Notifications when a download finishes or fails, a minute before the sleep timer pauses, and when a book or episode is finished. Each can be turned off in Settings › Notifications.",
+            "The sleep timer notification has 15 More Minutes and Turn Off Timer buttons."
+        ]
+    },
+    {
+        "version": "1.5",
         "build": 174,
         "date": "2026-12-16",
         "changes": [
