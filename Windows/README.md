@@ -40,7 +40,7 @@ dotnet test ExLibris.Tests
 
 ## Keyboard
 
-Ctrl+P play or pause, Ctrl+Left/Right skip, Ctrl+Shift+Left/Right chapters, Ctrl+B bookmark,
+Ctrl+P play or pause, Ctrl+Left/Right skip, Ctrl+Shift+Left/Right chapters, Ctrl+Up/Down volume, Ctrl+B bookmark,
 Ctrl+L the playing book, Ctrl+1-9 sidebar sections, Ctrl+F search, F5 refresh, Alt+Left back.
 On a playlist or collection you can edit: Alt+Up/Down moves the focused book, Delete removes it.
 On a book's Edit Details page: Ctrl+S saves.

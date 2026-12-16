@@ -80,10 +80,12 @@ public sealed partial class Player : ObservableObject
         _settings = settings;
         var saved = settings.GetDouble(SettingKeys.PlaybackRate) ?? 1.0;
         Rate = saved is > 0.4 and < 4 ? saved : 1.0;
+        Volume = Math.Clamp(settings.GetDouble(SettingKeys.Volume) ?? 1.0, 0, 1);
+        IsMuted = settings.GetBool(SettingKeys.VolumeMuted);
 
         _player.AudioCategory = MediaPlayerAudioCategory.Media;
         _player.AutoPlay = false;
-        _player.IsMuted = Muted;
+        ApplyVolume();
         _player.CommandManager.IsEnabled = false;
         _player.MediaOpened += (_, _) => AppServices.OnUI(OnMediaOpened);
         _player.MediaEnded += (_, _) => AppServices.OnUI(OnMediaEnded);
@@ -120,6 +122,11 @@ public sealed partial class Player : ObservableObject
     [ObservableProperty] public partial double CurrentTime { get; private set; }
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(RateText))]
     public partial double Rate { get; private set; }
+    /// <summary>The app's own volume, 0 to 1, on top of Windows' volume.</summary>
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(VolumeText))]
+    public partial double Volume { get; private set; }
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(VolumeText))]
+    public partial bool IsMuted { get; private set; }
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(SleepText), nameof(HasSleepTimer))]
     public partial SleepTimer? Sleep { get; private set; }
     [ObservableProperty] public partial CoverArt? Cover { get; private set; }
@@ -454,6 +461,47 @@ public sealed partial class Player : ObservableObject
         _settings.Set(SettingKeys.PlaybackRate, Rate);
         if (!_trackLoading && _player.Source is not null) _player.PlaybackSession.PlaybackRate = Rate;
         _smtc.PlaybackRate = Rate;
+    }
+
+    /// <summary>"60%", or "Muted".</summary>
+    public string VolumeText => IsMuted ? "Muted" : $"{Math.Round(Volume * 100)}%";
+
+    /// <summary>Sets the volume (0 to 1). Turning it up also turns mute off.</summary>
+    public void SetVolume(double volume)
+    {
+        Volume = Math.Clamp(Math.Round(volume, 2), 0, 1);
+        if (IsMuted && Volume > 0) IsMuted = false;
+        SaveVolume();
+    }
+
+    /// <summary>
+    /// Turns the volume up or down by a step, as the Ctrl+Up and Ctrl+Down keys do. While muted, up unmutes
+    /// (from the level it had) and down leaves it muted.
+    /// </summary>
+    public void ChangeVolume(double step)
+    {
+        if (IsMuted && step < 0) return;
+        SetVolume(Volume + step);
+    }
+
+    public void ToggleMute()
+    {
+        IsMuted = !IsMuted;
+        if (!IsMuted && Volume == 0) Volume = 0.5;
+        SaveVolume();
+    }
+
+    private void SaveVolume()
+    {
+        _settings.Set(SettingKeys.Volume, Volume);
+        _settings.Set(SettingKeys.VolumeMuted, IsMuted);
+        ApplyVolume();
+    }
+
+    private void ApplyVolume()
+    {
+        _player.Volume = Volume;
+        _player.IsMuted = Muted || IsMuted;
     }
 
     public void SetSleepTimer(int? minutes) =>

@@ -89,6 +89,8 @@ public static class SettingKeys
     public const string MiniPlayerPosition = "miniPlayerPosition";
     public const string LibrarySort = "librarySort";
     public const string PlaybackRate = "playbackRate";
+    public const string Volume = "volume";
+    public const string VolumeMuted = "volumeMuted";
     public const string ReaderTheme = "readerTheme";
     public const string ReaderFontSize = "readerFontSize";
     public const string SkipForward = "skipForward";

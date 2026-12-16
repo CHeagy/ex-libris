@@ -63,6 +63,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="40" />
             </Grid.ColumnDefinitions>
+            <controls:VolumeButton HorizontalAlignment="Left" IconSize="14" ButtonPadding="8" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="2">
                 <Button x:Name="PreviousButton" Style="{StaticResource MiniButton}" Click="OnPreviousChapter"
                         ToolTipService.ToolTip="Previous chapter (Ctrl+Shift+Left)" AutomationProperties.Name="Previous chapter"
