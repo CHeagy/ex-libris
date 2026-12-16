@@ -1,5 +1,12 @@
 [
     {
+        "version": "1.2.1",
+        "date": "2026-12-15",
+        "changes": [
+            "Fixed stray tooltips such as \"Alt+Left\" and \"F5\" popping up wherever the pointer rested."
+        ]
+    },
+    {
         "version": "1.2.0",
         "date": "2026-12-15",
         "changes": [
