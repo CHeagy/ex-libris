@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/CHeagy/ex-libris/actions/workflows/build.yml"><img src="https://github.com/CHeagy/ex-libris/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/CHeagy/ex-libris/actions/workflows/build.yml"><img src="https://github.com/CHeagy/ex-libris/actions/workflows/build.yml/badge.svg?branch=main" alt="Build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/CHeagy/ex-libris?color=dfb317" alt="License: MIT"></a>
   <a href="https://lyfa.in/exlibris/"><img src="https://img.shields.io/badge/iOS-17%2B-fe7d37?logo=apple&amp;logoColor=white" alt="iOS 17 or later"></a>
   <a href="https://lyfa.in/exlibris/"><img src="https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&amp;logoColor=white" alt="macOS 14 or later"></a>
