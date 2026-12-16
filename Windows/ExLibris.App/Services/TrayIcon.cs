@@ -7,7 +7,7 @@ namespace ExLibris.App.Services;
 
 /// <summary>
 /// The Ex Libris icon in the notification area (by the clock), shown while the main window is closed but a book
-/// keeps playing. Selecting it (click, or Enter after Win+B) opens the window again; its menu (right-click, or
+/// keeps playing, or Ex Libris started with Windows and waits there. Selecting it (click, or Enter after Win+B) opens the window again; its menu (right-click, or
 /// Shift+F10) has the playback controls and Quit. Built on Shell_NotifyIcon, which WinUI has no wrapper for.
 /// </summary>
 public static class TrayIcon
@@ -44,15 +44,6 @@ public static class TrayIcon
         Player.PropertyChanged += OnPlayerChanged;
         Log.Info("Notification area icon shown");
 
-        if (!AppServices.Settings.GetBool(SettingKeys.NotificationAreaHintShown))
-        {
-            AppServices.Settings.Set(SettingKeys.NotificationAreaHintShown, true);
-            var hint = NewData(NIF_INFO);
-            hint.szInfoTitle = "Ex Libris is still playing";
-            hint.szInfo = "Select its icon by the clock to open it again, or right-click the icon to quit.";
-            hint.dwInfoFlags = NIIF_NONE | NIIF_RESPECT_QUIET_TIME;
-            Shell_NotifyIcon(NIM_MODIFY, ref hint);
-        }
     }
 
     public static void Hide()
@@ -153,7 +144,8 @@ public static class TrayIcon
                 AppendMenu(menu, MF_SEPARATOR, 0, null);
             }
             var enabled = playing ? MF_STRING : MF_STRING | MF_GRAYED;
-            AppendMenu(menu, enabled, (uint)Command.PlayPause, Player.IsPlaying ? "&Pause" : "&Play");
+            if (playing) AppendMenu(menu, MF_STRING, (uint)Command.PlayPause, Player.IsPlaying ? "&Pause" : "&Play");
+            else AppendMenu(menu, AppServices.State.IsSignedIn ? MF_STRING : MF_STRING | MF_GRAYED, (uint)Command.PlayPause, "&Resume Listening");
             AppendMenu(menu, enabled, (uint)Command.SkipBack, $"&Back {Player.SkipBackSeconds:0} seconds");
             AppendMenu(menu, enabled, (uint)Command.SkipForward, $"&Forward {Player.SkipForwardSeconds:0} seconds");
             AppendMenu(menu, enabled, (uint)Command.MiniPlayer, "&Mini player");
@@ -181,7 +173,7 @@ public static class TrayIcon
         Log.Info($"Notification area icon: {command}");
         switch (command)
         {
-            case Command.PlayPause: if (Player.HasItem) Player.TogglePlayPause(); break;
+            case Command.PlayPause: Commands.Run(new LaunchAction.PlayPause()); break;
             case Command.SkipBack: if (Player.HasItem) Player.SkipBack(); break;
             case Command.SkipForward: if (Player.HasItem) Player.SkipForward(); break;
             case Command.MiniPlayer: MiniPlayer.Open(); break;
@@ -210,8 +202,7 @@ public static class TrayIcon
     private const uint WM_NULL = 0x0000, WM_CONTEXTMENU = 0x007B, WM_COMMAND = 0x0111, WM_APP = 0x8000;
     private const uint NIN_SELECT = 0x0400, NIN_KEYSELECT = 0x0401;
     private const uint NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2, NIM_SETVERSION = 4, NOTIFYICON_VERSION_4 = 4;
-    private const uint NIF_MESSAGE = 0x01, NIF_ICON = 0x02, NIF_TIP = 0x04, NIF_INFO = 0x10, NIF_SHOWTIP = 0x80;
-    private const uint NIIF_NONE = 0, NIIF_RESPECT_QUIET_TIME = 0x80;
+    private const uint NIF_MESSAGE = 0x01, NIF_ICON = 0x02, NIF_TIP = 0x04, NIF_SHOWTIP = 0x80;
     private const uint MF_STRING = 0, MF_GRAYED = 0x01, MF_SEPARATOR = 0x800;
     private const uint TPM_RIGHTBUTTON = 0x02, TPM_NONOTIFY = 0x80, TPM_RETURNCMD = 0x100;
     private const uint IMAGE_ICON = 1, LR_LOADFROMFILE = 0x10;

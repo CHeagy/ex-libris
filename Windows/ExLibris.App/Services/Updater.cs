@@ -148,6 +148,7 @@ public sealed partial class Updater : ObservableObject
             Process.Start(new ProcessStartInfo(setup,
                 $"/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /UPDATE=1 /DIR=\"{folder}\" /LOG=\"{log}\"") { UseShellExecute = false });
             StatusText = "Installing…";
+            App.PrepareToQuit();
             Application.Current.Exit();
         }
         catch (Exception e)

@@ -37,6 +37,8 @@ try {
 
     $running = Get-Process ExLibris -ErrorAction SilentlyContinue |
         Where-Object { $_.Path -and $_.Path.StartsWith($Destination, [StringComparison]::OrdinalIgnoreCase) }
+    $installed = Join-Path $Destination 'ExLibris.exe'
+    if ($running -and (Test-Path $installed)) { Start-Process $installed '--quit' -Wait -WindowStyle Hidden -ErrorAction SilentlyContinue }
     foreach ($p in $running) {
         [void]$p.CloseMainWindow()
         if (-not $p.WaitForExit(15000)) { Stop-Process -Id $p.Id -Force }
@@ -74,6 +76,15 @@ try {
         Set-ItemProperty -Path $key -Name EstimatedSize -Value $sizeKB -Type DWord
         Set-ItemProperty -Path $key -Name NoModify -Value 1 -Type DWord
         Set-ItemProperty -Path $key -Name NoRepair -Value 1 -Type DWord
+
+        # Shortcut links (exlibris://play and so on) open Ex Libris.
+        $links = 'HKCU:\Software\Classes\exlibris'
+        New-Item -Path "$links\shell\open\command" -Force | Out-Null
+        New-Item -Path "$links\DefaultIcon" -Force | Out-Null
+        Set-ItemProperty -Path $links -Name '(default)' -Value 'URL:Ex Libris'
+        Set-ItemProperty -Path $links -Name 'URL Protocol' -Value ''
+        Set-ItemProperty -Path "$links\DefaultIcon" -Name '(default)' -Value ""$exe",0"
+        Set-ItemProperty -Path "$links\shell\open\command" -Name '(default)' -Value ""$exe" "%1""
     }
 
     Show-Message "Ex Libris $version is installed. It's in the Start menu, and it will open now."

@@ -35,6 +35,13 @@ public sealed partial class SettingsPage : Page
         ChapterProgressSwitch.IsOn = Preferences.ChapterProgressInMediaControls;
         RewindSwitch.IsOn = Preferences.RewindOnResume;
         KeepPlayingSwitch.IsOn = Preferences.KeepPlayingInNotificationArea;
+        StartupSwitch.IsOn = Startup.IsOn;
+        StartupSwitch.IsEnabled = Startup.IsAvailable;
+        NotifyDownloadsSwitch.IsOn = Preferences.NotifyDownloads;
+        NotifySleepSwitch.IsOn = Preferences.NotifySleepTimer;
+        NotifyFinishedSwitch.IsOn = Preferences.NotifyFinished;
+        NotificationsOffRow.Visibility = Notifications.AllowedByWindows ? Visibility.Collapsed : Visibility.Visible;
+
         MeteredSwitch.IsOn = Preferences.AllowMeteredDownloads;
         VersionText.Text = AbsClient.ClientVersion;
         _loading = false;
@@ -93,6 +100,25 @@ public sealed partial class SettingsPage : Page
     private void OnKeepPlayingToggled(object sender, RoutedEventArgs e)
     {
         if (!_loading) Preferences.KeepPlayingInNotificationArea = KeepPlayingSwitch.IsOn;
+    }
+
+    private void OnStartupToggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        if (!Startup.Set(StartupSwitch.IsOn))
+        {
+            _loading = true;
+            StartupSwitch.IsOn = Startup.IsOn;
+            _loading = false;
+        }
+    }
+
+    private void OnNotifyToggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        if (ReferenceEquals(sender, NotifyDownloadsSwitch)) Preferences.NotifyDownloads = NotifyDownloadsSwitch.IsOn;
+        else if (ReferenceEquals(sender, NotifySleepSwitch)) Preferences.NotifySleepTimer = NotifySleepSwitch.IsOn;
+        else if (ReferenceEquals(sender, NotifyFinishedSwitch)) Preferences.NotifyFinished = NotifyFinishedSwitch.IsOn;
     }
 
     private void OnMeteredToggled(object sender, RoutedEventArgs e)

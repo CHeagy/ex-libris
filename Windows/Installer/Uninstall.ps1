@@ -12,6 +12,8 @@ try {
         $removeData = $answer -eq 'Yes'
     } else { $removeData = $false }
 
+    $exe = Join-Path $folder 'ExLibris.exe'
+    if (Test-Path $exe) { Start-Process $exe '--quit' -Wait -WindowStyle Hidden -ErrorAction SilentlyContinue }
     foreach ($p in Get-Process ExLibris -ErrorAction SilentlyContinue) {
         if (-not $p.Path -or -not $p.Path.StartsWith($folder, [StringComparison]::OrdinalIgnoreCase)) { continue }
         [void]$p.CloseMainWindow()
@@ -20,6 +22,11 @@ try {
 
     Remove-Item (Join-Path ([Environment]::GetFolderPath('Programs')) 'Ex Libris.lnk') -ErrorAction SilentlyContinue
     Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ExLibris' -Recurse -ErrorAction SilentlyContinue
+    if (Test-Path $exe) { Start-Process $exe '--unregister' -Wait -WindowStyle Hidden -ErrorAction SilentlyContinue }
+    Remove-Item 'HKCU:\Software\Classes\exlibris' -Recurse -ErrorAction SilentlyContinue
+    foreach ($run in 'Run', 'Explorer\StartupApproved\Run') {
+        Remove-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\$run" -Name 'Ex Libris' -ErrorAction SilentlyContinue
+    }
 
     if ($removeData) {
         Remove-Item (Join-Path $env:LOCALAPPDATA 'ExLibris') -Recurse -Force -ErrorAction SilentlyContinue

@@ -45,6 +45,24 @@ public static class Preferences
         set => Set(SettingKeys.KeepPlayingInNotificationArea, value);
     }
 
+    public static bool NotifyDownloads
+    {
+        get => Settings.GetBool(SettingKeys.NotifyDownloads, true);
+        set => Set(SettingKeys.NotifyDownloads, value);
+    }
+
+    public static bool NotifySleepTimer
+    {
+        get => Settings.GetBool(SettingKeys.NotifySleepTimer, true);
+        set => Set(SettingKeys.NotifySleepTimer, value);
+    }
+
+    public static bool NotifyFinished
+    {
+        get => Settings.GetBool(SettingKeys.NotifyFinished, true);
+        set => Set(SettingKeys.NotifyFinished, value);
+    }
+
     public static string Appearance
     {
         get

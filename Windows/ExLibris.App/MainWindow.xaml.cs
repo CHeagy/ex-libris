@@ -35,13 +35,16 @@ public sealed partial class MainWindow : Window
 
     private async void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
-        if (!_closing && !_quitting && AppServices.Player.IsPlaying && Preferences.KeepPlayingInNotificationArea)
+        var playing = AppServices.Player.IsPlaying;
+        if (!_closing && !_quitting && (playing && Preferences.KeepPlayingInNotificationArea || Startup.IsOn))
         {
-            // Keep playing: tuck the window away and leave an icon by the clock to bring it back or quit.
+            // Keep playing, or (starting with Windows) stay ready: tuck the window away and leave an icon by the
+            // clock to bring it back or quit.
             args.Cancel = true;
             AppWindow.Hide();
             TrayIcon.Show();
-            Core.Diagnostics.Log.Info("Window closed while playing; still playing in the notification area");
+            Core.Diagnostics.Log.Info(playing ? "Window closed while playing; still playing in the notification area"
+                                              : "Window closed; waiting in the notification area");
             return;
         }
         TrayIcon.Hide();
@@ -77,6 +80,8 @@ public sealed partial class MainWindow : Window
         _quitting = true;
         Close();
     }
+
+    public void PrepareToQuit() => _quitting = true;
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr window);

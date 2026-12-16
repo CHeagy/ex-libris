@@ -87,6 +87,8 @@ public static class ItemMenu
             items.Add(CollectionMenu(id, anchor));
         if (!isPodcast && State.MayUpdate)
             items.Add(Item("Edit Details…", "\uE70F", () => Navigation.EditItem(item)));
+        if (hasAudio)
+            items.Add(Item("Copy Shortcut Link", "\uE71B", () => CopyLink(Core.Storage.LaunchAction.PlayLink(id, episodeId), anchor)));
         Separate(items);
 
         if (hasAudio && State.MayDownload && (item.Media.HasAudio || isPodcast || downloads.Record(id, episodeId) is not null))
@@ -194,6 +196,16 @@ public static class ItemMenu
         e.Handled = true;
         if (e.TryGetPosition(anchor, out var point)) menu.ShowAt(anchor, new FlyoutShowOptions { Position = point });
         else menu.ShowAt(anchor);
+    }
+
+    /// <summary>Copies a link that plays this book, for a desktop shortcut or another app.</summary>
+    private static void CopyLink(string link, FrameworkElement anchor)
+    {
+        var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
+        package.SetText(link);
+        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
+        Log.Info("Copied a shortcut link");
+        Helpers.Accessible.Announce(anchor, "Shortcut link copied", "ShortcutLinkCopied");
     }
 
     private static MenuFlyoutItem Item(string text, string glyph, Action action, string? keys = null)

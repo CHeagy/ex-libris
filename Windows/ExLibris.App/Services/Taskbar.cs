@@ -28,7 +28,7 @@ public static class Taskbar
 
     private static Player Player => AppServices.Player;
 
-    private static RecentlyPlayed Recent =>
+    internal static RecentlyPlayed Recent =>
         _recent ??= RecentlyPlayed.FromJson(AppServices.Settings.GetString(SettingKeys.RecentlyPlayed));
 
     public static void Attach(Window window)
@@ -240,27 +240,6 @@ public static class Taskbar
             Marshal.FreeCoTaskMem(value.Pointer);
         }
         return link;
-    }
-
-    /// <summary>Does what a jump list click, or opening the app again with --listen or --resume, asks for.</summary>
-    public static void Run(LaunchAction? action)
-    {
-        if (action is null || !AppServices.State.IsSignedIn) return;
-        switch (action)
-        {
-            case LaunchAction.Play play:
-                Log.Info($"Taskbar: play {play.ItemId}");
-                _ = Player.PlayAsync(play.ItemId, play.EpisodeId);
-                break;
-            case LaunchAction.Resume when Player.HasItem:
-                Player.Resume();
-                break;
-            case LaunchAction.Resume:
-                var next = Recent.Entries.FirstOrDefault(e =>
-                    AppServices.State.Progress(e.ItemId, e.EpisodeId)?.IsFinished != true);
-                if (next is not null) _ = Player.PlayAsync(next.ItemId, next.EpisodeId);
-                break;
-        }
     }
 
     public static string[] SplitCommandLine(string? commandLine)

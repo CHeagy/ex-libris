@@ -50,6 +50,11 @@ Name: "{userdesktop}\Ex Libris"; Filename: "{app}\ExLibris.exe"; Tasks: desktopi
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\ExLibris"; Flags: deletekey dontcreatekey
+; Shortcut links (exlibris://play and so on) open Ex Libris.
+Root: HKCU; Subkey: "Software\Classes\exlibris"; ValueType: string; ValueName: ""; ValueData: "URL:Ex Libris"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\exlibris"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\exlibris\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\ExLibris.exe"",0"
+Root: HKCU; Subkey: "Software\Classes\exlibris\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ExLibris.exe"" ""%1"""
 
 [Run]
 Filename: "{app}\ExLibris.exe"; Description: "Open Ex Libris"; Flags: nowait postinstall skipifsilent
@@ -66,6 +71,9 @@ var
   ResultCode: Integer;
   Folder: String;
 begin
+  { Ask the running copy to quit (saving the listening position), even while it waits by the clock with no window. }
+  if FileExists(ExpandConstant('{app}\ExLibris.exe')) then
+    Exec(ExpandConstant('{app}\ExLibris.exe'), '--quit', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Folder := ExpandConstant('{app}');
   StringChangeEx(Folder, '''', '''''', True);
   Exec('powershell.exe', '-NoProfile -WindowStyle Hidden -Command "Get-Process ExLibris -ErrorAction SilentlyContinue | ' +
@@ -77,7 +85,14 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   ResultCode: Integer;
 begin
-  if CurUninstallStep = usUninstall then CloseRunningApp;
+  if CurUninstallStep = usUninstall then
+  begin
+    CloseRunningApp;
+    { Forget the notification registration and starting with Windows. }
+    Exec(ExpandConstant('{app}\ExLibris.exe'), '--unregister', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Ex Libris');
+    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run', 'Ex Libris');
+  end;
   if (CurUninstallStep = usPostUninstall) and not UninstallSilent then
   begin
     if MsgBox('Also remove Ex Libris''s downloads, settings and sign-in from this PC?' + #13#10#13#10 +

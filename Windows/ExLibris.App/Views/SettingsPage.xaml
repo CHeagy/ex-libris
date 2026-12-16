@@ -136,15 +136,14 @@
                     <Rectangle Style="{StaticResource Divider}" />
                     <Grid Style="{StaticResource Row}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Keep playing when the window is closed" />
-                            <TextBlock x:Name="KeepPlayingNote" Style="{StaticResource Note}" TextWrapping="Wrap"
-                                       Text="Ex Libris stays by the clock in the notification area. Select its icon to open it again, or right-click it to quit." />
-                        </StackPanel>
-                        <ToggleSwitch x:Name="KeepPlayingSwitch" Grid.Column="1" AutomationProperties.Name="Keep playing when the window is closed"
-                                      AutomationProperties.FullDescription="{x:Bind KeepPlayingNote.Text}" OnContent="" OffContent="" MinWidth="0" Toggled="OnKeepPlayingToggled" />
-                    </Grid>
-                </StackPanel>
+                        <TextBlock Text="Keep playing when the window is closed" VerticalAlignment="Center" />
+                        <ToggleSwitch x:Name="KeepPlayingSwitch" Grid.Column="1" AutomationProperties.Name="Keep playing when the window is closed" OnContent="" OffContent="" MinWidth="0" Toggled="OnKeepPlayingToggled" />
+                    </Grid>                    <Rectangle Style="{StaticResource Divider}" />
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="Start when you sign in to Windows" VerticalAlignment="Center" />
+                        <ToggleSwitch x:Name="StartupSwitch" Grid.Column="1" AutomationProperties.Name="Start when you sign in to Windows" OnContent="" OffContent="" MinWidth="0" Toggled="OnStartupToggled" />
+                    </Grid>                </StackPanel>
             </Border>
 
             <TextBlock Text="Downloads" Style="{StaticResource SectionHeader}" />
@@ -173,6 +172,34 @@
                         <Rectangle Style="{StaticResource Divider}" />
                         <Grid Style="{StaticResource Row}">
                             <Button Content="Remove All Downloads…" Click="OnRemoveAll" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Notifications" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="Downloads" VerticalAlignment="Center" />
+                        <ToggleSwitch x:Name="NotifyDownloadsSwitch" Grid.Column="1" AutomationProperties.Name="Downloads" OnContent="" OffContent="" MinWidth="0" Toggled="OnNotifyToggled" />
+                    </Grid>                    <Rectangle Style="{StaticResource Divider}" />
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="Sleep timer" VerticalAlignment="Center" />
+                        <ToggleSwitch x:Name="NotifySleepSwitch" Grid.Column="1" AutomationProperties.Name="Sleep timer" OnContent="" OffContent="" MinWidth="0" Toggled="OnNotifyToggled" />
+                    </Grid>                    <Rectangle Style="{StaticResource Divider}" />
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="Finished books" VerticalAlignment="Center" />
+                        <ToggleSwitch x:Name="NotifyFinishedSwitch" Grid.Column="1" AutomationProperties.Name="Finished books" OnContent="" OffContent="" MinWidth="0" Toggled="OnNotifyToggled" />
+                    </Grid>                    <StackPanel x:Name="NotificationsOffRow" Visibility="Collapsed">
+                        <Rectangle Style="{StaticResource Divider}" />
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Text="Turned off in Windows" VerticalAlignment="Center" />
+                            <HyperlinkButton Grid.Column="1" Content="Notification Settings" NavigateUri="ms-settings:notifications" VerticalAlignment="Center" />
                         </Grid>
                     </StackPanel>
                 </StackPanel>
