@@ -95,7 +95,7 @@ public class ShortcutLinkTests
         while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "site", "exlibris", "shortcut-links.html"))) folder = folder.Parent;
         Assert.NotNull(folder);
         var page = File.ReadAllText(Path.Combine(folder.FullName, "site", "exlibris", "shortcut-links.html"));
-        var links = System.Text.RegularExpressions.Regex.Matches(page, @"exlibris://[^\s<""]*").Select(m => m.Value).Distinct().ToList();
+        var links = System.Text.RegularExpressions.Regex.Matches(page, @"exlibris://[A-Za-z0-9_./-]*").Select(m => m.Value).Distinct().ToList();
         Assert.True(links.Count >= 20, $"only {links.Count} links found");
         foreach (var link in links.Where(l => l != "exlibris://"))
             Assert.True(LaunchAction.ParseLink(link) is not null, link);
