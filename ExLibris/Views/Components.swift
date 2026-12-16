@@ -141,6 +141,15 @@ struct ItemMenuItems: View {
             }
         }
 
+        #if os(macOS)
+        if hasAudio, !(isPodcast && episodeId == nil) {
+            Button {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(LinkAction.playLink(itemId: itemId, episodeId: episodeId), forType: .string)
+            } label: { Label("Copy Shortcut Link", systemImage: "link") }
+        }
+        #endif
+
         Section {
             if (isPodcast && episodeId == nil) || !hasAudio {
                 EmptyView()

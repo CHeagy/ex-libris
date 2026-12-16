@@ -7,25 +7,6 @@ Work that is planned but not started. Move an item out of here when it ships.
 Features the Windows app has and the Mac app doesn't. The Windows docs pages (site/exlibris/docs/) describe each one
 as Windows does it; match them unless a note says otherwise, and add each to the Mac docs pages when it ships.
 
-### exlibris:// links
-
-Windows: docs/shortcut-links.html, `Windows/ExLibris.Core/Storage/LaunchAction.cs`. Links for Shortcuts, scripts,
-Stream Deck and Raycast or Alfred.
-
-- The same commands and arguments: play, pause, play-pause, back[/seconds], forward[/seconds], previous-chapter,
-  next-chapter, sleep/minutes, sleep/end-of-chapter, sleep/off, speed/rate, speed/faster, speed/slower,
-  volume/level, volume/up, volume/down, mute, play/BOOK-ID, play/PODCAST-ID/EPISODE-ID, book/BOOK-ID,
-  mini-player, open.
-- Commands other than open and book run without bringing the window forward. If Ex Libris isn't running, it starts
-  without a window (or in the menu bar, once that exists), then runs the command.
-- Signed out: the sign-in window opens and the command doesn't run. Unknown commands and out-of-range arguments are
-  ignored.
-- Copy Shortcut Link in a book's context menu, as on Windows.
-
-Mac notes: `CFBundleURLTypes` in `ExLibrisMac/Info.plist` and `.onOpenURL` / `NSAppleEventManager`; parse with
-the same rules as `LaunchAction.cs`. Document on docs/shortcut-links.html with a Mac section (`open exlibris://pause`
-in Terminal, Shortcuts' Open URLs action), not a second page.
-
 ### Menu bar item
 
 Windows: the notification area icon (docs/desktop-integration.html#notification-area).

@@ -12,6 +12,7 @@ struct ExLibrisMacApp: App {
                 .appEnvironment()
                 .appLifecycle()
                 .frame(minWidth: 780, minHeight: 520)
+                .background(MainWindowHook())
         }
         .defaultSize(width: 1120, height: 780)
         .commands {
@@ -52,12 +53,17 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         _ = NetworkMonitor.shared
         _ = MacUpdater.shared
         installSpaceBarShortcut()
+        MacWindows.trackActivation()
         AppIconChoice.updateDockIcon()
         themeObserver = DistributedNotificationCenter.default().addObserver(
             forName: Notification.Name("AppleInterfaceThemeChangedNotification"), object: nil, queue: .main
         ) { _ in
             MainActor.assumeIsolated { AppIconChoice.updateDockIcon() }
         }
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls { LinkHandler.handle(url) }
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {

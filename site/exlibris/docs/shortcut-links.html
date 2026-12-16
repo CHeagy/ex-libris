@@ -15,20 +15,21 @@
         <img src="../icon.png" alt="">
         <div>
             <h1>Shortcut Links</h1>
-            <p><a href="./#windows">Documentation</a> · <a href="../">Download Ex Libris</a></p>
+            <p><a href="./">Documentation</a> · <a href="../">Download Ex Libris</a></p>
         </div>
     </header>
 
     <section>
         <p><code>exlibris://&lt;command&gt;[/&lt;argument&gt;[/&lt;argument&gt;]]</code></p>
-        <p>Runs a command in Ex Libris for Windows 1.4.0 or later, installed.</p>
+        <p>Runs a command in Ex Libris for Windows 1.4.0 or later, installed, or Ex Libris for Mac 1.5 (170) or later.</p>
     </section>
 
     <section>
         <h2>Behavior</h2>
         <ul>
             <li>Commands run without showing the window, except <code>open</code> and <code>book</code>.</li>
-            <li>If Ex Libris isn't running, it starts in the notification area, then runs the command.</li>
+            <li>If Ex Libris isn't running, it starts, then runs the command. Windows: in the notification area. Mac: with its window.</li>
+            <li>Mac: after a command that doesn't show the window, the app that was in front comes back to the front.</li>
             <li>If signed out, the sign-in window opens and the command doesn't run.</li>
             <li>Commands that act on the loaded book do nothing when no book is loaded.</li>
             <li>Unrecognized commands, and arguments outside their range, are ignored.</li>
@@ -82,7 +83,21 @@
     </section>
 
     <section>
-        <h2>Usage</h2>
+        <h2>Usage on Mac</h2>
+        <h3>Shortcuts</h3>
+        <p><b>Open URLs</b> action, with the link. A keyboard shortcut for the shortcut: its <b>Details</b> › <b>Add Keyboard Shortcut</b>.</p>
+        <h3>Stream Deck</h3>
+        <p><b>System</b> › <b>Website</b> action, with the link as the URL.</p>
+        <h3>Terminal</h3>
+        <pre><code>open exlibris://pause</code></pre>
+        <h3>AppleScript</h3>
+        <pre><code>open location "exlibris://forward/60"</code></pre>
+        <h3>Raycast, Alfred</h3>
+        <p>A quicklink or web search with the link.</p>
+    </section>
+
+    <section>
+        <h2>Usage on Windows</h2>
         <h3>Run dialog</h3>
         <p><kbd>Windows</kbd> + <kbd>R</kbd>, then the link.</p>
         <h3>Desktop shortcut</h3>

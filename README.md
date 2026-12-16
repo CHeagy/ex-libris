@@ -19,7 +19,7 @@ An Audiobookshelf client for iPhone, Apple Watch, CarPlay, Mac and Windows.
 - Listening stats
 - iPhone: CarPlay, widgets, Live Activity, Siri and Shortcuts, alternate app icons
 - Apple Watch: Now Playing controls, Continue Listening, complications (installed with the iPhone app from TestFlight)
-- Mac: keyboard shortcuts, menu commands, mini player, volume control, in-app updates
+- Mac: keyboard shortcuts, menu commands, mini player, volume control, `exlibris://` links, in-app updates
 
 ## Building
 
@@ -77,7 +77,7 @@ Other scripts:
 | `ExLibris/Views` | SwiftUI screens shared by iPhone and Mac |
 | `ExLibris/Reader` | E-book storage and reader ([epub.js](https://github.com/futurepress/epub.js), [JSZip](https://github.com/Stuk/jszip); licenses in `Web/`) |
 | `ExLibris/CarPlay` | CarPlay |
-| `ExLibris/Mac` | Mac app, window, menus, mini player, volume, updater |
+| `ExLibris/Mac` | Mac app, window, menus, mini player, volume, links, updater |
 | `ExLibris/Watch` | iPhone side of the Watch connection |
 | `ExLibrisWidgets` | Widgets and Live Activity |
 | `ExLibrisWatch` | Apple Watch app |

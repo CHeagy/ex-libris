@@ -19,7 +19,7 @@ final class MiniPlayerWindow: NSObject, NSWindowDelegate {
         guard PlayerManager.shared.current != nil else { return }
         let panel = panel ?? makePanel()
         self.panel = panel
-        let main = mainWindow
+        let main = MacWindows.mainWindow
         panel.makeKeyAndOrderFront(nil)
         if let main, main.isVisible, !main.isMiniaturized { main.miniaturize(nil) }
     }
@@ -36,15 +36,8 @@ final class MiniPlayerWindow: NSObject, NSWindowDelegate {
         if !isClosing { showMainWindow() }
     }
 
-    private var mainWindow: NSWindow? {
-        NSApp.windows.first { $0.identifier?.rawValue.hasPrefix("main") == true }
-    }
-
     private func showMainWindow() {
-        guard let main = mainWindow else { return }
-        if main.isMiniaturized { main.deminiaturize(nil) }
-        main.makeKeyAndOrderFront(nil)
-        NSApp.activate()
+        MacWindows.bringMainForward()
     }
 
     private func makePanel() -> NSPanel {
