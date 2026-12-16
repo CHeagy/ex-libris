@@ -1,5 +1,6 @@
 ![Ex Libris — An Audiobookshelf client. An open book framed by headphones.](Design/readme-banner.png)
 
+[![Build](https://github.com/CHeagy/ex-libris/actions/workflows/build.yml/badge.svg)](https://github.com/CHeagy/ex-libris/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/github/license/CHeagy/ex-libris?color=8a5a3c)](LICENSE)
 [![iPhone version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Flyfa.in%2Fexlibris%2Fchangelog%2Fios.json&query=%24%5B0%5D.version&label=iPhone&suffix=%20%C2%B7%20iOS%2017%2B&logo=apple&color=8a5a3c)](https://lyfa.in/exlibris/changelog.html#ios)
 [![Mac version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Flyfa.in%2Fexlibris%2Fchangelog%2Fmac.json&query=%24%5B0%5D.version&label=Mac&suffix=%20%C2%B7%20macOS%2014%2B&logo=apple&color=8a5a3c)](https://lyfa.in/exlibris/changelog.html#mac)
@@ -136,6 +137,7 @@ Environment variables:
 | `Windows` | Windows app |
 | `site` | Website |
 | `scripts` | Build, release and publishing scripts |
+| `.github/workflows/build.yml` | CI: Windows build and tests; iPhone, Watch and Mac builds without signing. Runs on pushes to `main` and on pull requests. |
 | `PLANNING.md` | Planned work |
 
 ## License

@@ -1,0 +1,49 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: Windows/global.json
+      - name: Build
+        run: dotnet build ExLibris.App -nologo -warnaserror
+      - name: Test
+        run: dotnet test ExLibris.Tests -nologo
+
+  apple:
+    name: iPhone and Mac
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: iPhone, Apple Watch and widgets
+        run: >
+          xcodebuild build -project ExLibris.xcodeproj -scheme ExLibris
+          -destination 'generic/platform=iOS Simulator'
+          -skipMacroValidation CODE_SIGNING_ALLOWED=NO
+      - name: Mac
+        run: >
+          xcodebuild build -project ExLibris.xcodeproj -scheme ExLibrisMac
+          -destination 'generic/platform=macOS'
+          -skipMacroValidation CODE_SIGNING_ALLOWED=NO
