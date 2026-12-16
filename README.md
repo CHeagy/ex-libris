@@ -12,7 +12,7 @@
   <a href="https://github.com/CHeagy/ex-libris/commits/main"><img src="https://img.shields.io/github/last-commit/CHeagy/ex-libris?color=8a2be2" alt="Last commit"></a>
 </p>
 
-An [Audiobookshelf](https://www.audiobookshelf.org) client for iPhone, Apple Watch, CarPlay, Mac and Windows.
+An [Audiobookshelf](https://www.audiobookshelf.org) client for iPhone, Mac and Windows.
 Not affiliated with the Audiobookshelf project.
 
 - **Download:** https://lyfa.in/exlibris/
