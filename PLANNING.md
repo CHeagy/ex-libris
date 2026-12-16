@@ -20,3 +20,20 @@ so the two feel the same:
 Mac notes: a separate `Window` scene (or an `NSPanel`) at the floating window level, not shown in the Window menu's
 document list; open it from a Window ▸ Mini Player command and a button in the player bar. Apple Music uses
 Option-Command-M for its mini player, so that shortcut will feel familiar.
+
+### Volume control
+
+The Mac app only follows the system volume. The Windows app has its own volume on top of the system's
+(`Windows/ExLibris.App/Controls/VolumeButton.xaml`, and `Volume`, `IsMuted`, `SetVolume`, `ChangeVolume` and
+`ToggleMute` in `Services/Player.cs`); match it:
+
+- A speaker button in the player bar whose icon shows the level (muted, low, medium, high). It opens a small panel
+  with a mute button and a 0–100% slider.
+- The same button in the mini player.
+- Keyboard: Command-Up and Command-Down change the volume by 5% (Windows uses Ctrl+Up and Ctrl+Down), and VoiceOver
+  says the new level. While muted, up unmutes from the earlier level and down leaves it muted.
+- The level and mute are remembered between launches (Windows saves them as `volume` and `volumeMuted`).
+
+Mac notes: `AVPlayer.volume` and `isMuted`; store them with the other playback settings. Apple Music uses
+Option-Command-Up and Option-Command-Down for volume, an alternative if Command-Up/Down are wanted elsewhere. iPhone
+and iPad keep using the hardware buttons and Control Center, as other audio apps do.

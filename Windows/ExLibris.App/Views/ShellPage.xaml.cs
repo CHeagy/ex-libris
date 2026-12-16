@@ -80,6 +80,8 @@ public sealed partial class ShellPage : Page
             return true;
         });
         Shortcut(VirtualKey.M, ctrlShift, () => Playing(_ => MiniPlayer.Open()));
+        Shortcut(VirtualKey.Up, ctrl, () => !Typing() && Controls.VolumeButton.Step(this, +1));
+        Shortcut(VirtualKey.Down, ctrl, () => !Typing() && Controls.VolumeButton.Step(this, -1));
         for (var n = 1; n <= 9; n++)
         {
             var position = n;

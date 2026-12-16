@@ -27,6 +27,8 @@ public sealed partial class MiniPlayerView : UserControl
         Shortcut(VirtualKey.Left, ctrlShift, () => Player.PreviousChapter());
         Shortcut(VirtualKey.Right, ctrlShift, () => Player.NextChapter());
         Shortcut(VirtualKey.M, ctrlShift, () => MiniPlayer.Close(showMain: true));
+        Shortcut(VirtualKey.Up, ctrl, () => VolumeButton.Step(this, +1));
+        Shortcut(VirtualKey.Down, ctrl, () => VolumeButton.Step(this, -1));
 
         Loaded += (_, _) =>
         {

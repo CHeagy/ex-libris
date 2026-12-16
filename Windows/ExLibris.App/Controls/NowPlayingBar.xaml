@@ -25,7 +25,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" MinWidth="160" />
                 <ColumnDefinition Width="2*" MaxWidth="620" />
-                <ColumnDefinition Width="*" MinWidth="150" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <Button Style="{StaticResource BarButton}" Padding="4" HorizontalAlignment="Stretch"
@@ -94,6 +94,7 @@
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="2">
+                <controls:VolumeButton />
                 <Button Style="{StaticResource BarButton}" ToolTipService.ToolTip="Speed" MinWidth="52"
                         AutomationProperties.Name="{x:Bind helpers:Accessible.Speed(Player.RateText), Mode=OneWay}">
                     <TextBlock Text="{x:Bind Player.RateText, Mode=OneWay}" FontWeight="SemiBold" />
