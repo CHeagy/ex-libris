@@ -19,6 +19,18 @@ Not affiliated with the Audiobookshelf project.
 - **Documentation:** https://lyfa.in/exlibris/docs/
 - **Changelog:** https://lyfa.in/exlibris/changelog.html
 
+## Screenshots
+
+<table>
+  <tr>
+    <td rowspan="2"><img src="Design/Screenshots/ios-home.jpg" alt="Ex Libris on iPhone: the Home page" width="285"></td>
+    <td><img src="Design/Screenshots/mac-home.png" alt="Ex Libris on Mac: the Home page" width="440"></td>
+  </tr>
+  <tr>
+    <td><img src="Design/Screenshots/windows-home.png" alt="Ex Libris on Windows: the Home page" width="440"></td>
+  </tr>
+</table>
+
 | Platform | Language and framework | Source |
 |---|---|---|
 | iPhone, Mac | Swift, SwiftUI | `ExLibris/`, `ExLibrisMac/`, `ExLibrisWatch/`, `Shared/` |
@@ -137,7 +149,7 @@ Environment variables:
 | `ExLibrisWatch` | Apple Watch app |
 | `ExLibrisWatchWidgets` | Watch complications |
 | `WatchShared` | Messages shared by iPhone and Watch |
-| `Design` | App icon sources, README banner |
+| `Design` | App icon sources, README banner and screenshots |
 | `Windows` | Windows app |
 | `site` | Website |
 | `scripts` | Build, release and publishing scripts |
