@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/CHeagy/ex-libris/actions/workflows/build.yml"><img src="https://github.com/CHeagy/ex-libris/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/CHeagy/ex-libris/actions/workflows/build.yml"><img src="https://github.com/CHeagy/ex-libris/actions/workflows/build.yml/badge.svg?branch=main" alt="Build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/CHeagy/ex-libris?color=dfb317" alt="License: MIT"></a>
   <a href="https://lyfa.in/exlibris/"><img src="https://img.shields.io/badge/iOS-17%2B-fe7d37?logo=apple&amp;logoColor=white" alt="iOS 17 or later"></a>
   <a href="https://lyfa.in/exlibris/"><img src="https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&amp;logoColor=white" alt="macOS 14 or later"></a>
@@ -18,6 +18,16 @@ Not affiliated with the Audiobookshelf project.
 - **Download:** https://lyfa.in/exlibris/
 - **Documentation:** https://lyfa.in/exlibris/docs/
 - **Changelog:** https://lyfa.in/exlibris/changelog.html
+
+<table>
+  <tr>
+    <td rowspan="2"><img src="Design/Screenshots/ios-home.jpg" alt="Ex Libris on iPhone: the Home page" width="285"></td>
+    <td><img src="Design/Screenshots/mac-home.png" alt="Ex Libris on Mac: the Home page" width="440"></td>
+  </tr>
+  <tr>
+    <td><img src="Design/Screenshots/windows-home.png" alt="Ex Libris on Windows: the Home page" width="440"></td>
+  </tr>
+</table>
 
 | Platform | Language and framework | Source |
 |---|---|---|
@@ -137,7 +147,7 @@ Environment variables:
 | `ExLibrisWatch` | Apple Watch app |
 | `ExLibrisWatchWidgets` | Watch complications |
 | `WatchShared` | Messages shared by iPhone and Watch |
-| `Design` | App icon sources, README banner |
+| `Design` | App icon sources, README banner and screenshots |
 | `Windows` | Windows app |
 | `site` | Website |
 | `scripts` | Build, release and publishing scripts |
