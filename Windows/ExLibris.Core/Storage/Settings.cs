@@ -101,6 +101,9 @@ public static class SettingKeys
     public const string AllowMeteredDownloads = "allowMeteredDownloads";
     public const string KeepPlayingInNotificationArea = "keepPlayingInNotificationArea";
     public const string NotificationAreaHintShown = "notificationAreaHintShown";
+    public const string NotifyDownloads = "notifyDownloads";
+    public const string NotifySleepTimer = "notifySleepTimer";
+    public const string NotifyFinished = "notifyFinished";
     public const string LastUpdateCheck = "lastUpdateCheck";
     public const string DismissedUpdate = "dismissedUpdate";
     public const string MatchProvider = "matchProvider";

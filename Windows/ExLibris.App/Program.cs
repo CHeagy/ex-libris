@@ -13,7 +13,15 @@ public static class Program
     private static int Main()
     {
         WinRT.ComWrappersSupport.InitializeComWrappers();
+        var args = Environment.GetCommandLineArgs();
+        // The uninstaller's tidying up: forget the notification registration, then stop.
+        if (args.Contains("--unregister"))
+        {
+            Services.Notifications.Unregister();
+            return 0;
+        }
         if (HandedToRunningCopy()) return 0;
+        if (args.Contains("--quit")) return 0;   // nothing running to quit
         Application.Start(start =>
         {
             SynchronizationContext.SetSynchronizationContext(new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
@@ -38,7 +46,10 @@ public static class Program
         if (running.IsCurrent)
         {
             running.Activated += (_, e) =>
-                App.OpenedAgain((e.Data as Windows.ApplicationModel.Activation.ILaunchActivatedEventArgs)?.Arguments);
+            {
+                if (e.Kind == ExtendedActivationKind.AppNotification) App.OpenedFromNotification(e);
+                else App.OpenedAgain((e.Data as Windows.ApplicationModel.Activation.ILaunchActivatedEventArgs)?.Arguments);
+            };
             return false;
         }
         AllowSetForegroundWindow(running.ProcessId);

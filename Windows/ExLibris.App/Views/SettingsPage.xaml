@@ -144,6 +144,16 @@
                         <ToggleSwitch x:Name="KeepPlayingSwitch" Grid.Column="1" AutomationProperties.Name="Keep playing when the window is closed"
                                       AutomationProperties.FullDescription="{x:Bind KeepPlayingNote.Text}" OnContent="" OffContent="" MinWidth="0" Toggled="OnKeepPlayingToggled" />
                     </Grid>
+                    <Rectangle Style="{StaticResource Divider}" />
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Start when you sign in to Windows" />
+                            <TextBlock x:Name="StartupNote" Style="{StaticResource Note}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="StartupSwitch" Grid.Column="1" AutomationProperties.Name="Start when you sign in to Windows"
+                                      AutomationProperties.FullDescription="{x:Bind StartupNote.Text, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" Toggled="OnStartupToggled" />
+                    </Grid>
                 </StackPanel>
             </Border>
 
@@ -175,6 +185,64 @@
                             <Button Content="Remove All Downloads…" Click="OnRemoveAll" VerticalAlignment="Center" />
                         </Grid>
                     </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Notifications" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock x:Name="NotificationsNote" Style="{StaticResource Note}" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="Shown only while you're using another app, not Ex Libris itself." />
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Downloads" />
+                            <TextBlock x:Name="NotifyDownloadsNote" Style="{StaticResource Note}" TextWrapping="Wrap" Text="When a download finishes, or can't finish." />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="NotifyDownloadsSwitch" Grid.Column="1" AutomationProperties.Name="Download notifications"
+                                      AutomationProperties.FullDescription="{x:Bind NotifyDownloadsNote.Text}" OnContent="" OffContent="" MinWidth="0" Toggled="OnNotifyToggled" />
+                    </Grid>
+                    <Rectangle Style="{StaticResource Divider}" />
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Sleep timer" />
+                            <TextBlock x:Name="NotifySleepNote" Style="{StaticResource Note}" TextWrapping="Wrap" Text="A minute before it pauses, with buttons for 15 more minutes or to turn it off." />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="NotifySleepSwitch" Grid.Column="1" AutomationProperties.Name="Sleep timer notifications"
+                                      AutomationProperties.FullDescription="{x:Bind NotifySleepNote.Text}" OnContent="" OffContent="" MinWidth="0" Toggled="OnNotifyToggled" />
+                    </Grid>
+                    <Rectangle Style="{StaticResource Divider}" />
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Finished books" />
+                            <TextBlock x:Name="NotifyFinishedNote" Style="{StaticResource Note}" TextWrapping="Wrap" Text="When you reach the end of a book or episode." />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="NotifyFinishedSwitch" Grid.Column="1" AutomationProperties.Name="Finished book notifications"
+                                      AutomationProperties.FullDescription="{x:Bind NotifyFinishedNote.Text}" OnContent="" OffContent="" MinWidth="0" Toggled="OnNotifyToggled" />
+                    </Grid>
+                    <StackPanel x:Name="NotificationsOffRow" Visibility="Collapsed">
+                        <Rectangle Style="{StaticResource Divider}" />
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Text="Windows has notifications from Ex Libris turned off." TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <HyperlinkButton Grid.Column="1" Content="Windows Notification Settings" NavigateUri="ms-settings:notifications" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Shortcut links" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel Spacing="8">
+                    <TextBlock TextWrapping="Wrap"
+                               Text="Control Ex Libris from desktop shortcuts, other apps or a Stream Deck with links such as exlibris://play or exlibris://sleep/30. A book's menu has Copy Shortcut Link, to play that book." />
+                    <TextBlock x:Name="LinksNotInstalledNote" Style="{StaticResource Note}" TextWrapping="Wrap" Visibility="Collapsed"
+                               Text="Links open the installed copy of Ex Libris. This copy isn't installed, so it only gets them from its command line." />
+                    <Expander x:Name="LinksExpander" Header="All shortcut links" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel x:Name="LinksList" Spacing="6" />
+                    </Expander>
                 </StackPanel>
             </Border>
 

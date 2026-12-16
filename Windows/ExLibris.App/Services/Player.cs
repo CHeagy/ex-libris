@@ -112,6 +112,29 @@ public sealed partial class Player : ObservableObject
 
     public event Action? SessionChanged;
 
+    /// <summary>The end of a book or episode was reached; it's then marked finished.</summary>
+    public event Action<NowPlaying>? Finished;
+
+    /// <summary>The sleep timer will pause playback in about a minute.</summary>
+    public event Action? SleepTimerEnding;
+
+    private bool _sleepWarned;
+    private DateTime _sleepSetAt;
+
+    partial void OnSleepChanged(SleepTimer? value)
+    {
+        _sleepWarned = false;
+        _sleepSetAt = DateTime.UtcNow;
+    }
+
+    /// <summary>Roughly how many seconds until the sleep timer pauses, or null with no timer.</summary>
+    public double? SleepSecondsLeft => Sleep switch
+    {
+        { Until: { } until } => Math.Max(0, (until - DateTime.UtcNow).TotalSeconds),
+        { ChapterEnd: { } end } => Math.Max(0, end - CurrentTime) / Math.Max(Rate, 0.1),
+        _ => null,
+    };
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasItem), nameof(ItemId), nameof(IsPlayingDownload), nameof(Title), nameof(Author), nameof(Chapters), nameof(Subtitle), nameof(BookLeftText))]
     public partial NowPlaying? Current { get; private set; }
@@ -510,6 +533,14 @@ public sealed partial class Player : ObservableObject
     public void SetSleepTimerEndOfChapter() =>
         Sleep = CurrentChapter is { } c ? new SleepTimer(null, c.End) : null;
 
+    /// <summary>Gives the sleep timer more time (from a notification's button). With no timer, starts one.</summary>
+    public void AddSleepTime(int minutes)
+    {
+        var now = DateTime.UtcNow;
+        var from = SleepSecondsLeft is { } left ? now.AddSeconds(left) : now;
+        Sleep = new SleepTimer(from.AddMinutes(minutes), null);
+    }
+
     private async void LoadTrack(double time)
     {
         if (Current is not { } item || item.Tracks.Count == 0) return;
@@ -576,6 +607,7 @@ public sealed partial class Player : ObservableObject
         {
             Log.Info("Reached the end: marking finished");
             CurrentTime = item.Duration;
+            Finished?.Invoke(item);
             _ = StopAsync(markFinished: true);
         }
         else
@@ -837,6 +869,12 @@ public sealed partial class Player : ObservableObject
                 break;
             case not null:
                 OnPropertyChanged(nameof(SleepText));
+                // A minute's warning, unless the timer was only just set.
+                if (!_sleepWarned && IsPlaying && SleepSecondsLeft is <= 60 and > 5 && now - _sleepSetAt > TimeSpan.FromSeconds(30))
+                {
+                    _sleepWarned = true;
+                    SleepTimerEnding?.Invoke();
+                }
                 break;
         }
 

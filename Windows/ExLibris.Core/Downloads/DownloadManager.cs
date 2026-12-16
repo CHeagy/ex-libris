@@ -64,6 +64,9 @@ public sealed class DownloadManager
 
     public event Action? Changed;
 
+    /// <summary>A download finished or failed (on the UI thread). Not raised when one is cancelled.</summary>
+    public event Action<DownloadRecord>? Ended;
+
     public string Folder { get; }
 
     public static string KeyFor(string itemId, string? episodeId) => MediaProgress.KeyFor(itemId, episodeId);
@@ -291,6 +294,7 @@ public sealed class DownloadManager
                 r.ErrorMessage = ApiException.Describe(e);
                 _progress.Remove(key);
                 Save();
+                Ended?.Invoke(r);
             });
         }
         finally
@@ -341,6 +345,7 @@ public sealed class DownloadManager
         _trackFractions.Remove(key);
         Log.Info($"Download of {key} finished ({record.Bytes / 1_048_576} MB)");
         Save();
+        Ended?.Invoke(record);
     }
 
     public static string Extension(AudioTrack track)
