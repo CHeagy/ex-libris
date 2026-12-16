@@ -267,6 +267,9 @@ final class DownloadManager {
         records[info.key]?.errorMessage = error?.localizedDescription ?? status.map { "Server error (\($0))" } ?? "Download failed"
         progress[info.key] = nil
         save()
+        #if os(macOS)
+        if let record = records[info.key] { MacNotifications.shared.downloadEnded(record) }
+        #endif
     }
 
     private func checkComplete(_ key: String) {
@@ -277,6 +280,9 @@ final class DownloadManager {
         progress[key] = nil
         trackFractions[key] = nil
         save()
+        #if os(macOS)
+        MacNotifications.shared.downloadEnded(record)
+        #endif
     }
 
     fileprivate func finishBackgroundEvents() {

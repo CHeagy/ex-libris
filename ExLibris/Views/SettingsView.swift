@@ -137,6 +137,7 @@ struct SettingsView: View {
             #endif
 
             #if os(macOS)
+            NotificationSettingsSection()
             UpdateSettingsSection()
             #endif
 

@@ -43,7 +43,16 @@ final class PlayerManager {
     private(set) var playbackRate: Float
     private(set) var volume: Float
     private(set) var isMuted: Bool
-    private(set) var sleepTimer: SleepTimer?
+    private(set) var sleepTimer: SleepTimer? {
+        didSet {
+            guard sleepTimer != oldValue else { return }
+            sleepWarned = false
+            #if os(macOS)
+            MacNotifications.shared.sleepTimerChanged()
+            #endif
+        }
+    }
+    @ObservationIgnored private var sleepWarned = false
     private(set) var artwork: PlatformImage?
     private(set) var currentSeries: [SeriesRef] = []
     var errorMessage: String?
@@ -422,6 +431,30 @@ final class PlayerManager {
         updateNowPlaying()
     }
 
+    func addSleepTime(minutes: Int) {
+        let base: Date
+        if case .until(let date) = sleepTimer, date > Date() { base = date } else { base = Date() }
+        sleepTimer = .until(base.addingTimeInterval(Double(minutes) * 60))
+    }
+
+    private func warnBeforeSleep(now: Date) {
+        guard !sleepWarned, isPlaying, let sleepTimer else { return }
+        let remaining: Double
+        switch sleepTimer {
+        case .until(let date): remaining = date.timeIntervalSince(now)
+        case .endOfChapter(let end): remaining = (end - currentTime) / Double(max(playbackRate, 0.1))
+        }
+        guard remaining <= 60, remaining > 1 else { return }
+        sleepWarned = true
+        #if os(macOS)
+        if case .endOfChapter = sleepTimer {
+            MacNotifications.shared.sleepTimerEnding(title: title, endOfChapter: true, itemId: current?.itemId)
+        } else {
+            MacNotifications.shared.sleepTimerEnding(title: title, endOfChapter: false, itemId: current?.itemId)
+        }
+        #endif
+    }
+
     func setSleepTimerEndOfChapter() {
         sleepTimer = currentChapter.map { .endOfChapter($0.end) }
         updateNowPlaying()
@@ -519,6 +552,9 @@ final class PlayerManager {
             loadTrack(containing: item.tracks[trackIndex + 1].startOffset, autoplay: true)
         } else if currentTime >= item.duration - 60 {
             currentTime = item.duration
+            #if os(macOS)
+            MacNotifications.shared.finished(itemId: item.itemId, episodeId: item.episodeId, title: item.title, author: item.author)
+            #endif
             Task { await stop(markFinished: true) }
         } else {
             Task { await handlePlaybackFailure(nil) }
@@ -636,6 +672,8 @@ final class PlayerManager {
         let previousChapter = currentChapter?.id
         currentTime = item.tracks[trackIndex].startOffset + t
         if currentChapter?.id != previousChapter { updateNowPlaying() }
+
+        warnBeforeSleep(now: now)
 
         switch sleepTimer {
         case .until(let date) where now >= date:

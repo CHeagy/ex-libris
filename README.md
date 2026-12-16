@@ -43,7 +43,7 @@ Not affiliated with the Audiobookshelf project.
 - Listening stats
 - iPhone: CarPlay, widgets, Live Activity, Siri and Shortcuts, alternate app icons
 - Apple Watch: Now Playing controls, Continue Listening, complications; installed with the iPhone app
-- Mac: keyboard shortcuts, menu commands, mini player, volume control, `exlibris://` links, in-app updates
+- Mac: keyboard shortcuts, menu commands, mini player, volume control, notifications, `exlibris://` links, in-app updates
 - Windows: keyboard shortcuts, mini player, notification area icon, notifications, `exlibris://` links, in-app updates
 
 ## Apple apps
@@ -135,7 +135,7 @@ Environment variables:
 | `ExLibris/Views` | SwiftUI screens shared by iPhone and Mac |
 | `ExLibris/Reader` | E-book storage and reader ([epub.js](https://github.com/futurepress/epub.js), [JSZip](https://github.com/Stuk/jszip); licenses in `Web/`) |
 | `ExLibris/CarPlay` | CarPlay |
-| `ExLibris/Mac` | Mac app, window, menus, mini player, volume, links, updater |
+| `ExLibris/Mac` | Mac app, window, menus, mini player, volume, links, notifications, updater |
 | `ExLibris/Watch` | iPhone side of the Watch connection |
 | `ExLibrisMac` | Mac target's Info.plist and entitlements |
 | `Shared` | Now Playing state and playback intents, shared by the app, widgets and Watch targets |

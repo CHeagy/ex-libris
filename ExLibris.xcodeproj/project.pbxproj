@@ -29,6 +29,7 @@
 		1E7B8424E4DFD861AF0A5B68 /* LiveUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC5EF69272D72CD24D205C8A /* LiveUpdates.swift */; };
 		20C6C59FDE3BF622D247C2CF /* SeriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B52A4DBD4AA6D8B8CCC7C1F /* SeriesView.swift */; };
 		229A0FF8D97FFD0635865D30 /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB4D3FB29E2F7B251FB67011 /* WidgetBridge.swift */; };
+		22BE7FE196DAC9830CA8E805 /* MacNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4A26719219AFCAC0CC4A99 /* MacNotifications.swift */; };
 		22EE09D605FE7D7EB6DC7A1A /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D551AA700BC2D07BE72B344 /* StatsView.swift */; };
 		24225FDE3EF8B2D38F85DCAD /* ExLibrisApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D5A02C477963D83A7D67B2F /* ExLibrisApp.swift */; };
 		274E8A9A096A805C6CC870C0 /* NowPlayingScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01B8D41563801C6F12EF5241 /* NowPlayingScreen.swift */; };
@@ -74,6 +75,7 @@
 		83E2D700228ACF0707ACAA7F /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EA7D89546E8328FD10F52F3 /* SettingsView.swift */; };
 		842BE054837A561AD287CB5B /* epub.min.js in Resources */ = {isa = PBXBuildFile; fileRef = D050223BB8FC3813C3499561 /* epub.min.js */; };
 		8520A13BA69E41ED605B3E2E /* NowPlayingShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5210496222A6E3AB567E35DD /* NowPlayingShared.swift */; };
+		855CA1B23930887805F812B5 /* MacNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4A26719219AFCAC0CC4A99 /* MacNotifications.swift */; };
 		861DBC9D6BF6DBC79F236391 /* MacLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3445FDF5CB5F72B619203CF2 /* MacLinks.swift */; };
 		89E83E19BE9397EEB913E77E /* PhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADDD30938D418B1EB34F8FAC /* PhoneLink.swift */; };
 		909592EE00C9589B040BC704 /* Platform.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9A12868C12D91DE1623E389 /* Platform.swift */; };
@@ -291,6 +293,7 @@
 		FA85682B6806C3747818A447 /* jszip-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "jszip-LICENSE.txt"; sourceTree = "<group>"; };
 		FAA4CD5454836F95A6C4FEB7 /* WatchProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchProtocol.swift; sourceTree = "<group>"; };
 		FB2DC75E3B74BA81E0B89A83 /* AccountViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountViews.swift; sourceTree = "<group>"; };
+		FE4A26719219AFCAC0CC4A99 /* MacNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacNotifications.swift; sourceTree = "<group>"; };
 		FE63C1968466341C5F1337BD /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -479,6 +482,7 @@
 				3445FDF5CB5F72B619203CF2 /* MacLinks.swift */,
 				258C010F06ADB4B26CEA1E0B /* MacMainView.swift */,
 				517DFBFCFC5F8DA00B1A82BD /* MacMiniPlayer.swift */,
+				FE4A26719219AFCAC0CC4A99 /* MacNotifications.swift */,
 				098768BECE5B0DA6B100891E /* MacUpdater.swift */,
 				E17F01A9287FC397B83F98AD /* MacVolume.swift */,
 			);
@@ -926,6 +930,7 @@
 				414E193BF31A168297EA55C7 /* MacLinks.swift in Sources */,
 				3D5C3936831050DF99EB69C3 /* MacMainView.swift in Sources */,
 				96BC106D720EBED6AFFC0C21 /* MacMiniPlayer.swift in Sources */,
+				855CA1B23930887805F812B5 /* MacNotifications.swift in Sources */,
 				7DB17FC5129A5DF58B6373A9 /* MacUpdater.swift in Sources */,
 				B92D2CA9E09A413B7A15E3C5 /* MacVolume.swift in Sources */,
 				12595EFDED89618B2A42DEF6 /* Models.swift in Sources */,
@@ -988,6 +993,7 @@
 				861DBC9D6BF6DBC79F236391 /* MacLinks.swift in Sources */,
 				6EAA355085F628D2419A3854 /* MacMainView.swift in Sources */,
 				E9D8CD17F8BDC77229302C46 /* MacMiniPlayer.swift in Sources */,
+				22BE7FE196DAC9830CA8E805 /* MacNotifications.swift in Sources */,
 				0563DAB48EB7B3DBB54E5368 /* MacUpdater.swift in Sources */,
 				71AE952406C1F57C44E5B702 /* MacVolume.swift in Sources */,
 				1D10B46193125EFC01A66CF1 /* Models.swift in Sources */,

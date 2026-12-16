@@ -54,6 +54,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         _ = MacUpdater.shared
         installSpaceBarShortcut()
         MacWindows.trackActivation()
+        MacNotifications.shared.start()
         AppIconChoice.updateDockIcon()
         themeObserver = DistributedNotificationCenter.default().addObserver(
             forName: Notification.Name("AppleInterfaceThemeChangedNotification"), object: nil, queue: .main

@@ -123,6 +123,11 @@ enum LinkHandler {
         Task { await run(action) }
     }
 
+    static func perform(_ action: LinkAction) {
+        if action.showsWindow { MacWindows.showMain() }
+        Task { await run(action) }
+    }
+
     private static func run(_ action: LinkAction) async {
         let player = PlayerManager.shared
         let loaded = player.current != nil
@@ -186,6 +191,7 @@ enum LinkHandler {
 @MainActor
 enum MacWindows {
     static var openMainWindow: (() -> Void)?
+    static var openSettings: (() -> Void)?
     private static var previousApp: NSRunningApplication?
     private static var activatedAt = Date.distantPast
     private static var observer: NSObjectProtocol?
@@ -239,11 +245,15 @@ enum MacWindows {
 
 struct MainWindowHook: View {
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         Color.clear
             .frame(width: 0, height: 0)
-            .onAppear { MacWindows.openMainWindow = { openWindow(id: "main") } }
+            .onAppear {
+                MacWindows.openMainWindow = { openWindow(id: "main") }
+                MacWindows.openSettings = { openSettings() }
+            }
     }
 }
 #endif

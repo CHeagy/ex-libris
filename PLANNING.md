@@ -42,20 +42,6 @@ Windows: the taskbar jump list.
 Mac notes: `NSApplicationDelegate.applicationDockMenu(_:)`; reuse the list behind Resume Listening
 (`RecentListening`).
 
-### Notifications
-
-Windows: docs/desktop-integration.html#notifications. Each with its own switch in a new Settings › Notifications
-section; none shown while an Ex Libris window is in front.
-
-- Downloaded: a download finished. Play button; clicking opens the book.
-- Couldn't download: a download failed. Clicking opens Downloads.
-- Sleep timer: playback pauses in a minute. 15 More Minutes and Turn Off Timer buttons. Removed when the timer
-  changes.
-- Finished the book / Finished the episode: played to the end. Clicking opens the book.
-
-Mac notes: `UNUserNotificationCenter` with categories for the buttons; ask for permission the first time a
-notification would be shown, not at launch.
-
 ### Open at login
 
 Windows: Settings › Playback › Start when you sign in to Windows.
