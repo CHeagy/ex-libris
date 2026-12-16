@@ -19,20 +19,16 @@ Not affiliated with the Audiobookshelf project.
 - **Documentation:** https://lyfa.in/exlibris/docs/
 - **Changelog:** https://lyfa.in/exlibris/changelog.html
 
-<table>
-  <tr>
-    <td rowspan="2"><img src="Design/Screenshots/ios-home.jpg" alt="Ex Libris on iPhone: the Home page" width="285"></td>
-    <td><img src="Design/Screenshots/mac-home.png" alt="Ex Libris on Mac: the Home page" width="440"></td>
-  </tr>
-  <tr>
-    <td><img src="Design/Screenshots/windows-home.png" alt="Ex Libris on Windows: the Home page" width="440"></td>
-  </tr>
-</table>
+<p align="center"><img src="Design/Screenshots/home.png" alt="Ex Libris Home page on iPhone, Mac and Windows" width="760"></p>
+
+<div align="center">
 
 | Platform | Language and framework | Source |
 |---|---|---|
 | iPhone, Mac | Swift, SwiftUI | `ExLibris/`, `ExLibrisMac/`, `ExLibrisWatch/`, `Shared/` |
 | Windows | C#, WinUI 3, .NET 10 | `Windows/` ([Windows/README.md](Windows/README.md)) |
+
+</div>
 
 ## Features
 
