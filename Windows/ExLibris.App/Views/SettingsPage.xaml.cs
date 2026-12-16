@@ -34,6 +34,7 @@ public sealed partial class SettingsPage : Page
         SkipBackChoice.SelectedIndex = Array.IndexOf(Preferences.SkipChoices, Preferences.SkipBackward);
         ChapterProgressSwitch.IsOn = Preferences.ChapterProgressInMediaControls;
         RewindSwitch.IsOn = Preferences.RewindOnResume;
+        KeepPlayingSwitch.IsOn = Preferences.KeepPlayingInNotificationArea;
         MeteredSwitch.IsOn = Preferences.AllowMeteredDownloads;
         VersionText.Text = AbsClient.ClientVersion;
         _loading = false;
@@ -87,6 +88,11 @@ public sealed partial class SettingsPage : Page
     private void OnRewindToggled(object sender, RoutedEventArgs e)
     {
         if (!_loading) Preferences.RewindOnResume = RewindSwitch.IsOn;
+    }
+
+    private void OnKeepPlayingToggled(object sender, RoutedEventArgs e)
+    {
+        if (!_loading) Preferences.KeepPlayingInNotificationArea = KeepPlayingSwitch.IsOn;
     }
 
     private void OnMeteredToggled(object sender, RoutedEventArgs e)

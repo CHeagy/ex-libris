@@ -31,9 +31,20 @@ public sealed partial class MainWindow : Window
     }
 
     private bool _closing;
+    private bool _quitting;
 
     private async void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
+        if (!_closing && !_quitting && AppServices.Player.IsPlaying && Preferences.KeepPlayingInNotificationArea)
+        {
+            // Keep playing: tuck the window away and leave an icon by the clock to bring it back or quit.
+            args.Cancel = true;
+            AppWindow.Hide();
+            TrayIcon.Show();
+            Core.Diagnostics.Log.Info("Window closed while playing; still playing in the notification area");
+            return;
+        }
+        TrayIcon.Hide();
         MiniPlayer.Shutdown();
         if (_closing || !AppServices.Player.HasItem) return;
         args.Cancel = true;
@@ -47,6 +58,7 @@ public sealed partial class MainWindow : Window
     public void BringToFront()
     {
         if (_closing) return;
+        TrayIcon.Hide();
         if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter) presenter.Restore();
         AppWindow.Show();
         Activate();
@@ -55,7 +67,15 @@ public sealed partial class MainWindow : Window
 
     public void Minimize()
     {
-        if (!_closing && AppWindow.Presenter is OverlappedPresenter presenter) presenter.Minimize();
+        // Not while it's hidden behind the notification area icon: minimizing would put it back on the taskbar.
+        if (!_closing && AppWindow.IsVisible && AppWindow.Presenter is OverlappedPresenter presenter) presenter.Minimize();
+    }
+
+    /// <summary>Quits for real, even while playing (Quit in the notification area icon's menu).</summary>
+    public void Quit()
+    {
+        _quitting = true;
+        Close();
     }
 
     [DllImport("user32.dll")]

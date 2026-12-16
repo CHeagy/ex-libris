@@ -60,6 +60,13 @@ logs each tooltip as it opens.
 
 Only one copy runs per install folder: opening it again brings the running window forward.
 
+Closing the window while a book plays keeps it playing, with an icon in the notification area by the clock
+(`Services/TrayIcon.cs`, built on `Shell_NotifyIcon`; Settings ▸ Playback turns it off). Selecting the icon (click, or
+Win+B then Enter) opens the window again. Its menu (right-click, or Shift+F10) has Play/Pause, Back, Forward, Mini
+player, Open and Quit. A one-time notification says where Ex Libris went. Closing while paused or stopped still quits.
+Testing tip: the menu only behaves (closes, takes keys) when Windows lets the app come to the front, which it does
+for a real right-click but not for a test script posting messages.
+
 ## Data
 
 `%LOCALAPPDATA%\ExLibris`: settings, cached server answers, downloads, bookmarks, logs.

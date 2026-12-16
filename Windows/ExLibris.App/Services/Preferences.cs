@@ -38,6 +38,13 @@ public static class Preferences
         set => Set(SettingKeys.ChapterProgressInMediaControls, value);
     }
 
+    /// <summary>Closing the window while a book plays leaves it playing, with an icon by the clock.</summary>
+    public static bool KeepPlayingInNotificationArea
+    {
+        get => Settings.GetBool(SettingKeys.KeepPlayingInNotificationArea, true);
+        set => Set(SettingKeys.KeepPlayingInNotificationArea, value);
+    }
+
     public static string Appearance
     {
         get

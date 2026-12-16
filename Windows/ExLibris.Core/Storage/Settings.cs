@@ -99,6 +99,8 @@ public static class SettingKeys
     public const string ChapterProgressInMediaControls = "chapterProgressOnLockScreen";
     public const string Appearance = "appearance";
     public const string AllowMeteredDownloads = "allowMeteredDownloads";
+    public const string KeepPlayingInNotificationArea = "keepPlayingInNotificationArea";
+    public const string NotificationAreaHintShown = "notificationAreaHintShown";
     public const string LastUpdateCheck = "lastUpdateCheck";
     public const string DismissedUpdate = "dismissedUpdate";
     public const string MatchProvider = "matchProvider";
