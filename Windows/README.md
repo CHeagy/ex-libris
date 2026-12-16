@@ -89,8 +89,8 @@ Windows' notification settings when Windows has them turned off for Ex Libris.
 `play-pause`, `back[/seconds]`, `forward[/seconds]`, `next-chapter`, `previous-chapter`, `sleep/<minutes>`,
 `sleep/end-of-chapter`, `sleep/off`, `speed/<0.5-3>`, `speed/faster`, `speed/slower`, `volume/<0-100>`,
 `volume/up`, `volume/down`, `mute`, `mini-player`, `open`, `play/<itemId>[/<episodeId>]` and `book/<itemId>`. A book's
-menu has Copy Shortcut Link. They're documented for people at `site/exlibris/shortcut-links.html`
-(https://lyfa.in/exlibris/shortcut-links.html), and a test checks every link on that page still works. The parsing is `LaunchAction.ParseLink` in Core (tested in
+menu has Copy Shortcut Link. They're documented for people at `site/exlibris/docs/shortcut-links.html`
+(https://lyfa.in/exlibris/docs/shortcut-links.html), and a test checks every link on that page still works. The parsing is `LaunchAction.ParseLink` in Core (tested in
 `ShortcutLinkTests`); `Services/Commands.cs` carries them out, as it does jump list entries, the notification area
 icon's menu and notification buttons. Links never show the window except `open` and `book/…`; one that isn't
 understood is ignored. Started by a link, Ex Libris waits by the clock.

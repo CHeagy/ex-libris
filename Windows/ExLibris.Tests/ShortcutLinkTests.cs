@@ -92,9 +92,9 @@ public class ShortcutLinkTests
     public void Every_link_on_the_shortcut_links_page_works()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "site", "exlibris", "shortcut-links.html"))) folder = folder.Parent;
+        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "site", "exlibris", "docs", "shortcut-links.html"))) folder = folder.Parent;
         Assert.NotNull(folder);
-        var page = File.ReadAllText(Path.Combine(folder.FullName, "site", "exlibris", "shortcut-links.html"));
+        var page = File.ReadAllText(Path.Combine(folder.FullName, "site", "exlibris", "docs", "shortcut-links.html"));
         var links = System.Text.RegularExpressions.Regex.Matches(page, @"exlibris://[A-Za-z0-9_./-]*").Select(m => m.Value).Distinct().ToList();
         Assert.True(links.Count >= 20, $"only {links.Count} links found");
         foreach (var link in links.Where(l => l != "exlibris://"))

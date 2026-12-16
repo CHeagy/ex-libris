@@ -37,3 +37,15 @@ The Mac app only follows the system volume. The Windows app has its own volume o
 Mac notes: `AVPlayer.volume` and `isMuted`; store them with the other playback settings. Apple Music uses
 Option-Command-Up and Option-Command-Down for volume, an alternative if Command-Up/Down are wanted elsewhere. iPhone
 and iPad keep using the hardware buttons and Control Center, as other audio apps do.
+
+### Documentation
+
+The site's documentation section (site/exlibris/docs/, https://lyfa.in/exlibris/docs/) has Windows pages only. Add
+a Mac section to docs/index.html with pages for Mac features that need reference material, in the same style as
+docs/shortcut-links.html: terse reference written like a function's documentation, no "you".
+
+- Shortcuts actions: the Shortcuts app and Siri actions in ExLibris/Intents/ListeningIntents.swift (Resume
+  Listening, Play Book) and PlaybackIntents.swift, with each action's parameters and behavior.
+- Keyboard shortcuts: the menu commands and playback keys.
+- If the Mac app gets exlibris:// links to match Windows, document them on the existing shortcut links page with a
+  Mac column or section, rather than a second page.
