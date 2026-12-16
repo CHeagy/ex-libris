@@ -21,278 +21,285 @@
     </Page.Resources>
 
     <Grid>
-        <ScrollViewer>
-            <StackPanel Padding="36,28,36,36" Spacing="28" MaxWidth="1100" HorizontalAlignment="Left">
-
-                <Grid ColumnSpacing="32">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Button Padding="0" Background="Transparent" BorderThickness="0" VerticalAlignment="Top"
-                            Click="OnCoverClick" ToolTipService.ToolTip="Show the cover full size"
-                            AutomationProperties.Name="Show the cover full size">
-                        <controls:CoverView ItemId="{x:Bind ViewModel.ItemId}" Width="260" Height="260" Corner="12" />
-                    </Button>
-
-                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Top">
-                        <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource TitleLargeTextBlockStyle}"
-                                   TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.HeadingLevel="Level1" />
-                        <TextBlock Text="{x:Bind ViewModel.Subtitle, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}"
-                                   FontWeight="Normal" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Visibility="{x:Bind helpers:Show.IfText(ViewModel.Subtitle), Mode=OneWay}" />
-
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Authors}" Margin="-10,4,0,0">
-                            <ItemsRepeater.Layout>
-                                <StackLayout Orientation="Horizontal" Spacing="0" />
-                            </ItemsRepeater.Layout>
-                            <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="api:AuthorRef">
-                                    <HyperlinkButton Content="{x:Bind Name}" FontSize="18" FontWeight="SemiBold" Padding="10,2"
-                                                     Click="OnAuthorClick" Tag="{x:Bind}" ToolTipService.ToolTip="Show this author" />
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-                        <TextBlock Text="{x:Bind ViewModel.PlainAuthor, Mode=OneWay}" FontSize="18" FontWeight="SemiBold"
-                                   Visibility="{x:Bind helpers:Show.IfText(ViewModel.PlainAuthor), Mode=OneWay}" />
-
-                        <TextBlock Text="{x:Bind ViewModel.Narrators, Mode=OneWay}" TextWrapping="Wrap"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Visibility="{x:Bind helpers:Show.IfText(ViewModel.Narrators), Mode=OneWay}" />
-
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Series}" Margin="-10,0,0,0">
-                            <ItemsRepeater.Layout>
-                                <StackLayout Orientation="Horizontal" Spacing="0" />
-                            </ItemsRepeater.Layout>
-                            <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="api:SeriesRef">
-                                    <HyperlinkButton Padding="10,2" Click="OnSeriesClick" Tag="{x:Bind}" ToolTipService.ToolTip="Show this series"
-                                                     AutomationProperties.Name="{x:Bind helpers:Cards.SeriesLabel(Name, Sequence)}">
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <FontIcon Glyph="&#xE81E;" FontSize="13" />
-                                            <TextBlock Text="{x:Bind helpers:Cards.SeriesLabel(Name, Sequence)}" />
-                                        </StackPanel>
-                                    </HyperlinkButton>
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-                        <TextBlock Text="{x:Bind ViewModel.PlainSeries, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Visibility="{x:Bind helpers:Show.IfText(ViewModel.PlainSeries), Mode=OneWay}" />
-
-                        <TextBlock Text="{x:Bind ViewModel.Meta, Mode=OneWay}" Margin="0,4,0,0"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-
-                        <StackPanel Margin="0,14,0,0" Spacing="6" Visibility="{x:Bind ViewModel.ShowProgress, Mode=OneWay}">
-                            <ProgressBar Width="320" HorizontalAlignment="Left" Value="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}" AutomationProperties.Name="Listening progress" />
-                            <TextBlock Text="{x:Bind ViewModel.ProgressText, Mode=OneWay}" FontSize="12"
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <controls:BackButton VerticalAlignment="Top" />
+        <Grid Grid.Column="1">
+            <ScrollViewer>
+                <StackPanel Padding="36,28,36,36" Spacing="28" MaxWidth="1100" HorizontalAlignment="Left">
+    
+                    <Grid ColumnSpacing="32">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button Padding="0" Background="Transparent" BorderThickness="0" VerticalAlignment="Top"
+                                Click="OnCoverClick" ToolTipService.ToolTip="Show the cover full size"
+                                AutomationProperties.Name="Show the cover full size">
+                            <controls:CoverView ItemId="{x:Bind ViewModel.ItemId}" Width="260" Height="260" Corner="12" />
+                        </Button>
+    
+                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Top">
+                            <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource TitleLargeTextBlockStyle}"
+                                       TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.HeadingLevel="Level1" />
+                            <TextBlock Text="{x:Bind ViewModel.Subtitle, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}"
+                                       FontWeight="Normal" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Visibility="{x:Bind helpers:Show.IfText(ViewModel.Subtitle), Mode=OneWay}" />
+    
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Authors}" Margin="-10,4,0,0">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Orientation="Horizontal" Spacing="0" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="api:AuthorRef">
+                                        <HyperlinkButton Content="{x:Bind Name}" FontSize="18" FontWeight="SemiBold" Padding="10,2"
+                                                         Click="OnAuthorClick" Tag="{x:Bind}" ToolTipService.ToolTip="Show this author" />
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                            <TextBlock Text="{x:Bind ViewModel.PlainAuthor, Mode=OneWay}" FontSize="18" FontWeight="SemiBold"
+                                       Visibility="{x:Bind helpers:Show.IfText(ViewModel.PlainAuthor), Mode=OneWay}" />
+    
+                            <TextBlock Text="{x:Bind ViewModel.Narrators, Mode=OneWay}" TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Visibility="{x:Bind helpers:Show.IfText(ViewModel.Narrators), Mode=OneWay}" />
+    
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Series}" Margin="-10,0,0,0">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Orientation="Horizontal" Spacing="0" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="api:SeriesRef">
+                                        <HyperlinkButton Padding="10,2" Click="OnSeriesClick" Tag="{x:Bind}" ToolTipService.ToolTip="Show this series"
+                                                         AutomationProperties.Name="{x:Bind helpers:Cards.SeriesLabel(Name, Sequence)}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon Glyph="&#xE81E;" FontSize="13" />
+                                                <TextBlock Text="{x:Bind helpers:Cards.SeriesLabel(Name, Sequence)}" />
+                                            </StackPanel>
+                                        </HyperlinkButton>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                            <TextBlock Text="{x:Bind ViewModel.PlainSeries, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Visibility="{x:Bind helpers:Show.IfText(ViewModel.PlainSeries), Mode=OneWay}" />
+    
+                            <TextBlock Text="{x:Bind ViewModel.Meta, Mode=OneWay}" Margin="0,4,0,0"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,14,0,0"
-                                    Visibility="{x:Bind ViewModel.IsFinished, Mode=OneWay}">
-                            <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                            <TextBlock Text="Finished" Foreground="{ThemeResource SystemFillColorSuccessBrush}" FontWeight="SemiBold" />
-                        </StackPanel>
-
-                        <controls:WrapPanel Margin="0,14,0,0"
-                                    Visibility="{x:Bind helpers:Show.Unless(ViewModel.IsPodcast), Mode=OneWay}">
-                            <Button x:Name="PlayButton" Style="{StaticResource AccentButtonStyle}" MinWidth="120"
-                                    Command="{x:Bind ViewModel.PlayCommand}" AutomationProperties.Name="{x:Bind ViewModel.PlayLabel, Mode=OneWay}"
-                                    Visibility="{x:Bind helpers:Show.If(ViewModel.CanPlay), Mode=OneWay}"
-                                    IsEnabled="{x:Bind helpers:Show.Not(ViewModel.IsStarting), Mode=OneWay}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Grid>
-                                        <FontIcon Glyph="{x:Bind ViewModel.PlayGlyph, Mode=OneWay}" FontSize="14"
-                                                  Visibility="{x:Bind helpers:Show.Unless(ViewModel.IsStarting), Mode=OneWay}" />
-                                        <ProgressRing Width="16" Height="16" IsActive="{x:Bind ViewModel.IsStarting, Mode=OneWay}" AutomationProperties.Name="Starting" />
-                                    </Grid>
-                                    <TextBlock Text="{x:Bind ViewModel.PlayLabel, Mode=OneWay}" />
-                                </StackPanel>
-                            </Button>
-                            <Button x:Name="ReadMainButton" Style="{StaticResource AccentButtonStyle}" MinWidth="120"
-                                    Command="{x:Bind ViewModel.ReadCommand}" AutomationProperties.Name="{x:Bind ViewModel.ReadLabel, Mode=OneWay}"
-                                    Visibility="{x:Bind helpers:Show.If(ViewModel.ReadIsMain), Mode=OneWay}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE736;" FontSize="14" />
-                                    <TextBlock Text="{x:Bind ViewModel.ReadLabel, Mode=OneWay}" />
-                                </StackPanel>
-                            </Button>
-                            <Button x:Name="ReadButton" MinWidth="120" Command="{x:Bind ViewModel.ReadCommand}" AutomationProperties.Name="{x:Bind ViewModel.ReadLabel, Mode=OneWay}"
-                                    Visibility="{x:Bind helpers:Show.If(ViewModel.ReadIsSecondary), Mode=OneWay}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE736;" FontSize="14" />
-                                    <TextBlock Text="{x:Bind ViewModel.ReadLabel, Mode=OneWay}" />
-                                </StackPanel>
-                            </Button>
-                            <Button x:Name="DownloadButton" Click="OnDownloadClick" MinWidth="120" AutomationProperties.Name="{x:Bind ViewModel.DownloadLabel, Mode=OneWay}"
-                                    Visibility="{x:Bind helpers:Show.If(ViewModel.CanDownload), Mode=OneWay}"
-                                    ToolTipService.ToolTip="{x:Bind ViewModel.DownloadToolTip, Mode=OneWay}">
-                                <Grid>
-                                    <ProgressBar VerticalAlignment="Bottom" Margin="-6,0,-6,-4" Value="{x:Bind ViewModel.DownloadPercent, Mode=OneWay}"
-                                                 Visibility="{x:Bind helpers:Show.If(ViewModel.IsDownloading), Mode=OneWay}" AutomationProperties.Name="Download progress" />
+    
+                            <StackPanel Margin="0,14,0,0" Spacing="6" Visibility="{x:Bind ViewModel.ShowProgress, Mode=OneWay}">
+                                <ProgressBar Width="320" HorizontalAlignment="Left" Value="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}" AutomationProperties.Name="Listening progress" />
+                                <TextBlock Text="{x:Bind ViewModel.ProgressText, Mode=OneWay}" FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,14,0,0"
+                                        Visibility="{x:Bind ViewModel.IsFinished, Mode=OneWay}">
+                                <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                                <TextBlock Text="Finished" Foreground="{ThemeResource SystemFillColorSuccessBrush}" FontWeight="SemiBold" />
+                            </StackPanel>
+    
+                            <controls:WrapPanel Margin="0,14,0,0"
+                                        Visibility="{x:Bind helpers:Show.Unless(ViewModel.IsPodcast), Mode=OneWay}">
+                                <Button x:Name="PlayButton" Style="{StaticResource AccentButtonStyle}" MinWidth="120"
+                                        Command="{x:Bind ViewModel.PlayCommand}" AutomationProperties.Name="{x:Bind ViewModel.PlayLabel, Mode=OneWay}"
+                                        Visibility="{x:Bind helpers:Show.If(ViewModel.CanPlay), Mode=OneWay}"
+                                        IsEnabled="{x:Bind helpers:Show.Not(ViewModel.IsStarting), Mode=OneWay}">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="{x:Bind ViewModel.DownloadGlyph, Mode=OneWay}" FontSize="14" />
-                                        <TextBlock Text="{x:Bind ViewModel.DownloadLabel, Mode=OneWay}" />
+                                        <Grid>
+                                            <FontIcon Glyph="{x:Bind ViewModel.PlayGlyph, Mode=OneWay}" FontSize="14"
+                                                      Visibility="{x:Bind helpers:Show.Unless(ViewModel.IsStarting), Mode=OneWay}" />
+                                            <ProgressRing Width="16" Height="16" IsActive="{x:Bind ViewModel.IsStarting, Mode=OneWay}" AutomationProperties.Name="Starting" />
+                                        </Grid>
+                                        <TextBlock Text="{x:Bind ViewModel.PlayLabel, Mode=OneWay}" />
                                     </StackPanel>
-                                </Grid>
-                            </Button>
-                            <Button Command="{x:Bind ViewModel.ToggleFinishedCommand}" AutomationProperties.Name="{x:Bind ViewModel.FinishLabel, Mode=OneWay}" IsEnabled="{x:Bind helpers:Show.Not(ViewModel.IsWorking), Mode=OneWay}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE73E;" FontSize="14" />
-                                    <TextBlock Text="{x:Bind ViewModel.FinishLabel, Mode=OneWay}" />
-                                </StackPanel>
-                            </Button>
-                            <Button Click="OnEditClick" Visibility="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
-                                    AutomationProperties.Name="Edit details" ToolTipService.ToolTip="Edit this book's details on the server">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
-                                    <TextBlock Text="Edit" />
-                                </StackPanel>
-                            </Button>
-                            <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsWorking, Mode=OneWay}"
-                                          Visibility="{x:Bind ViewModel.IsWorking, Mode=OneWay}" AutomationProperties.Name="Working" />
-                        </controls:WrapPanel>
-                        <InfoBar Severity="Error" Title="Download failed" Message="{x:Bind ViewModel.DownloadError, Mode=OneWay}"
-                                 IsOpen="{x:Bind ViewModel.HasDownloadError, Mode=OneWay}" IsClosable="False" Margin="0,8,0,0" />
-                        <InfoBar Severity="Error" Title="Couldn't save that" Message="{x:Bind ViewModel.ActionError, Mode=OneWay}"
-                                 IsOpen="{x:Bind ViewModel.HasActionError, Mode=OneWay}" Margin="0,8,0,0" />
+                                </Button>
+                                <Button x:Name="ReadMainButton" Style="{StaticResource AccentButtonStyle}" MinWidth="120"
+                                        Command="{x:Bind ViewModel.ReadCommand}" AutomationProperties.Name="{x:Bind ViewModel.ReadLabel, Mode=OneWay}"
+                                        Visibility="{x:Bind helpers:Show.If(ViewModel.ReadIsMain), Mode=OneWay}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE736;" FontSize="14" />
+                                        <TextBlock Text="{x:Bind ViewModel.ReadLabel, Mode=OneWay}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="ReadButton" MinWidth="120" Command="{x:Bind ViewModel.ReadCommand}" AutomationProperties.Name="{x:Bind ViewModel.ReadLabel, Mode=OneWay}"
+                                        Visibility="{x:Bind helpers:Show.If(ViewModel.ReadIsSecondary), Mode=OneWay}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE736;" FontSize="14" />
+                                        <TextBlock Text="{x:Bind ViewModel.ReadLabel, Mode=OneWay}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="DownloadButton" Click="OnDownloadClick" MinWidth="120" AutomationProperties.Name="{x:Bind ViewModel.DownloadLabel, Mode=OneWay}"
+                                        Visibility="{x:Bind helpers:Show.If(ViewModel.CanDownload), Mode=OneWay}"
+                                        ToolTipService.ToolTip="{x:Bind ViewModel.DownloadToolTip, Mode=OneWay}">
+                                    <Grid>
+                                        <ProgressBar VerticalAlignment="Bottom" Margin="-6,0,-6,-4" Value="{x:Bind ViewModel.DownloadPercent, Mode=OneWay}"
+                                                     Visibility="{x:Bind helpers:Show.If(ViewModel.IsDownloading), Mode=OneWay}" AutomationProperties.Name="Download progress" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="{x:Bind ViewModel.DownloadGlyph, Mode=OneWay}" FontSize="14" />
+                                            <TextBlock Text="{x:Bind ViewModel.DownloadLabel, Mode=OneWay}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Button>
+                                <Button Command="{x:Bind ViewModel.ToggleFinishedCommand}" AutomationProperties.Name="{x:Bind ViewModel.FinishLabel, Mode=OneWay}" IsEnabled="{x:Bind helpers:Show.Not(ViewModel.IsWorking), Mode=OneWay}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE73E;" FontSize="14" />
+                                        <TextBlock Text="{x:Bind ViewModel.FinishLabel, Mode=OneWay}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Click="OnEditClick" Visibility="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+                                        AutomationProperties.Name="Edit details" ToolTipService.ToolTip="Edit this book's details on the server">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                                        <TextBlock Text="Edit" />
+                                    </StackPanel>
+                                </Button>
+                                <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsWorking, Mode=OneWay}"
+                                              Visibility="{x:Bind ViewModel.IsWorking, Mode=OneWay}" AutomationProperties.Name="Working" />
+                            </controls:WrapPanel>
+                            <InfoBar Severity="Error" Title="Download failed" Message="{x:Bind ViewModel.DownloadError, Mode=OneWay}"
+                                     IsOpen="{x:Bind ViewModel.HasDownloadError, Mode=OneWay}" IsClosable="False" Margin="0,8,0,0" />
+                            <InfoBar Severity="Error" Title="Couldn't save that" Message="{x:Bind ViewModel.ActionError, Mode=OneWay}"
+                                     IsOpen="{x:Bind ViewModel.HasActionError, Mode=OneWay}" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Grid>
+    
+                    <InfoBar Severity="Warning" IsClosable="False" Title="Couldn't refresh"
+                             Message="{x:Bind ViewModel.Error, Mode=OneWay}" IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}" />
+    
+                    <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.Description), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
+                        <TextBlock Text="About" Style="{StaticResource SectionHeading}" />
+                        <TextBlock x:Name="DescriptionText" Text="{x:Bind ViewModel.Description, Mode=OneWay}" TextWrapping="Wrap"
+                                   MaxLines="6" TextTrimming="WordEllipsis" IsTextSelectionEnabled="True" LineHeight="22"
+                                   SizeChanged="OnDescriptionSizeChanged" />
+                        <HyperlinkButton x:Name="MoreButton" Content="More" Padding="0" Margin="0,4,0,0" Click="OnMoreClick" Visibility="Collapsed" />
                     </StackPanel>
-                </Grid>
-
-                <InfoBar Severity="Warning" IsClosable="False" Title="Couldn't refresh"
-                         Message="{x:Bind ViewModel.Error, Mode=OneWay}" IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}" />
-
-                <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.Description), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
-                    <TextBlock Text="About" Style="{StaticResource SectionHeading}" />
-                    <TextBlock x:Name="DescriptionText" Text="{x:Bind ViewModel.Description, Mode=OneWay}" TextWrapping="Wrap"
-                               MaxLines="6" TextTrimming="WordEllipsis" IsTextSelectionEnabled="True" LineHeight="22"
-                               SizeChanged="OnDescriptionSizeChanged" />
-                    <HyperlinkButton x:Name="MoreButton" Content="More" Padding="0" Margin="0,4,0,0" Click="OnMoreClick" Visibility="Collapsed" />
-                </StackPanel>
-
-                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Details}" MaxWidth="820" HorizontalAlignment="Left">
-                    <ItemsRepeater.Layout>
-                        <StackLayout Spacing="4" />
-                    </ItemsRepeater.Layout>
-                    <ItemsRepeater.ItemTemplate>
-                        <DataTemplate x:DataType="vm:DetailLine">
-                            <Grid ColumnSpacing="16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="110" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Bind Label}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <TextBlock Grid.Column="1" Text="{x:Bind Value}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsRepeater.ItemTemplate>
-                </ItemsRepeater>
-
-                <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.BookmarksHeading), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
-                    <TextBlock Text="{x:Bind ViewModel.BookmarksHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.Bookmarks}">
+    
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.Details}" MaxWidth="820" HorizontalAlignment="Left">
                         <ItemsRepeater.Layout>
-                            <StackLayout Spacing="0" />
+                            <StackLayout Spacing="4" />
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:BookmarkRow">
-                                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
-                                        Background="Transparent" BorderThickness="0" CornerRadius="0" Tag="{x:Bind}"
-                                        Click="OnBookmarkClick" ContextRequested="OnBookmarkContextRequested"
-                                        AutomationProperties.Name="{x:Bind AccessibleName}"
-                                        ToolTipService.ToolTip="Play from here">
-                                <Grid ColumnSpacing="14" Padding="0,7" BorderThickness="0,0,0,1"
-                                      BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                            <DataTemplate x:DataType="vm:DetailLine">
+                                <Grid ColumnSpacing="16">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="28" />
+                                        <ColumnDefinition Width="110" />
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="80" />
                                     </Grid.ColumnDefinitions>
-                                    <PathIcon Data="M3.5,1.5 L12.5,1.5 L12.5,15 L8,11.6 L3.5,15 Z" Width="16" Height="16" HorizontalAlignment="Right"
-                                              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                    <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Column="2" Text="{x:Bind Time}" TextAlignment="Right"
-                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind Label}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind Value}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                                 </Grid>
-                                </Button>
                             </DataTemplate>
                         </ItemsRepeater.ItemTemplate>
                     </ItemsRepeater>
+    
+                    <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.BookmarksHeading), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
+                        <TextBlock Text="{x:Bind ViewModel.BookmarksHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Bookmarks}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="0" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:BookmarkRow">
+                                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
+                                            Background="Transparent" BorderThickness="0" CornerRadius="0" Tag="{x:Bind}"
+                                            Click="OnBookmarkClick" ContextRequested="OnBookmarkContextRequested"
+                                            AutomationProperties.Name="{x:Bind AccessibleName}"
+                                            ToolTipService.ToolTip="Play from here">
+                                    <Grid ColumnSpacing="14" Padding="0,7" BorderThickness="0,0,0,1"
+                                          BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="28" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="80" />
+                                        </Grid.ColumnDefinitions>
+                                        <PathIcon Data="M3.5,1.5 L12.5,1.5 L12.5,15 L8,11.6 L3.5,15 Z" Width="16" Height="16" HorizontalAlignment="Right"
+                                                  Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="2" Text="{x:Bind Time}" TextAlignment="Right"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+    
+                    <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.ChaptersHeading), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
+                        <TextBlock Text="{x:Bind ViewModel.ChaptersHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Chapters}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="0" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChapterRow">
+                                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
+                                            Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnChapterClick" Tag="{x:Bind}"
+                                            ToolTipService.ToolTip="Play from here" AutomationProperties.Name="{x:Bind AccessibleName}">
+                                    <Grid ColumnSpacing="14" Padding="0,7" BorderThickness="0,0,0,1"
+                                          BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="28" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="80" />
+                                            <ColumnDefinition Width="64" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Bind Number}" TextAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="2" Text="{x:Bind Start}" TextAlignment="Right" FontFamily="Segoe UI Variable Small"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="Starts at" />
+                                        <TextBlock Grid.Column="3" Text="{x:Bind Length}" TextAlignment="Right"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="Length" />
+                                    </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+    
+                    <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.EpisodesHeading), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
+                        <TextBlock Text="{x:Bind ViewModel.EpisodesHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Episodes}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="0" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EpisodeRow">
+                                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
+                                            Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnEpisodeClick" Tag="{x:Bind}"
+                                            ContextRequested="OnEpisodeContextRequested"
+                                            ToolTipService.ToolTip="Play this episode" AutomationProperties.Name="{x:Bind AccessibleName}">
+                                    <StackPanel Padding="0,8" Spacing="2" BorderThickness="0,0,0,1"
+                                                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                                        <TextBlock Text="{x:Bind Date}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="3" />
+                                        <TextBlock Text="{x:Bind Status}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
                 </StackPanel>
-
-                <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.ChaptersHeading), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
-                    <TextBlock Text="{x:Bind ViewModel.ChaptersHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.Chapters}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="0" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ChapterRow">
-                                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
-                                        Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnChapterClick" Tag="{x:Bind}"
-                                        ToolTipService.ToolTip="Play from here" AutomationProperties.Name="{x:Bind AccessibleName}">
-                                <Grid ColumnSpacing="14" Padding="0,7" BorderThickness="0,0,0,1"
-                                      BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="28" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="80" />
-                                        <ColumnDefinition Width="64" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{x:Bind Number}" TextAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Column="2" Text="{x:Bind Start}" TextAlignment="Right" FontFamily="Segoe UI Variable Small"
-                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="Starts at" />
-                                    <TextBlock Grid.Column="3" Text="{x:Bind Length}" TextAlignment="Right"
-                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="Length" />
-                                </Grid>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-                </StackPanel>
-
-                <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.EpisodesHeading), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
-                    <TextBlock Text="{x:Bind ViewModel.EpisodesHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.Episodes}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="0" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:EpisodeRow">
-                                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
-                                        Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnEpisodeClick" Tag="{x:Bind}"
-                                        ContextRequested="OnEpisodeContextRequested"
-                                        ToolTipService.ToolTip="Play this episode" AutomationProperties.Name="{x:Bind AccessibleName}">
-                                <StackPanel Padding="0,8" Spacing="2" BorderThickness="0,0,0,1"
-                                            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
-                                    <TextBlock Text="{x:Bind Date}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="3" />
-                                    <TextBlock Text="{x:Bind Status}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                </StackPanel>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-                </StackPanel>
-            </StackPanel>
-        </ScrollViewer>
-
-        <ProgressRing VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,20,24,0" Width="20" Height="20"
-                      IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                      ToolTipService.ToolTip="Loading the full details" AutomationProperties.Name="Loading the full details" />
-
-        <Grid x:Name="Zoom" Visibility="Collapsed" Background="#F0000000" Tapped="OnZoomBackgroundTapped">
-            <ScrollViewer x:Name="ZoomScroller" ZoomMode="Enabled" MinZoomFactor="1" MaxZoomFactor="6"
-                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                <Grid x:Name="ZoomFrame">
-                    <Image x:Name="ZoomImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
-                           Tapped="OnZoomImageTapped" DoubleTapped="OnZoomImageDoubleTapped" />
-                </Grid>
             </ScrollViewer>
-            <Button HorizontalAlignment="Right" VerticalAlignment="Top" Margin="16" Click="OnZoomClose"
-                    ToolTipService.ToolTip="Close (Esc)" AutomationProperties.Name="Close">
-                <FontIcon Glyph="&#xE711;" FontSize="14" />
-            </Button>
+    
+            <ProgressRing VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,20,24,0" Width="20" Height="20"
+                          IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                          ToolTipService.ToolTip="Loading the full details" AutomationProperties.Name="Loading the full details" />
+    
+            <Grid x:Name="Zoom" Visibility="Collapsed" Background="#F0000000" Tapped="OnZoomBackgroundTapped">
+                <ScrollViewer x:Name="ZoomScroller" ZoomMode="Enabled" MinZoomFactor="1" MaxZoomFactor="6"
+                              HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                    <Grid x:Name="ZoomFrame">
+                        <Image x:Name="ZoomImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Tapped="OnZoomImageTapped" DoubleTapped="OnZoomImageDoubleTapped" />
+                    </Grid>
+                </ScrollViewer>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Top" Margin="16" Click="OnZoomClose"
+                        ToolTipService.ToolTip="Close (Esc)" AutomationProperties.Name="Close">
+                    <FontIcon Glyph="&#xE711;" FontSize="14" />
+                </Button>
+            </Grid>
         </Grid>
     </Grid>
 </Page>

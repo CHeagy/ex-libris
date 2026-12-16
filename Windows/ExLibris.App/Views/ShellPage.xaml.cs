@@ -42,6 +42,7 @@ public sealed partial class ShellPage : Page
             State.PropertyChanged += OnStateChanged;
             Navigation.PageRequested += OnPageRequested;
             Navigation.SectionRequested += OnSectionRequested;
+            Navigation.BackRequested += OnBackButton;
             Updater.PropertyChanged += OnUpdaterChanged;
             UpdateUpdateBar();
             if (Helpers.TestHooks.Value("--open-item") is { } itemId)
@@ -56,6 +57,7 @@ public sealed partial class ShellPage : Page
             State.PropertyChanged -= OnStateChanged;
             Navigation.PageRequested -= OnPageRequested;
             Navigation.SectionRequested -= OnSectionRequested;
+            Navigation.BackRequested -= OnBackButton;
             Updater.PropertyChanged -= OnUpdaterChanged;
         };
 
@@ -108,7 +110,7 @@ public sealed partial class ShellPage : Page
                 var tag = Nav.SelectedItem is NavigationViewItem { Visibility: Visibility.Visible, Tag: string t } ? t : "home";
                 Go(tag, force: true);
                 ContentFrame.BackStack.Clear();
-                Nav.IsBackEnabled = false;
+                Navigation.SetCanGoBack(false);
             }
         }
     }
@@ -186,7 +188,7 @@ public sealed partial class ShellPage : Page
         if (e.PropertyName == nameof(Services.Updater.Available)) UpdateUpdateBar();
     }
 
-    private void OnBackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args) => GoBack();
+    private void OnBackButton() => GoBack();
 
     private bool GoBack()
     {
@@ -197,7 +199,7 @@ public sealed partial class ShellPage : Page
 
     private void OnNavigated(object sender, NavigationEventArgs e)
     {
-        Nav.IsBackEnabled = ContentFrame.CanGoBack;
+        Navigation.SetCanGoBack(ContentFrame.CanGoBack);
         var tag = Sections.FirstOrDefault(s => s.Value == e.SourcePageType).Key;
         if (tag is not null && ItemFor(tag) is { } item && !ReferenceEquals(Nav.SelectedItem, item)) Nav.SelectedItem = item;
     }

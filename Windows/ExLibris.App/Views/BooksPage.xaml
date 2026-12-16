@@ -28,8 +28,15 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}"
-                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" AutomationProperties.HeadingLevel="Level1" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <controls:BackButton />
+                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" AutomationProperties.HeadingLevel="Level1" />
+            </Grid>
             <controls:LibraryPicker Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" />
             <AutoSuggestBox x:Name="SearchBox" Grid.Column="2" Width="260" VerticalAlignment="Center"
                             PlaceholderText="{x:Bind ViewModel.SearchPrompt, Mode=OneWay}" QueryIcon="Find"

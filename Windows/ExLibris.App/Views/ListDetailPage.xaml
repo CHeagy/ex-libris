@@ -13,85 +13,92 @@
     </Page.KeyboardAccelerators>
 
     <Grid>
-        <ScrollViewer>
-            <StackPanel Padding="36,28,36,28" Spacing="24">
-                <Grid ColumnSpacing="28">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <controls:ListArtwork Width="170" Height="170" VerticalAlignment="Top" CornerRadius="12"
-                                          ItemIds="{x:Bind ViewModel.ArtIds, Mode=OneWay}" />
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" MaxWidth="760" HorizontalAlignment="Left">
-                        <TextBlock Text="{x:Bind ViewModel.Name, Mode=OneWay}" Style="{StaticResource TitleLargeTextBlockStyle}"
-                                   TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" AutomationProperties.HeadingLevel="Level1" />
-                        <TextBlock Text="{x:Bind ViewModel.Meta, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock x:Name="DescriptionText" Text="{x:Bind ViewModel.Description, Mode=OneWay}" Margin="0,6,0,0"
-                                   TextWrapping="Wrap" MaxLines="4" TextTrimming="WordEllipsis" IsTextSelectionEnabled="True"
-                                   Visibility="{x:Bind ViewModel.HasDescription, Mode=OneWay}" SizeChanged="OnDescriptionSizeChanged" />
-                        <HyperlinkButton x:Name="MoreButton" Content="More" Padding="0" Click="OnMoreClick" Visibility="Collapsed" />
-                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0" Visibility="{x:Bind ViewModel.HasList, Mode=OneWay}">
-                            <Button Click="OnEditClick" Visibility="{x:Bind ViewModel.CanEdit}"
-                                    AutomationProperties.Name="{x:Bind ViewModel.EditAccessibleName}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
-                                    <TextBlock Text="{x:Bind ViewModel.EditLabel}" />
-                                </StackPanel>
-                            </Button>
-                            <Button Click="OnDeleteClick" Visibility="{x:Bind ViewModel.CanDelete}"
-                                    AutomationProperties.Name="{x:Bind ViewModel.DeleteAccessibleName}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE74D;" FontSize="14" />
-                                    <TextBlock Text="Delete" />
-                                </StackPanel>
-                            </Button>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <controls:BackButton VerticalAlignment="Top" />
+        <Grid Grid.Column="1">
+            <ScrollViewer>
+                <StackPanel Padding="36,28,36,28" Spacing="24">
+                    <Grid ColumnSpacing="28">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:ListArtwork Width="170" Height="170" VerticalAlignment="Top" CornerRadius="12"
+                                              ItemIds="{x:Bind ViewModel.ArtIds, Mode=OneWay}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" MaxWidth="760" HorizontalAlignment="Left">
+                            <TextBlock Text="{x:Bind ViewModel.Name, Mode=OneWay}" Style="{StaticResource TitleLargeTextBlockStyle}"
+                                       TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" AutomationProperties.HeadingLevel="Level1" />
+                            <TextBlock Text="{x:Bind ViewModel.Meta, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Name="DescriptionText" Text="{x:Bind ViewModel.Description, Mode=OneWay}" Margin="0,6,0,0"
+                                       TextWrapping="Wrap" MaxLines="4" TextTrimming="WordEllipsis" IsTextSelectionEnabled="True"
+                                       Visibility="{x:Bind ViewModel.HasDescription, Mode=OneWay}" SizeChanged="OnDescriptionSizeChanged" />
+                            <HyperlinkButton x:Name="MoreButton" Content="More" Padding="0" Click="OnMoreClick" Visibility="Collapsed" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0" Visibility="{x:Bind ViewModel.HasList, Mode=OneWay}">
+                                <Button Click="OnEditClick" Visibility="{x:Bind ViewModel.CanEdit}"
+                                        AutomationProperties.Name="{x:Bind ViewModel.EditAccessibleName}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                                        <TextBlock Text="{x:Bind ViewModel.EditLabel}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Click="OnDeleteClick" Visibility="{x:Bind ViewModel.CanDelete}"
+                                        AutomationProperties.Name="{x:Bind ViewModel.DeleteAccessibleName}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                                        <TextBlock Text="Delete" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
-                </Grid>
-                <ListView x:Name="RowList" ItemsSource="{x:Bind ViewModel.Rows}" MaxWidth="980" HorizontalAlignment="Left"
-                          SelectionMode="None" IsTabStop="False"
-                          CanDragItems="{x:Bind ViewModel.CanReorder, Mode=OneWay}"
-                          CanReorderItems="{x:Bind ViewModel.CanReorder, Mode=OneWay}"
-                          AllowDrop="{x:Bind ViewModel.CanReorder, Mode=OneWay}"
-                          DragItemsCompleted="OnDragItemsCompleted"
-                          ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
-                    <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
-                            <Setter Property="Padding" Value="0" />
-                            <Setter Property="Margin" Value="0,1" />
-                            <Setter Property="MinHeight" Value="0" />
-                            <Setter Property="IsTabStop" Value="False" />
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                        </Style>
-                    </ListView.ItemContainerStyle>
-                    <ListView.ItemTemplate>
-                        <DataTemplate x:DataType="vm:RowItem">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Border Width="28" Background="Transparent" Visibility="{x:Bind Draggable}"
-                                        ToolTipService.ToolTip="Drag to reorder (or Alt+Up and Alt+Down)">
-                                    <FontIcon Glyph="&#xE76F;" FontSize="14" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                                </Border>
-                                <controls:EntryRow Grid.Column="1" Entry="{x:Bind Entry}" Number="{x:Bind Number}" Label="{x:Bind Label}"
-                                                   Actions="{x:Bind Actions}" />
-                            </Grid>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                </ListView>
+                    </Grid>
+                    <ListView x:Name="RowList" ItemsSource="{x:Bind ViewModel.Rows}" MaxWidth="980" HorizontalAlignment="Left"
+                              SelectionMode="None" IsTabStop="False"
+                              CanDragItems="{x:Bind ViewModel.CanReorder, Mode=OneWay}"
+                              CanReorderItems="{x:Bind ViewModel.CanReorder, Mode=OneWay}"
+                              AllowDrop="{x:Bind ViewModel.CanReorder, Mode=OneWay}"
+                              DragItemsCompleted="OnDragItemsCompleted"
+                              ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,1" />
+                                <Setter Property="MinHeight" Value="0" />
+                                <Setter Property="IsTabStop" Value="False" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RowItem">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="28" Background="Transparent" Visibility="{x:Bind Draggable}"
+                                            ToolTipService.ToolTip="Drag to reorder (or Alt+Up and Alt+Down)">
+                                        <FontIcon Glyph="&#xE76F;" FontSize="14" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                    </Border>
+                                    <controls:EntryRow Grid.Column="1" Entry="{x:Bind Entry}" Number="{x:Bind Number}" Label="{x:Bind Label}"
+                                                       Actions="{x:Bind Actions}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+            </ScrollViewer>
+    
+            <ProgressRing IsActive="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" Visibility="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" AutomationProperties.Name="Loading" />
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="420"
+                        Visibility="{x:Bind ViewModel.ShowError, Mode=OneWay}">
+                <FontIcon Glyph="&#xE783;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                <TextBlock Text="Couldn't load this page" HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.Error, Mode=OneWay}" HorizontalAlignment="Center" TextAlignment="Center"
+                           TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Button Content="Try Again" HorizontalAlignment="Center" Command="{x:Bind ViewModel.LoadCommand}" />
             </StackPanel>
-        </ScrollViewer>
-
-        <ProgressRing IsActive="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" Visibility="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" AutomationProperties.Name="Loading" />
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="420"
-                    Visibility="{x:Bind ViewModel.ShowError, Mode=OneWay}">
-            <FontIcon Glyph="&#xE783;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-            <TextBlock Text="Couldn't load this page" HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" />
-            <TextBlock Text="{x:Bind ViewModel.Error, Mode=OneWay}" HorizontalAlignment="Center" TextAlignment="Center"
-                       TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            <Button Content="Try Again" HorizontalAlignment="Center" Command="{x:Bind ViewModel.LoadCommand}" />
-        </StackPanel>
+        </Grid>
     </Grid>
 </Page>

@@ -24,7 +24,14 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="Listening Stats" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <controls:BackButton />
+                <TextBlock Grid.Column="1" Text="Listening Stats" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
+            </Grid>
             <ProgressRing Grid.Column="1" Width="20" Height="20" IsActive="True"
                           Visibility="{x:Bind helpers:Show.If(ViewModel.IsLoading), Mode=OneWay}"
                           AutomationProperties.Name="Loading" />

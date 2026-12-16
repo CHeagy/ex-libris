@@ -7,7 +7,7 @@
 
     <NavigationView x:Name="Nav"
                     PaneDisplayMode="Left" OpenPaneLength="240"
-                    IsBackButtonVisible="Auto" BackRequested="OnBackRequested" ItemInvoked="OnItemInvoked" IsSettingsVisible="False"
+                    IsBackButtonVisible="Collapsed" ItemInvoked="OnItemInvoked" IsSettingsVisible="False"
                     IsPaneToggleButtonVisible="True"
                     SelectionChanged="OnSelectionChanged">
         <NavigationView.MenuItems>

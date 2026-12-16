@@ -13,47 +13,54 @@
     </Page.KeyboardAccelerators>
 
     <Grid>
-        <ScrollViewer>
-            <StackPanel Padding="36,28,36,28" Spacing="24">
-                <Grid ColumnSpacing="28">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <controls:AuthorPhoto Width="150" Height="150" VerticalAlignment="Top"
-                                          AuthorId="{x:Bind ViewModel.AuthorId, Mode=OneWay}" AuthorName="{x:Bind ViewModel.Name, Mode=OneWay}"
-                                          HasImage="{x:Bind ViewModel.HasImage, Mode=OneWay}" />
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" MaxWidth="760" HorizontalAlignment="Left">
-                        <TextBlock Text="{x:Bind ViewModel.Name, Mode=OneWay}" Style="{StaticResource TitleLargeTextBlockStyle}"
-                                   TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" AutomationProperties.HeadingLevel="Level1" />
-                        <TextBlock Text="{x:Bind ViewModel.Meta, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock x:Name="DescriptionText" Text="{x:Bind ViewModel.Description, Mode=OneWay}" Margin="0,6,0,0"
-                                   TextWrapping="Wrap" MaxLines="4" TextTrimming="WordEllipsis" IsTextSelectionEnabled="True"
-                                   Visibility="{x:Bind ViewModel.HasDescription, Mode=OneWay}" SizeChanged="OnDescriptionSizeChanged" />
-                        <HyperlinkButton x:Name="MoreButton" Content="More" Padding="0" Click="OnMoreClick" Visibility="Collapsed" />
-                    </StackPanel>
-                </Grid>
-                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Books, Mode=OneWay}" Margin="-6,0">
-                    <ItemsRepeater.Layout>
-                        <UniformGridLayout MinItemWidth="162" MinItemHeight="248" MinColumnSpacing="4" MinRowSpacing="8" />
-                    </ItemsRepeater.Layout>
-                    <ItemsRepeater.ItemTemplate>
-                        <DataTemplate x:DataType="api:LibraryItem">
-                            <controls:ItemCard Item="{x:Bind}" CoverSize="150" />
-                        </DataTemplate>
-                    </ItemsRepeater.ItemTemplate>
-                </ItemsRepeater>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <controls:BackButton VerticalAlignment="Top" />
+        <Grid Grid.Column="1">
+            <ScrollViewer>
+                <StackPanel Padding="36,28,36,28" Spacing="24">
+                    <Grid ColumnSpacing="28">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:AuthorPhoto Width="150" Height="150" VerticalAlignment="Top"
+                                              AuthorId="{x:Bind ViewModel.AuthorId, Mode=OneWay}" AuthorName="{x:Bind ViewModel.Name, Mode=OneWay}"
+                                              HasImage="{x:Bind ViewModel.HasImage, Mode=OneWay}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" MaxWidth="760" HorizontalAlignment="Left">
+                            <TextBlock Text="{x:Bind ViewModel.Name, Mode=OneWay}" Style="{StaticResource TitleLargeTextBlockStyle}"
+                                       TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" AutomationProperties.HeadingLevel="Level1" />
+                            <TextBlock Text="{x:Bind ViewModel.Meta, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Name="DescriptionText" Text="{x:Bind ViewModel.Description, Mode=OneWay}" Margin="0,6,0,0"
+                                       TextWrapping="Wrap" MaxLines="4" TextTrimming="WordEllipsis" IsTextSelectionEnabled="True"
+                                       Visibility="{x:Bind ViewModel.HasDescription, Mode=OneWay}" SizeChanged="OnDescriptionSizeChanged" />
+                            <HyperlinkButton x:Name="MoreButton" Content="More" Padding="0" Click="OnMoreClick" Visibility="Collapsed" />
+                        </StackPanel>
+                    </Grid>
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.Books, Mode=OneWay}" Margin="-6,0">
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout MinItemWidth="162" MinItemHeight="248" MinColumnSpacing="4" MinRowSpacing="8" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="api:LibraryItem">
+                                <controls:ItemCard Item="{x:Bind}" CoverSize="150" />
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </StackPanel>
+            </ScrollViewer>
+    
+            <ProgressRing IsActive="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" Visibility="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" AutomationProperties.Name="Loading" />
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="420"
+                        Visibility="{x:Bind ViewModel.ShowError, Mode=OneWay}">
+                <FontIcon Glyph="&#xE783;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                <TextBlock Text="Couldn't load this page" HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.Error, Mode=OneWay}" HorizontalAlignment="Center" TextAlignment="Center"
+                           TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Button Content="Try Again" HorizontalAlignment="Center" Command="{x:Bind ViewModel.LoadCommand}" />
             </StackPanel>
-        </ScrollViewer>
-
-        <ProgressRing IsActive="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" Visibility="{x:Bind ViewModel.ShowSpinner, Mode=OneWay}" AutomationProperties.Name="Loading" />
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="420"
-                    Visibility="{x:Bind ViewModel.ShowError, Mode=OneWay}">
-            <FontIcon Glyph="&#xE783;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-            <TextBlock Text="Couldn't load this page" HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" />
-            <TextBlock Text="{x:Bind ViewModel.Error, Mode=OneWay}" HorizontalAlignment="Center" TextAlignment="Center"
-                       TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            <Button Content="Try Again" HorizontalAlignment="Center" Command="{x:Bind ViewModel.LoadCommand}" />
-        </StackPanel>
+        </Grid>
     </Grid>
 </Page>
