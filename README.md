@@ -1,10 +1,16 @@
 # Ex Libris
 
-An Audiobookshelf client for iPhone, Apple Watch, CarPlay, Mac and Windows.
+An [Audiobookshelf](https://www.audiobookshelf.org) client for iPhone, Apple Watch, CarPlay, Mac and Windows.
+Not affiliated with the Audiobookshelf project.
 
-- **iPhone, Apple Watch and Mac:** SwiftUI, one codebase (`ExLibris/`, Watch in `ExLibrisWatch/`).
-- **Windows:** C# and WinUI 3 (`Windows/`, see `Windows/README.md`).
-- **Download page:** https://lyfa.in/exlibris/
+- **Download:** https://lyfa.in/exlibris/
+- **Documentation:** https://lyfa.in/exlibris/docs/
+- **Changelog:** https://lyfa.in/exlibris/changelog.html
+
+| Platform | Language and framework | Source |
+|---|---|---|
+| iPhone, Apple Watch, CarPlay, Mac | Swift, SwiftUI | `ExLibris/`, `ExLibrisMac/`, `ExLibrisWatch/`, `Shared/` |
+| Windows | C#, WinUI 3, .NET 10 | `Windows/` ([Windows/README.md](Windows/README.md)) |
 
 ## Features
 
@@ -18,23 +24,35 @@ An Audiobookshelf client for iPhone, Apple Watch, CarPlay, Mac and Windows.
 - Administration: library scans, users, listening sessions, backups
 - Listening stats
 - iPhone: CarPlay, widgets, Live Activity, Siri and Shortcuts, alternate app icons
-- Apple Watch: Now Playing controls, Continue Listening, complications (installed with the iPhone app from TestFlight)
+- Apple Watch: Now Playing controls, Continue Listening, complications; installed with the iPhone app
 - Mac: keyboard shortcuts, menu commands, mini player, volume control, `exlibris://` links, in-app updates
+- Windows: keyboard shortcuts, mini player, notification area icon, notifications, `exlibris://` links, in-app updates
 
-## Building
+## Apple apps
 
-Requires Xcode 16 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+### Requirements
 
-1. Run `xcodegen generate` after adding or removing files. `ExLibris.xcodeproj` is generated from `project.yml`.
+- Xcode 16 or later
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
+
+### Build
+
+1. `xcodegen generate`. `ExLibris.xcodeproj` is generated from `project.yml`; regenerate after adding or removing
+   files.
 2. Open `ExLibris.xcodeproj`.
 3. Run the **ExLibris** scheme (iPhone) or **ExLibrisMac** (Mac).
 
-- **Signing:** team `45A9XWT5JD`, bundle ID `in.lyfa.exlibris` for both apps.
-- **CarPlay in the simulator:** I/O → External Displays → CarPlay.
-- **Version:** `MARKETING_VERSION` in `project.yml`. The build number is the git commit count.
-- **App icons:** edit `Design/AppIcons/`, then run `swift scripts/make-icons.swift`.
+| Setting | Value |
+|---|---|
+| Signing team | `45A9XWT5JD` |
+| Bundle ID | `in.lyfa.exlibris` (both apps) |
+| Version | `MARKETING_VERSION` in `project.yml` |
+| Build number | git commit count |
+| App icons | `Design/AppIcons/`, generated with `swift scripts/make-icons.swift` |
 
-## Releasing
+CarPlay in the simulator: I/O › External Displays › CarPlay.
+
+### Release
 
 ```bash
 scripts/release.sh             # both apps
@@ -43,29 +61,51 @@ scripts/release.sh --mac       # Mac only
 scripts/release.sh --dry-run   # archive only
 ```
 
-- **Changelog:** add an entry for the version and build to `site/exlibris/changelog/mac.json` or `ios.json` (Windows uses `windows.json`) and commit it first. It appears at https://lyfa.in/exlibris/changelog.html and becomes the Mac update's notes and the iPhone build's What to Test.
-- **iPhone:** uploaded to TestFlight, then added to the Public beta group with the changelog entry as What to Test, and submitted for beta review. Public testers (https://testflight.apple.com/join/b9SUgkTf) get it once Apple approves it.
-- **Mac:** signed with Developer ID, notarized, and published to `https://lyfa.in/updates/exlibris/mac/` for Sparkle.
+| Platform | Result |
+|---|---|
+| iPhone | Uploaded to TestFlight, added to the Public beta group with the changelog entry as What to Test, and submitted for beta review. Public beta: https://testflight.apple.com/join/b9SUgkTf |
+| Mac | Signed with Developer ID, notarized, and published to `https://lyfa.in/updates/exlibris/mac/` for Sparkle. |
 
-Set these in your shell profile:
+Before a release:
+
+- An entry for the version and build in `site/exlibris/changelog/mac.json` or `ios.json`, committed. It becomes the
+  Mac update's notes and the iPhone build's What to Test.
+- A clean working tree and a new commit.
+- **Developer ID Application** certificate in the login keychain.
+- **Sparkle signing key** in the login keychain, account `exlibris`. Public key: `SUPublicEDKey` in
+  `ExLibrisMac/Info.plist`.
+
+Environment variables:
 
 | Variable | Value |
 |---|---|
-| `ASC_KEY_ID`, `ASC_ISSUER_ID` | App Store Connect API key. The `.p8` file goes in `~/.appstoreconnect/private_keys/`. |
-| `EXLIBRIS_UPDATES_HOST` | `lyfa@lyfa.in`. Without it, upload `build/release/<build>/upload/mac/` yourself: the zip, then `appcast.xml`. |
+| `ASC_KEY_ID`, `ASC_ISSUER_ID` | App Store Connect API key. The `.p8` file is read from `~/.appstoreconnect/private_keys/`. |
+| `EXLIBRIS_UPDATES_HOST` | ssh address of the update server. Unset: the Mac build stays in `build/release/<build>/upload/mac/` for manual upload (the zip, then `appcast.xml`). |
+| `EXLIBRIS_UPDATE_FEED` | Appcast URL read in place of the published one. Test: `open -n --env EXLIBRIS_UPDATE_FEED=<URL> "/Applications/Ex Libris.app"` |
 
-Requirements:
+## Scripts
 
-- A clean working tree and a new commit for each release.
-- **Developer ID Application certificate** in the login keychain.
-- **Sparkle signing key** in the login keychain, account `exlibris`. The public key is `SUPublicEDKey` in `ExLibrisMac/Info.plist`.
+| Script | Function |
+|---|---|
+| `scripts/release.sh` | Builds and publishes the Apple apps (above). |
+| `scripts/publish-mac.sh <build>` | Publishes an existing Mac build. |
+| `scripts/publish-site.sh` | Publishes `site/exlibris/`. Stops when the working copy is behind `origin/main`. |
+| `swift scripts/testflight.swift public <build>` | Adds an uploaded iPhone build to the public beta and submits it for review. |
+| `swift scripts/make-icons.swift` | Generates the app icons from `Design/AppIcons/`. |
+| `scripts/set-build-number.sh` | Build phase: sets `CFBundleVersion` to the git commit count. |
+| `Windows/build-release.ps1` | Builds, signs and publishes the Windows installer ([Windows/README.md](Windows/README.md)). |
 
-Other scripts:
+## Website
 
-- `scripts/publish-mac.sh <build>` publishes a Mac build that was already made.
-- `scripts/publish-site.sh` publishes `site/exlibris/`. It stops if this copy is behind `origin/main`, so it never undoes another session's changes.
-- `swift scripts/testflight.swift public <build>` adds an uploaded iPhone build to the public beta and submits it for review.
-- To test an update, run `open -n --env EXLIBRIS_UPDATE_FEED=<appcast URL> "/Applications/Ex Libris.app"`.
+`site/exlibris/`, published to https://lyfa.in/exlibris/.
+
+| Path | Contents |
+|---|---|
+| `index.html` | Download page |
+| `changelog.html`, `changelog/<platform>.json` | Changelog; one JSON file each for `ios`, `mac` and `windows`, newest first |
+| `versions.html` | Older versions |
+| `docs/` | Documentation |
+| `privacy.html` | Privacy policy |
 
 ## Code map
 
@@ -79,10 +119,23 @@ Other scripts:
 | `ExLibris/CarPlay` | CarPlay |
 | `ExLibris/Mac` | Mac app, window, menus, mini player, volume, links, updater |
 | `ExLibris/Watch` | iPhone side of the Watch connection |
+| `ExLibrisMac` | Mac target's Info.plist and entitlements |
+| `Shared` | Now Playing state and playback intents, shared by the app, widgets and Watch targets |
 | `ExLibrisWidgets` | Widgets and Live Activity |
 | `ExLibrisWatch` | Apple Watch app |
 | `ExLibrisWatchWidgets` | Watch complications |
 | `WatchShared` | Messages shared by iPhone and Watch |
+| `Design` | App icon sources |
 | `Windows` | Windows app |
-| `site` | Download page |
+| `site` | Website |
 | `scripts` | Build, release and publishing scripts |
+| `PLANNING.md` | Planned work |
+
+## License
+
+[MIT](LICENSE). Bundled third-party code keeps its own license:
+
+| Component | License | Location |
+|---|---|---|
+| [epub.js](https://github.com/futurepress/epub.js) | BSD 2-Clause | `ExLibris/Reader/Web/epubjs-LICENSE.txt`, `Windows/ExLibris.App/Reader/Web/epubjs-LICENSE.txt` |
+| [JSZip](https://github.com/Stuk/jszip) | MIT (dual-licensed MIT or GPLv3) | `ExLibris/Reader/Web/jszip-LICENSE.txt`, `Windows/ExLibris.App/Reader/Web/jszip-LICENSE.txt` |
