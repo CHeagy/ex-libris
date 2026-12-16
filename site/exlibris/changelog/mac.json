@@ -1,6 +1,16 @@
 [
     {
         "version": "1.5",
+        "build": 167,
+        "date": "2026-12-16",
+        "changes": [
+            "Mini player: a small window that stays above other apps. Window › Mini Player (Option-Command-M) or the button in the player bar.",
+            "Volume control in the player bar and mini player, with Command-Up and Command-Down. Kept between launches.",
+            "Volume is now first in the player bar."
+        ]
+    },
+    {
+        "version": "1.5",
         "build": 73,
         "date": "2026-12-14",
         "changes": [
