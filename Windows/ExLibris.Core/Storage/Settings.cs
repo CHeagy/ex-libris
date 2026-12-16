@@ -100,7 +100,6 @@ public static class SettingKeys
     public const string Appearance = "appearance";
     public const string AllowMeteredDownloads = "allowMeteredDownloads";
     public const string KeepPlayingInNotificationArea = "keepPlayingInNotificationArea";
-    public const string NotificationAreaHintShown = "notificationAreaHintShown";
     public const string NotifyDownloads = "notifyDownloads";
     public const string NotifySleepTimer = "notifySleepTimer";
     public const string NotifyFinished = "notifyFinished";

@@ -36,7 +36,7 @@ public partial class App : Application
 
         Notifications.Start(_ui);
         _window = new MainWindow();
-        if (quiet) TrayIcon.Show(hint: false);
+        if (quiet) TrayIcon.Show();
         else _window.Activate();
         Helpers.Snapshot.ScheduleFromCommandLine(_window);
 

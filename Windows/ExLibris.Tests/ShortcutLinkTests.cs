@@ -89,9 +89,15 @@ public class ShortcutLinkTests
     }
 
     [Fact]
-    public void Every_link_Settings_lists_works()
+    public void Every_link_on_the_shortcut_links_page_works()
     {
-        foreach (var link in ShortcutLinks.All)
-            Assert.True(LaunchAction.ParseLink(link.Address) is not null, link.Address);
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "site", "exlibris", "shortcut-links.html"))) folder = folder.Parent;
+        Assert.NotNull(folder);
+        var page = File.ReadAllText(Path.Combine(folder.FullName, "site", "exlibris", "shortcut-links.html"));
+        var links = System.Text.RegularExpressions.Regex.Matches(page, @"exlibris://[^\s<""]*").Select(m => m.Value).Distinct().ToList();
+        Assert.True(links.Count >= 20, $"only {links.Count} links found");
+        foreach (var link in links.Where(l => l != "exlibris://"))
+            Assert.True(LaunchAction.ParseLink(link) is not null, link);
     }
 }

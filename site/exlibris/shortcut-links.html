@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ex Libris Shortcut Links</title>
+<meta name="description" content="Control Ex Libris for Windows from desktop shortcuts, keyboard shortcuts, scripts and stream decks.">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="theme-color" content="#d9541a">
+<style>
+:root {
+    --paper: #fbf5ea;
+    --card: #fffdf8;
+    --ink: #3a1d0e;
+    --muted: #7a5a45;
+    --line: #ecdcc6;
+    --accent: #d9541a;
+    --accent-deep: #b8410f;
+    --shadow: 0 1px 2px rgb(58 29 14 / .06), 0 8px 24px rgb(58 29 14 / .08);
+    color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #1c130d;
+        --card: #261a12;
+        --ink: #f6e9d8;
+        --muted: #c2a68d;
+        --line: #3b2a1e;
+        --accent: #f07a3a;
+        --accent-deep: #f48d52;
+        --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .3);
+    }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 760px; margin: 0 auto; padding: 48px 24px 40px; }
+h1, h2, h3 { font-family: ui-serif, "New York", Georgia, "Times New Roman", serif; font-weight: 700; line-height: 1.15; margin: 0; }
+a { color: var(--accent-deep); }
+
+.top { display: flex; align-items: center; gap: 18px; margin-bottom: 36px; }
+.top img { width: 72px; height: 72px; flex: none; margin: -6px; }
+.top h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: -.01em; }
+.top p { margin: 4px 0 0; color: var(--muted); }
+
+section + section { margin-top: 32px; }
+h2 { font-size: 1.35rem; margin-bottom: 8px; }
+h3 { font-size: 1.05rem; margin: 18px 0 6px; }
+p, ul, ol { margin: 0 0 10px; }
+li + li { margin-top: 6px; }
+code { font: .92em ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+pre { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; margin: 0 0 10px; }
+pre code { background: none; border: 0; padding: 0; }
+kbd { font: .88em ui-monospace, "Cascadia Mono", Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: var(--card); }
+
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); margin: 6px 0 10px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+td:first-child { white-space: nowrap; }
+td:first-child code { background: none; border: 0; padding: 0; }
+@media (max-width: 560px) { td:first-child { white-space: normal; } }
+
+footer { max-width: 760px; margin: 0 auto; padding: 24px 24px 48px; color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); }
+footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+    <header class="top">
+        <img src="icon.png" alt="">
+        <div>
+            <h1>Shortcut Links</h1>
+            <p><a href="./">Download Ex Libris</a></p>
+        </div>
+    </header>
+
+    <section>
+        <p>Links that start with <code>exlibris://</code> control Ex Libris for Windows from desktop shortcuts, keyboard shortcuts, scripts and stream decks. They need Ex Libris for Windows 1.4.0 or later, installed with its installer.</p>
+        <p>Playback links work without opening the window. If Ex Libris isn't running, a link starts it, and it waits by the clock in the notification area.</p>
+    </section>
+
+    <section>
+        <h2>Try one</h2>
+        <ol>
+            <li>Press <kbd>Windows</kbd> + <kbd>R</kbd>.</li>
+            <li>Type <code>exlibris://play-pause</code> and press <kbd>Enter</kbd>.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>Make a desktop shortcut</h2>
+        <ol>
+            <li>Right-click the desktop and choose <b>New</b> › <b>Shortcut</b>.</li>
+            <li>Type a link, such as <code>exlibris://sleep/30</code>, and choose <b>Next</b>.</li>
+            <li>Name it, such as <i>Sleep in 30 minutes</i>, and choose <b>Finish</b>.</li>
+        </ol>
+        <h3>Give it a keyboard shortcut</h3>
+        <ol>
+            <li>Right-click the shortcut and choose <b>Properties</b>.</li>
+            <li>Select the <b>Shortcut key</b> box and press the keys you want, such as <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>P</kbd>.</li>
+            <li>Choose <b>OK</b>.</li>
+        </ol>
+        <p>The keys then work in any app, as long as the shortcut stays on the desktop or in the Start menu.</p>
+        <h3>A shortcut that plays a particular book</h3>
+        <p>In Ex Libris, right-click a book (or press <kbd>Shift</kbd> + <kbd>F10</kbd> on it) and choose <b>Copy Shortcut Link</b>. Paste the link into a new shortcut as above.</p>
+    </section>
+
+    <section>
+        <h2>Stream Deck</h2>
+        <p>Add a <b>Website</b> action (under <b>System</b>) and enter a link as its URL.</p>
+    </section>
+
+    <section>
+        <h2>Scripts and other apps</h2>
+        <p>Command Prompt:</p>
+        <pre><code>start exlibris://pause</code></pre>
+        <p>PowerShell:</p>
+        <pre><code>Start-Process "exlibris://forward/60"</code></pre>
+        <p>AutoHotkey:</p>
+        <pre><code>^!Right::Run "exlibris://next-chapter"</code></pre>
+        <p>Any app that can open a web address can open a link.</p>
+    </section>
+
+    <section>
+        <h2>All links</h2>
+        <h3>Playback</h3>
+        <table>
+            <thead><tr><th scope="col">Link</th><th scope="col">Does</th></tr></thead>
+            <tbody>
+                <tr><td><code>exlibris://play</code></td><td>Plays the current book, or the one you listened to last</td></tr>
+                <tr><td><code>exlibris://pause</code></td><td>Pauses</td></tr>
+                <tr><td><code>exlibris://play-pause</code></td><td>Plays or pauses</td></tr>
+                <tr><td><code>exlibris://back</code></td><td>Skips back by your Skip back setting</td></tr>
+                <tr><td><code>exlibris://back/60</code></td><td>Skips back 60 seconds (1 to 3600)</td></tr>
+                <tr><td><code>exlibris://forward</code></td><td>Skips forward by your Skip forward setting</td></tr>
+                <tr><td><code>exlibris://forward/60</code></td><td>Skips forward 60 seconds (1 to 3600)</td></tr>
+                <tr><td><code>exlibris://previous-chapter</code></td><td>Goes to the previous chapter</td></tr>
+                <tr><td><code>exlibris://next-chapter</code></td><td>Goes to the next chapter</td></tr>
+            </tbody>
+        </table>
+        <h3>Sleep timer, speed and volume</h3>
+        <table>
+            <thead><tr><th scope="col">Link</th><th scope="col">Does</th></tr></thead>
+            <tbody>
+                <tr><td><code>exlibris://sleep/30</code></td><td>Pauses in 30 minutes (1 to 720)</td></tr>
+                <tr><td><code>exlibris://sleep/end-of-chapter</code></td><td>Pauses at the end of the chapter</td></tr>
+                <tr><td><code>exlibris://sleep/off</code></td><td>Turns the sleep timer off</td></tr>
+                <tr><td><code>exlibris://speed/1.5</code></td><td>Sets the speed (0.5 to 3)</td></tr>
+                <tr><td><code>exlibris://speed/faster</code></td><td>Goes to the next faster speed</td></tr>
+                <tr><td><code>exlibris://speed/slower</code></td><td>Goes to the next slower speed</td></tr>
+                <tr><td><code>exlibris://volume/50</code></td><td>Sets Ex Libris's volume (0 to 100)</td></tr>
+                <tr><td><code>exlibris://volume/up</code></td><td>Turns the volume up 5%</td></tr>
+                <tr><td><code>exlibris://volume/down</code></td><td>Turns the volume down 5%</td></tr>
+                <tr><td><code>exlibris://mute</code></td><td>Mutes or unmutes</td></tr>
+            </tbody>
+        </table>
+        <h3>Books and windows</h3>
+        <table>
+            <thead><tr><th scope="col">Link</th><th scope="col">Does</th></tr></thead>
+            <tbody>
+                <tr><td><code>exlibris://play/BOOK-ID</code></td><td>Plays a book; <b>Copy Shortcut Link</b> gives you this link</td></tr>
+                <tr><td><code>exlibris://play/PODCAST-ID/EPISODE-ID</code></td><td>Plays a podcast episode</td></tr>
+                <tr><td><code>exlibris://book/BOOK-ID</code></td><td>Opens a book's page</td></tr>
+                <tr><td><code>exlibris://mini-player</code></td><td>Opens the mini player</td></tr>
+                <tr><td><code>exlibris://open</code></td><td>Opens the Ex Libris window</td></tr>
+            </tbody>
+        </table>
+        <p>Only <code>open</code> and <code>book</code> open the window. A link that only works on a book, such as <code>pause</code> or <code>next-chapter</code>, does nothing while no book is loaded.</p>
+    </section>
+
+    <section>
+        <h2>Safety</h2>
+        <p>Links only control playback and open pages. They can't change, delete or download anything. A web page can offer an <code>exlibris://</code> link, but your browser asks before opening it.</p>
+    </section>
+
+    <section>
+        <h2>If a link does nothing</h2>
+        <ul>
+            <li>Check that Ex Libris for Windows 1.4.0 or later is installed. A link that Windows doesn't recognise means it isn't.</li>
+            <li>If you're signed out, a link opens the sign-in window instead.</li>
+            <li>A link with a mistake in it is ignored. Check it against the tables above.</li>
+        </ul>
+    </section>
+</main>
+<footer>
+    Requires an <a href="https://www.audiobookshelf.org">Audiobookshelf</a> server. Not affiliated with the Audiobookshelf project. <a href="privacy.html">Privacy</a>
+</footer>
+</body>
+</html>

@@ -156,34 +156,3 @@ public abstract partial record LaunchAction
         return sb.ToString();
     }
 }
-
-/// <summary>The shortcut links, as Settings lists them.</summary>
-public static class ShortcutLinks
-{
-    public sealed record Link(string Address, string Description);
-
-    public static readonly IReadOnlyList<Link> All =
-    [
-        new("exlibris://play", "Play: carries on with the current book, or the one you listened to last"),
-        new("exlibris://pause", "Pause"),
-        new("exlibris://play-pause", "Play or pause"),
-        new("exlibris://back", "Skip back, by your Skip back setting"),
-        new("exlibris://back/60", "Skip back 60 seconds (any number up to 3600)"),
-        new("exlibris://forward", "Skip forward, by your Skip forward setting"),
-        new("exlibris://forward/60", "Skip forward 60 seconds (any number up to 3600)"),
-        new("exlibris://previous-chapter", "Previous chapter"),
-        new("exlibris://next-chapter", "Next chapter"),
-        new("exlibris://sleep/30", "Sleep timer for 30 minutes (any number up to 720)"),
-        new("exlibris://sleep/end-of-chapter", "Sleep timer to the end of the chapter"),
-        new("exlibris://sleep/off", "Turn the sleep timer off"),
-        new("exlibris://speed/1.5", "Playback speed (0.5 to 3)"),
-        new("exlibris://speed/faster", "Faster (or speed/slower)"),
-        new("exlibris://volume/50", "Volume, from 0 to 100"),
-        new("exlibris://volume/up", "Volume up 5% (or volume/down)"),
-        new("exlibris://mute", "Mute or unmute"),
-        new("exlibris://mini-player", "Open the mini player"),
-        new("exlibris://open", "Open the Ex Libris window"),
-        new("exlibris://play/BOOK-ID", "Play a particular book: a book's menu has Copy Shortcut Link"),
-        new("exlibris://book/BOOK-ID", "Open a book's page"),
-    ];
-}

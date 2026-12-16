@@ -27,8 +27,7 @@ public static class TrayIcon
 
     private static Player Player => AppServices.Player;
 
-    /// <param name="hint">Whether to explain, the first time, where Ex Libris went.</param>
-    public static void Show(bool hint = true)
+    public static void Show()
     {
         if (_shown) return;
         EnsureWindow();
@@ -45,15 +44,6 @@ public static class TrayIcon
         Player.PropertyChanged += OnPlayerChanged;
         Log.Info("Notification area icon shown");
 
-        if (hint && !AppServices.Settings.GetBool(SettingKeys.NotificationAreaHintShown))
-        {
-            AppServices.Settings.Set(SettingKeys.NotificationAreaHintShown, true);
-            var balloon = NewData(NIF_INFO);
-            balloon.szInfoTitle = Player.IsPlaying ? "Ex Libris is still playing" : "Ex Libris is still running";
-            balloon.szInfo = "Select its icon by the clock to open it again, or right-click the icon to quit.";
-            balloon.dwInfoFlags = NIIF_NONE | NIIF_RESPECT_QUIET_TIME;
-            Shell_NotifyIcon(NIM_MODIFY, ref balloon);
-        }
     }
 
     public static void Hide()
@@ -212,8 +202,7 @@ public static class TrayIcon
     private const uint WM_NULL = 0x0000, WM_CONTEXTMENU = 0x007B, WM_COMMAND = 0x0111, WM_APP = 0x8000;
     private const uint NIN_SELECT = 0x0400, NIN_KEYSELECT = 0x0401;
     private const uint NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2, NIM_SETVERSION = 4, NOTIFYICON_VERSION_4 = 4;
-    private const uint NIF_MESSAGE = 0x01, NIF_ICON = 0x02, NIF_TIP = 0x04, NIF_INFO = 0x10, NIF_SHOWTIP = 0x80;
-    private const uint NIIF_NONE = 0, NIIF_RESPECT_QUIET_TIME = 0x80;
+    private const uint NIF_MESSAGE = 0x01, NIF_ICON = 0x02, NIF_TIP = 0x04, NIF_SHOWTIP = 0x80;
     private const uint MF_STRING = 0, MF_GRAYED = 0x01, MF_SEPARATOR = 0x800;
     private const uint TPM_RIGHTBUTTON = 0x02, TPM_NONOTIFY = 0x80, TPM_RETURNCMD = 0x100;
     private const uint IMAGE_ICON = 1, LR_LOADFROMFILE = 0x10;

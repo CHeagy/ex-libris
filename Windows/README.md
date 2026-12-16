@@ -63,15 +63,17 @@ Only one copy runs per install folder: opening it again brings the running windo
 Closing the window while a book plays keeps it playing, with an icon in the notification area by the clock
 (`Services/TrayIcon.cs`, built on `Shell_NotifyIcon`; Settings ▸ Playback turns it off). Selecting the icon (click, or
 Win+B then Enter) opens the window again. Its menu (right-click, or Shift+F10) has Play/Pause, Back, Forward, Mini
-player, Open and Quit. A one-time notification says where Ex Libris went. Closing while paused or stopped still quits.
+player, Open and Quit. Closing while paused or stopped still quits.
 Testing tip: the menu only behaves (closes, takes keys) when Windows lets the app come to the front, which it does
 for a real right-click but not for a test script posting messages.
 
 Settings ▸ Playback ▸ Start when you sign in to Windows (off by default; `Services/Startup.cs`) adds `"ExLibris.exe"
 --background` to the current user's Run key. Task Manager's Startup apps page lists it and can turn it off, which the
 switch respects. Started that way, Ex Libris waits by the clock with no window, and while it's on, closing the window
-always leaves it there (Quit is in the icon's menu). Only the installed copy offers it, so a build folder never ends
-up starting with Windows.
+always leaves it there (Quit is in the icon's menu). Only the installed copy offers it (the switch is greyed out in a
+development copy), so a build folder never ends up starting with Windows.
+
+Settings has labels and switches only: no explanatory notes under them. How-to material goes on a page of the site.
 
 ## Notifications
 
@@ -86,8 +88,9 @@ Windows' notification settings when Windows has them turned off for Ex Libris.
 `exlibris://` links control playback from desktop shortcuts, other apps or a Stream Deck: `play`, `pause`,
 `play-pause`, `back[/seconds]`, `forward[/seconds]`, `next-chapter`, `previous-chapter`, `sleep/<minutes>`,
 `sleep/end-of-chapter`, `sleep/off`, `speed/<0.5-3>`, `speed/faster`, `speed/slower`, `volume/<0-100>`,
-`volume/up`, `volume/down`, `mute`, `mini-player`, `open`, `play/<itemId>[/<episodeId>]` and `book/<itemId>`. Settings
-lists them, and a book's menu has Copy Shortcut Link. The parsing is `LaunchAction.ParseLink` in Core (tested in
+`volume/up`, `volume/down`, `mute`, `mini-player`, `open`, `play/<itemId>[/<episodeId>]` and `book/<itemId>`. A book's
+menu has Copy Shortcut Link. They're documented for people at `site/exlibris/shortcut-links.html`
+(https://lyfa.in/exlibris/shortcut-links.html), and a test checks every link on that page still works. The parsing is `LaunchAction.ParseLink` in Core (tested in
 `ShortcutLinkTests`); `Services/Commands.cs` carries them out, as it does jump list entries, the notification area
 icon's menu and notification buttons. Links never show the window except `open` and `book/…`; one that isn't
 understood is ignored. Started by a link, Ex Libris waits by the clock.

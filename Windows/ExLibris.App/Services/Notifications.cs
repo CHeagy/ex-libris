@@ -113,8 +113,8 @@ public static class Notifications
         var ok = record.IsComplete;
         var builder = new AppNotificationBuilder()
             .AddText(ok ? "Downloaded" : "Couldn't download")
-            .AddText(record.Title)
-            .AddText(ok ? record.PodcastTitle ?? record.Author ?? "Ready to play offline." : record.ErrorMessage ?? "Something went wrong.");
+            .AddText(record.Title);
+        if ((ok ? record.PodcastTitle ?? record.Author : record.ErrorMessage) is { Length: > 0 } detail) builder.AddText(detail);
         if (ok)
         {
             builder.AddArgument("action", "open-item").AddArgument("item", record.ItemId);

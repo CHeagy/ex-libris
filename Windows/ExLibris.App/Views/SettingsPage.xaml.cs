@@ -21,20 +21,6 @@ public sealed partial class SettingsPage : Page
             SkipForwardChoice.Items.Add(new ComboBoxItem { Content = $"{seconds:0} seconds", Tag = seconds });
             SkipBackChoice.Items.Add(new ComboBoxItem { Content = $"{seconds:0} seconds", Tag = seconds });
         }
-        foreach (var link in Core.Storage.ShortcutLinks.All) LinksList.Children.Add(LinkRow(link));
-    }
-
-    /// <summary>One shortcut link and what it does; the link can be selected and copied.</summary>
-    private static UIElement LinkRow(Core.Storage.ShortcutLinks.Link link)
-    {
-        var row = new StackPanel();
-        row.Children.Add(new TextBlock
-        {
-            Text = link.Address, IsTextSelectionEnabled = true, FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Cascadia Mono, Consolas"),
-        });
-        row.Children.Add(new TextBlock { Text = link.Description, TextWrapping = TextWrapping.Wrap, Opacity = 0.75, FontSize = 12 });
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(row, $"{link.Address}: {link.Description}");
-        return row;
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -51,14 +37,11 @@ public sealed partial class SettingsPage : Page
         KeepPlayingSwitch.IsOn = Preferences.KeepPlayingInNotificationArea;
         StartupSwitch.IsOn = Startup.IsOn;
         StartupSwitch.IsEnabled = Startup.IsAvailable;
-        StartupNote.Text = Startup.IsAvailable
-            ? "Ex Libris waits by the clock, ready to play. Closing its window then leaves it there; right-click its icon to quit."
-            : "Only the installed copy of Ex Libris can start with Windows.";
         NotifyDownloadsSwitch.IsOn = Preferences.NotifyDownloads;
         NotifySleepSwitch.IsOn = Preferences.NotifySleepTimer;
         NotifyFinishedSwitch.IsOn = Preferences.NotifyFinished;
         NotificationsOffRow.Visibility = Notifications.AllowedByWindows ? Visibility.Collapsed : Visibility.Visible;
-        LinksNotInstalledNote.Visibility = Updater.IsInstalledCopy ? Visibility.Collapsed : Visibility.Visible;
+
         MeteredSwitch.IsOn = Preferences.AllowMeteredDownloads;
         VersionText.Text = AbsClient.ClientVersion;
         _loading = false;
