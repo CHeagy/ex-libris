@@ -13,6 +13,21 @@ public static class Navigation
 
     public static event Action<string>? SectionRequested;
 
+    public static event Action? BackRequested;
+
+    public static event Action? CanGoBackChanged;
+
+    public static bool CanGoBack { get; private set; }
+
+    public static void GoBack() => BackRequested?.Invoke();
+
+    internal static void SetCanGoBack(bool value)
+    {
+        if (CanGoBack == value) return;
+        CanGoBack = value;
+        CanGoBackChanged?.Invoke();
+    }
+
     public static void ShowSection(string tag) => SectionRequested?.Invoke(tag);
 
     public static void OpenItem(LibraryItem item) => PageRequested?.Invoke(typeof(ItemPage), item);
