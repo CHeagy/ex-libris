@@ -53,6 +53,11 @@ other windows (`Services/MiniPlayer.cs`, `Controls/MiniPlayerView.xaml`). It min
 its Back button or its close button bring the main window back. It remembers where it was moved to. Test switch:
 `--mini` (or `--mini=file.png` to save a picture of it) opens it once something plays.
 
+Shortcuts that belong to a whole page or window (the pages' F5, Ctrl+F and Escape, and ShellPage's and the mini
+player's) need `KeyboardAcceleratorPlacementMode="Hidden"` on that page or window. Otherwise WinUI shows one of them
+("Alt+Left", "F5") as a tooltip wherever the pointer rests on something with no tooltip of its own. `--log-tooltips`
+logs each tooltip as it opens.
+
 Only one copy runs per install folder: opening it again brings the running window forward.
 
 ## Data
