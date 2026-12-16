@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ex Libris Installation and Data</title>
+<meta name="description" content="Installing, updating and uninstalling Ex Libris for Windows, and where it keeps its data.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta name="theme-color" content="#d9541a">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<main>
+    <header class="top">
+        <img src="../icon.png" alt="">
+        <div>
+            <h1>Installation and Data</h1>
+            <p><a href="./">Documentation</a> · <a href="../">Download Ex Libris</a></p>
+        </div>
+    </header>
+
+    <section id="requirements">
+        <h2>Requirements</h2>
+        <ul>
+            <li>Windows 10 version 2004 or later, or Windows 11. 64-bit.</li>
+            <li>An Audiobookshelf server.</li>
+        </ul>
+    </section>
+
+    <section id="install">
+        <h2>Install</h2>
+        <p>The installer from the <a href="../">download page</a>. Installs for the current Windows user only, without administrator rights.</p>
+        <table>
+            <thead><tr><th scope="col">Item</th><th scope="col">Location</th></tr></thead>
+            <tbody>
+                <tr><td>Program</td><td><code>%LOCALAPPDATA%\Programs\Ex Libris</code></td></tr>
+                <tr><td>Start menu shortcut</td><td>Ex Libris</td></tr>
+                <tr><td>Desktop shortcut</td><td>Optional. Off by default.</td></tr>
+                <tr><td><code>exlibris://</code> links</td><td>Registered for the current user. <a href="shortcut-links.html">Shortcut Links</a>.</td></tr>
+            </tbody>
+        </table>
+        <p>Windows SmartScreen can warn about the installer. <b>More info</b>, then <b>Run anyway</b>, continues.</p>
+    </section>
+
+    <section id="updates">
+        <h2>Updates</h2>
+        <p><a href="settings.html#about">Settings › About › Updates</a>. Checks 5 seconds after start, then every 24 hours. <b>Install Version …</b> downloads the update, saves the listening position, closes Ex Libris, installs the update and reopens Ex Libris. An update is installed only if its signature and checksum match.</p>
+        <p>Running a newer installer over an existing copy also updates it, keeping settings, downloads and the sign-in.</p>
+    </section>
+
+    <section id="uninstall">
+        <h2>Uninstall</h2>
+        <p>Windows Settings › Apps › Installed apps › Ex Libris › Uninstall.</p>
+        <ul>
+            <li>Closes Ex Libris, including a copy in the notification area.</li>
+            <li>Removes the program, its shortcuts, the <code>exlibris://</code> links, starting with Windows and its notification registration.</li>
+            <li>Then asks whether to remove downloads, settings and the sign-in. Default: keep them.</li>
+        </ul>
+    </section>
+
+    <section id="data">
+        <h2>Data</h2>
+        <p>In <code>%LOCALAPPDATA%\ExLibris</code>:</p>
+        <table>
+            <thead><tr><th scope="col">Path</th><th scope="col">Contents</th></tr></thead>
+            <tbody>
+                <tr><td><code>settings.json</code></td><td>Settings</td></tr>
+                <tr><td><code>bookmarks.json</code></td><td>Bookmarks</td></tr>
+                <tr><td><code>local-progress.json</code></td><td>Listening positions on this PC, including ones not yet sent to the server</td></tr>
+                <tr><td><code>ebook-positions.json</code></td><td>Reading positions</td></tr>
+                <tr><td><code>Downloads</code></td><td>Downloaded audio and covers</td></tr>
+                <tr><td><code>Ebooks</code></td><td>Downloaded ebooks</td></tr>
+                <tr><td><code>Cache</code></td><td>Saved server responses and covers, for faster start-up and offline use</td></tr>
+                <tr><td><code>Logs</code></td><td>Logs, for troubleshooting</td></tr>
+                <tr><td><code>Updates</code></td><td>Downloaded updates</td></tr>
+                <tr><td><code>WebView2</code></td><td>Data for the reader's embedded browser</td></tr>
+            </tbody>
+        </table>
+        <p>The sign-in is in Windows Credential Manager › Web Credentials, under <code>ExLibris</code>: the server's sign-in tokens. The password isn't stored.</p>
+    </section>
+</main>
+<footer>
+    Requires an <a href="https://www.audiobookshelf.org">Audiobookshelf</a> server. Not affiliated with the Audiobookshelf project. <a href="../privacy.html">Privacy</a>
+</footer>
+</body>
+</html>

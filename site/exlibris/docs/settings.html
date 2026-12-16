@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ex Libris Settings</title>
+<meta name="description" content="Every setting in Ex Libris for Windows, with defaults.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta name="theme-color" content="#d9541a">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<main>
+    <header class="top">
+        <img src="../icon.png" alt="">
+        <div>
+            <h1>Settings</h1>
+            <p><a href="./">Documentation</a> · <a href="../">Download Ex Libris</a></p>
+        </div>
+    </header>
+
+    <section>
+        <p>Ex Libris for Windows: <b>Settings</b>, at the bottom of the sidebar. Settings apply to this PC only.</p>
+    </section>
+
+    <section id="account">
+        <h2>Account</h2>
+        <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+                <tr><td>Server</td><td>The Audiobookshelf server's address</td></tr>
+                <tr><td>User</td><td>The signed-in user</td></tr>
+                <tr><td>Change Password…</td><td>Changes the user's Audiobookshelf password</td></tr>
+                <tr><td>Sign Out…</td><td>Signs out of the server. Asks first.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="appearance">
+        <h2>Appearance</h2>
+        <table class="three">
+            <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+                <tr><td>Light or dark</td><td>System</td><td>System follows Windows' app mode. Light and Dark override it.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="playback">
+        <h2>Playback</h2>
+        <table class="three">
+            <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+                <tr><td>Skip forward</td><td>30 seconds</td><td>Length of a skip forward: 10, 15, 30, 45 or 60 seconds</td></tr>
+                <tr><td>Skip back</td><td>15 seconds</td><td>Length of a skip back: 10, 15, 30, 45 or 60 seconds</td></tr>
+                <tr><td>Chapter progress in media controls</td><td>On</td><td>Windows' media controls show the chapter's position and length. Off: the book's.</td></tr>
+                <tr><td>Rewind after pausing</td><td>On</td><td>Playing after a break of 1 hour or more starts 15 seconds earlier. Includes starting a book last played over an hour ago.</td></tr>
+                <tr><td>Keep playing when the window is closed</td><td>On</td><td>Closing the window while a book plays leaves it playing, with an icon in the notification area. Off: closing quits.</td></tr>
+                <tr><td>Start when you sign in to Windows</td><td>Off</td><td>Starts Ex Libris in the notification area, without a window, at sign-in. While on, closing the window always leaves Ex Libris in the notification area. Task Manager's Startup apps page can also turn it off. Installed copies only.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="downloads">
+        <h2>Downloads</h2>
+        <table class="three">
+            <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+                <tr><td>Downloaded titles</td><td></td><td>Number of downloaded titles. Opens Downloads.</td></tr>
+                <tr><td>Storage used</td><td></td><td>Disk space used by downloads</td></tr>
+                <tr><td>Download on metered connections</td><td>Off</td><td>Off: downloads wait while Windows reports the connection as metered.</td></tr>
+                <tr><td>Remove All Downloads…</td><td></td><td>Deletes every downloaded file. Asks first. Shown while there are downloads.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="notifications">
+        <h2>Notifications</h2>
+        <p>None appear while an Ex Libris window is in front.</p>
+        <table class="three">
+            <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+                <tr><td>Downloads</td><td>On</td><td>A download finished or failed</td></tr>
+                <tr><td>Sleep timer</td><td>On</td><td>The sleep timer pauses playback in a minute</td></tr>
+                <tr><td>Finished books</td><td>On</td><td>A book or episode was played to the end</td></tr>
+                <tr><td>Turned off in Windows</td><td></td><td>Shown when Windows blocks notifications from Ex Libris. <b>Notification Settings</b> opens Windows' settings.</td></tr>
+            </tbody>
+        </table>
+        <p>Notification details: <a href="desktop-integration.html#notifications">Desktop Integration</a>.</p>
+    </section>
+
+    <section id="about">
+        <h2>About</h2>
+        <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+                <tr><td>Version</td><td>The installed version</td></tr>
+                <tr><td>Updates</td><td>Update status. Checks 5 seconds after start, then every 24 hours.</td></tr>
+                <tr><td>Check for Updates</td><td>Checks now</td></tr>
+                <tr><td>Install Version …</td><td>Shown when an update is available. Downloads it, saves the listening position, closes Ex Libris, installs the update and reopens Ex Libris.</td></tr>
+                <tr><td>What's new</td><td>Opens the changes in the available or installed version</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<footer>
+    Requires an <a href="https://www.audiobookshelf.org">Audiobookshelf</a> server. Not affiliated with the Audiobookshelf project. <a href="../privacy.html">Privacy</a>
+</footer>
+</body>
+</html>
