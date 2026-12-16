@@ -19,6 +19,7 @@ public sealed partial class MiniPlayerView : UserControl
     public MiniPlayerView()
     {
         InitializeComponent();
+        KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;   // no "Ctrl+P" tooltip over the whole window
         var ctrl = VirtualKeyModifiers.Control;
         var ctrlShift = VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift;
         Shortcut(VirtualKey.P, ctrl, () => Player.TogglePlayPause());

@@ -48,6 +48,7 @@ public sealed partial class ShellPage : Page
                 _ = OpenItemForTestingAsync(itemId);
             if (ReaderPage.TestFile is { } file) _ = OpenReaderForTestingAsync(file);
             if (Helpers.TestHooks.Value("--tab-walk") is { } walk) _ = Helpers.TabWalk.RunAsync(XamlRoot, walk);
+        if (Helpers.TestHooks.Has("--log-tooltips")) Helpers.ToolTipLog.Start(XamlRoot);
         if (Helpers.TestHooks.Has("--headings")) _ = Helpers.TabWalk.ListHeadingsAsync(XamlRoot);
         };
         Unloaded += (_, _) =>
@@ -58,6 +59,9 @@ public sealed partial class ShellPage : Page
             Updater.PropertyChanged -= OnUpdaterChanged;
         };
 
+        // These shortcuts belong to the whole window; without this, WinUI shows one of them ("Alt+Left", "F5") as a
+        // tooltip wherever the pointer rests on something that has no tooltip of its own.
+        KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
         var altLeft = new KeyboardAccelerator { Key = VirtualKey.Left, Modifiers = VirtualKeyModifiers.Menu };
         altLeft.Invoked += (_, e) => e.Handled = GoBack();
         KeyboardAccelerators.Add(altLeft);
