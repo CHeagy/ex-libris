@@ -1,5 +1,13 @@
 [
     {
+        "version": "1.1.0",
+        "date": "2026-12-15",
+        "changes": [
+            "Mini player: a small window that stays above your other windows, with the cover, chapter, progress and playback buttons. Open it with the new button beside the player's close button, or Ctrl+Shift+M.",
+            "Its Back button, its close button or Ctrl+Shift+M again bring the full window back. It closes when playback stops and remembers where you moved it."
+        ]
+    },
+    {
         "version": "1.0.0",
         "date": "2026-12-15",
         "changes": [
