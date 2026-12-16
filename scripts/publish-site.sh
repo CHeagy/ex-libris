@@ -26,9 +26,10 @@ done
 
 share=(-o ControlMaster=auto -o "ControlPath=/tmp/exlibris-%C" -o ControlPersist=60)
 
-ssh "${share[@]}" "$host" "mkdir -p '$remote/changelog'"
+ssh "${share[@]}" "$host" "mkdir -p '$remote/changelog' '$remote/docs'"
 scp -q "${share[@]}" site/exlibris/*.* "$host:$remote/"
 scp -q "${share[@]}" site/exlibris/changelog/*.json "$host:$remote/changelog/"
+scp -q "${share[@]}" site/exlibris/docs/*.* "$host:$remote/docs/"
 ssh "${share[@]}" -O exit "$host" 2>/dev/null || true
 
 curl -fsS https://lyfa.in/exlibris/ | grep -q "<title>Ex Libris" \
