@@ -188,10 +188,13 @@ footer a { color: inherit; }
         return isNaN(date) ? "" : date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
     };
 
+    function meta(el, line, date) {
+        el.querySelector("[data-meta]").replaceChildren(line, ...(date ? [document.createElement("br"), date] : []));
+    }
+
     function show(card, { version, bytes, date, href, changes }) {
         const el = document.getElementById(card);
-        el.querySelector("[data-meta]").textContent =
-            [`Version ${version}`, bytes ? size(bytes) : "", date ? day(date) : ""].filter(Boolean).join(" · ");
+        meta(el, [`Version ${version}`, bytes ? size(bytes) : ""].filter(Boolean).join(" · "), date ? day(date) : "");
         if (changes) {
             el.querySelector("[data-notes]").replaceChildren(
                 Object.assign(document.createElement("a"), { href: changes, textContent: "What's new" }));
@@ -253,7 +256,7 @@ footer a { color: inherit; }
         if (!latest) return;
         const card = document.getElementById("iphone");
         const label = latest.build ? `Version ${latest.version} (${latest.build})` : `Version ${latest.version}`;
-        card.querySelector("[data-meta]").textContent = [label, day(latest.date)].filter(Boolean).join(" · ");
+        meta(card, label, day(latest.date));
         card.querySelector("[data-changes]").href =
             `changelog.html#ios-${latest.version}${latest.build ? "-" + latest.build : ""}`;
     }
