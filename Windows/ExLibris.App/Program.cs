@@ -14,14 +14,16 @@ public static class Program
     {
         WinRT.ComWrappersSupport.InitializeComWrappers();
         var args = Environment.GetCommandLineArgs();
+        // A shortcut link can come from anywhere, so its command line never carries the uninstaller's switches.
+        var fromLink = ExLibris.Core.Storage.LaunchAction.HasLink(args);
         // The uninstaller's tidying up: forget the notification registration, then stop.
-        if (args.Contains("--unregister"))
+        if (args.Contains("--unregister") && !fromLink)
         {
             Services.Notifications.Unregister();
             return 0;
         }
         if (HandedToRunningCopy()) return 0;
-        if (args.Contains("--quit")) return 0;   // nothing running to quit
+        if (args.Contains("--quit") && !fromLink) return 0;   // nothing running to quit
         Application.Start(start =>
         {
             SynchronizationContext.SetSynchronizationContext(new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));

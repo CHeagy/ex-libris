@@ -20,6 +20,8 @@ so the two feel the same:
 Mac notes: a separate `Window` scene (or an `NSPanel`) at the floating window level, not shown in the Window menu's
 document list; open it from a Window ▸ Mini Player command and a button in the player bar. Apple Music uses
 Option-Command-M for its mini player, so that shortcut will feel familiar.
+The player bar at the bottom of the main window is already the `MiniPlayer` view (`ExLibris/Views/Components.swift`),
+so give the floating window another name, such as `MiniPlayerWindow`.
 
 ### Volume control
 
@@ -47,7 +49,7 @@ docs/shortcut-links.html: terse reference written like a function's documentatio
 - Pages matching the Windows ones where the Mac has the feature: Installation and Data, Settings, Keyboard Shortcuts,
   and Desktop Integration (menu bar, Dock menu, media keys, notifications).
 - Shortcuts actions: the Shortcuts app and Siri actions in ExLibris/Intents/ListeningIntents.swift (Resume
-  Listening, Play Book) and PlaybackIntents.swift, with each action's parameters and behavior.
+  Listening, Play Book) and Shared/PlaybackIntents.swift, with each action's parameters and behavior.
 - Keyboard shortcuts: the menu commands and playback keys.
 - If the Mac app gets exlibris:// links to match Windows, document them on the existing shortcut links page with a
   Mac column or section, rather than a second page.
