@@ -152,7 +152,7 @@ footer a { color: inherit; }
         <article class="card" id="iphone">
             <header><h2>iPhone</h2><span class="tag">Your phone</span></header>
             <p class="meta" data-meta>TestFlight</p>
-            <p class="notes">Public beta, with the Apple Watch app. Open the link on your iPhone. <a data-changes href="changelog.html#ios">What's new</a></p>
+            <p class="notes"><a data-changes href="changelog.html#ios">What's new</a></p>
             <a class="button" href="https://testflight.apple.com/join/b9SUgkTf">Join the Beta</a>
             <a class="button quiet" href="https://apps.apple.com/app/testflight/id899247664">Get TestFlight</a>
         </article>
@@ -187,17 +187,17 @@ footer a { color: inherit; }
         const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value || "") ? value + "T12:00:00" : value);
         return isNaN(date) ? "" : date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
     };
-    const plain = html => new DOMParser().parseFromString(html || "", "text/html").body.textContent.trim();
 
-    function show(card, { version, bytes, date, notes, href, changes }) {
+    function meta(el, line, date) {
+        el.querySelector("[data-meta]").replaceChildren(line, ...(date ? [document.createElement("br"), date] : []));
+    }
+
+    function show(card, { version, bytes, date, href, changes }) {
         const el = document.getElementById(card);
-        el.querySelector("[data-meta]").textContent =
-            [`Version ${version}`, bytes ? size(bytes) : "", date ? day(date) : ""].filter(Boolean).join(" · ");
-        const notesEl = el.querySelector("[data-notes]");
-        notesEl.textContent = notes || "";
+        meta(el, [`Version ${version}`, bytes ? size(bytes) : ""].filter(Boolean).join(" · "), date ? day(date) : "");
         if (changes) {
-            if (notes) notesEl.append(" ");
-            notesEl.append(Object.assign(document.createElement("a"), { href: changes, textContent: "What's new" }));
+            el.querySelector("[data-notes]").replaceChildren(
+                Object.assign(document.createElement("a"), { href: changes, textContent: "What's new" }));
         }
         const button = el.querySelector("[data-download]");
         button.href = href;
@@ -223,7 +223,6 @@ footer a { color: inherit; }
                 minimum: get("minimumSystemVersion"),
                 bytes: Number(enclosure?.getAttribute("length") || 0),
                 date: item.getElementsByTagName("pubDate")[0]?.textContent,
-                notes: plain(item.getElementsByTagName("description")[0]?.textContent),
                 href: new URL(enclosure?.getAttribute("url") || "", location.origin + base).pathname,
             };
         }).filter(item => item.href.endsWith(".zip"));
@@ -245,7 +244,6 @@ footer a { color: inherit; }
             version: manifest.version,
             bytes: manifest.size,
             date: manifest.published,
-            notes: manifest.notes,
             href: new URL(manifest.url, location.origin + base).pathname,
             changes: `changelog.html#windows-${manifest.version}`,
         });
@@ -258,7 +256,7 @@ footer a { color: inherit; }
         if (!latest) return;
         const card = document.getElementById("iphone");
         const label = latest.build ? `Version ${latest.version} (${latest.build})` : `Version ${latest.version}`;
-        card.querySelector("[data-meta]").textContent = [label, day(latest.date)].filter(Boolean).join(" · ");
+        meta(card, label, day(latest.date));
         card.querySelector("[data-changes]").href =
             `changelog.html#ios-${latest.version}${latest.build ? "-" + latest.build : ""}`;
     }
