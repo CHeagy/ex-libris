@@ -1,6 +1,15 @@
 [
     {
         "version": "1.5",
+        "build": 174,
+        "date": "2026-12-16",
+        "changes": [
+            "exlibris:// links control playback from Shortcuts, scripts, Stream Deck, Raycast and Alfred. See Shortcut Links in the documentation.",
+            "Copy Shortcut Link in a book's menu copies the link that plays it."
+        ]
+    },
+    {
+        "version": "1.5",
         "build": 167,
         "date": "2026-12-16",
         "changes": [
