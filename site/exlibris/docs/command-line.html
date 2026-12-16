@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ex Libris Command Line</title>
+<meta name="description" content="Command-line options for Ex Libris for Windows.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta name="theme-color" content="#d9541a">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<main>
+    <header class="top">
+        <img src="../icon.png" alt="">
+        <div>
+            <h1>Command Line</h1>
+            <p><a href="./">Documentation</a> · <a href="../">Download Ex Libris</a></p>
+        </div>
+    </header>
+
+    <section>
+        <p><code>ExLibris.exe [exlibris://&lt;command&gt;] [--resume] [--listen &lt;book-id&gt; [--episode &lt;episode-id&gt;]] [--background] [--quit]</code></p>
+        <p>Installed at <code>%LOCALAPPDATA%\Programs\Ex Libris\ExLibris.exe</code>.</p>
+    </section>
+
+    <section>
+        <h2>Options</h2>
+        <table>
+            <thead><tr><th scope="col">Option</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+                <tr><td><code>exlibris://…</code></td><td>Runs a <a href="shortcut-links.html">shortcut link</a> command. Takes precedence over the other options.</td></tr>
+                <tr><td><code>--resume</code></td><td>Plays the most recent unfinished book</td></tr>
+                <tr><td><code>--listen BOOK-ID</code></td><td>Plays the book</td></tr>
+                <tr><td><code>--episode EPISODE-ID</code></td><td>With <code>--listen PODCAST-ID</code>: plays the podcast episode</td></tr>
+                <tr><td><code>--background</code></td><td>Starts in the notification area without a window</td></tr>
+                <tr><td><code>--quit</code></td><td>Closes the running copy, including one without a window. Does nothing if none is running.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Behavior</h2>
+        <ul>
+            <li>One copy runs per install folder. Starting another passes its options to the running copy and exits.</li>
+            <li><code>--resume</code> and <code>--listen</code> show the window. <code>--background</code>, <code>--quit</code> and shortcut links other than <code>open</code> and <code>book</code> don't.</li>
+            <li>If signed out, the sign-in window opens and the option is ignored, except <code>--quit</code>.</li>
+            <li>Unrecognized options are ignored.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Examples</h2>
+        <pre><code>"%LOCALAPPDATA%\Programs\Ex Libris\ExLibris.exe" --resume</code></pre>
+        <pre><code>&amp; "$env:LOCALAPPDATA\Programs\Ex Libris\ExLibris.exe" --quit</code></pre>
+    </section>
+</main>
+<footer>
+    Requires an <a href="https://www.audiobookshelf.org">Audiobookshelf</a> server. Not affiliated with the Audiobookshelf project. <a href="../privacy.html">Privacy</a>
+</footer>
+</body>
+</html>

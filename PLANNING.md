@@ -44,6 +44,8 @@ The site's documentation section (site/exlibris/docs/, https://lyfa.in/exlibris/
 a Mac section to docs/index.html with pages for Mac features that need reference material, in the same style as
 docs/shortcut-links.html: terse reference written like a function's documentation, no "you".
 
+- Pages matching the Windows ones where the Mac has the feature: Installation and Data, Settings, Keyboard Shortcuts,
+  and Desktop Integration (menu bar, Dock menu, media keys, notifications).
 - Shortcuts actions: the Shortcuts app and Siri actions in ExLibris/Intents/ListeningIntents.swift (Resume
   Listening, Play Book) and PlaybackIntents.swift, with each action's parameters and behavior.
 - Keyboard shortcuts: the menu commands and playback keys.

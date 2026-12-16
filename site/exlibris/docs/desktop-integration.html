@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ex Libris Desktop Integration</title>
+<meta name="description" content="Media keys, taskbar, notification area, mini player, notifications and starting with Windows in Ex Libris for Windows.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta name="theme-color" content="#d9541a">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<main>
+    <header class="top">
+        <img src="../icon.png" alt="">
+        <div>
+            <h1>Desktop Integration</h1>
+            <p><a href="./">Documentation</a> · <a href="../">Download Ex Libris</a></p>
+        </div>
+    </header>
+
+    <section>
+        <p>Ex Libris for Windows features outside the main window.</p>
+    </section>
+
+    <section id="media-keys">
+        <h2>Media keys and media controls</h2>
+        <p>Keyboard media keys, headset buttons and Windows' media controls (the volume flyout, or Quick Settings on Windows 11).</p>
+        <table>
+            <thead><tr><th scope="col">Control</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+                <tr><td>Play, Pause</td><td>Play or pause</td></tr>
+                <tr><td>Next track</td><td>Next chapter</td></tr>
+                <tr><td>Previous track</td><td>Previous chapter</td></tr>
+                <tr><td>Fast forward</td><td>Skip forward</td></tr>
+                <tr><td>Rewind</td><td>Skip back</td></tr>
+                <tr><td>Stop</td><td>Stop</td></tr>
+            </tbody>
+        </table>
+        <p>The media controls show the chapter's progress, or the book's with <a href="settings.html#playback">Chapter progress in media controls</a> off.</p>
+    </section>
+
+    <section id="taskbar">
+        <h2>Taskbar</h2>
+        <h3>Preview buttons</h3>
+        <p>The taskbar preview has Back, Play or Pause, and Forward buttons while a book is loaded.</p>
+        <h3>Jump list</h3>
+        <p>Right-clicking the taskbar or Start menu icon lists recently played books under <b>Continue Listening</b>. Choosing one plays it. With recently opened items turned off in Windows' Start settings, the list has <b>Resume Listening</b> instead, which plays the most recent unfinished book.</p>
+    </section>
+
+    <section id="notification-area">
+        <h2>Notification area</h2>
+        <p>An Ex Libris icon by the clock while Ex Libris runs without its window:</p>
+        <ul>
+            <li>after closing the window while a book plays, with <a href="settings.html#playback">Keep playing when the window is closed</a> on;</li>
+            <li>after closing the window, with <a href="settings.html#playback">Start when you sign in to Windows</a> on;</li>
+            <li>when started at sign-in, by a <a href="shortcut-links.html">shortcut link</a> or with <code>--background</code>.</li>
+        </ul>
+        <p>Otherwise closing the window quits. Selecting the icon opens the window.</p>
+        <h3>Menu</h3>
+        <table>
+            <thead><tr><th scope="col">Item</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+                <tr><td>Book title</td><td>The loaded book. Not selectable.</td></tr>
+                <tr><td>Play, Pause</td><td>Play or pause. With no book loaded: <b>Resume Listening</b>, which plays the most recent unfinished book.</td></tr>
+                <tr><td>Back, Forward</td><td>Skip by the Skip back and Skip forward settings</td></tr>
+                <tr><td>Mini player</td><td>Opens the mini player</td></tr>
+                <tr><td>Open Ex Libris</td><td>Opens the window</td></tr>
+                <tr><td>Quit Ex Libris</td><td>Stops playback and quits</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="mini-player">
+        <h2>Mini player</h2>
+        <p>A small window that stays above other windows. Opened with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd>, the button next to the player's close button, the notification area menu or <code>exlibris://mini-player</code>.</p>
+        <ul>
+            <li>Shows the cover, title, chapter and chapter progress, with previous chapter, skip back, play or pause, skip forward, next chapter and volume controls.</li>
+            <li>Minimizes the main window while open. Its back button, its close button and <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> return to the main window.</li>
+            <li>Opens where it was last placed.</li>
+            <li>Takes the playback <a href="keyboard-shortcuts.html">keyboard shortcuts</a>.</li>
+        </ul>
+    </section>
+
+    <section id="notifications">
+        <h2>Notifications</h2>
+        <p>Windows notifications, each with a switch in <a href="settings.html#notifications">Settings › Notifications</a>. None appear while an Ex Libris window is in front.</p>
+        <table class="three">
+            <thead><tr><th scope="col">Notification</th><th scope="col">Shown</th><th scope="col">Buttons</th></tr></thead>
+            <tbody>
+                <tr><td>Downloaded</td><td>A download finished</td><td><b>Play</b>. Selecting the notification opens the book.</td></tr>
+                <tr><td>Couldn't download</td><td>A download failed</td><td>Selecting the notification opens Downloads.</td></tr>
+                <tr><td>Sleep timer</td><td>The sleep timer pauses playback in a minute</td><td><b>15 More Minutes</b> adds 15 minutes to the timer. <b>Turn Off Timer</b> turns it off. Removed when the timer changes.</td></tr>
+                <tr><td>Finished the book, Finished the episode</td><td>A book or episode was played to the end</td><td>Selecting the notification opens the book.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="start-with-windows">
+        <h2>Start with Windows</h2>
+        <p><a href="settings.html#playback">Settings › Playback › Start when you sign in to Windows</a>. Off by default. At sign-in, Ex Libris starts in the notification area without a window. Listed in Task Manager's Startup apps page, which can also turn it off. Installed copies only.</p>
+    </section>
+</main>
+<footer>
+    Requires an <a href="https://www.audiobookshelf.org">Audiobookshelf</a> server. Not affiliated with the Audiobookshelf project. <a href="../privacy.html">Privacy</a>
+</footer>
+</body>
+</html>

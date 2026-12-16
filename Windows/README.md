@@ -2,6 +2,9 @@
 
 C#, WinUI 3, .NET 10. Solution: `ExLibris.Windows.sln`.
 
+Documentation for people using the app: `../site/exlibris/docs/` (https://lyfa.in/exlibris/docs/). Update it with
+the feature it describes. `DocsSiteTests` checks every link between its pages.
+
 ## Build and test
 
 ```
