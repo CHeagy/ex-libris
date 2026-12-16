@@ -16,7 +16,7 @@ Not affiliated with the Audiobookshelf project.
 
 | Platform | Language and framework | Source |
 |---|---|---|
-| iPhone, Apple Watch, CarPlay, Mac | Swift, SwiftUI | `ExLibris/`, `ExLibrisMac/`, `ExLibrisWatch/`, `Shared/` |
+| iPhone, Mac | Swift, SwiftUI | `ExLibris/`, `ExLibrisMac/`, `ExLibrisWatch/`, `Shared/` |
 | Windows | C#, WinUI 3, .NET 10 | `Windows/` ([Windows/README.md](Windows/README.md)) |
 
 ## Features
