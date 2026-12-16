@@ -1,11 +1,11 @@
 ![Ex Libris — An Audiobookshelf client. An open book framed by headphones.](Design/readme-banner.png)
 
-[![License: MIT](https://img.shields.io/github/license/CHeagy/ex-libris?color=8a5a3c)](LICENSE)
-[![iPhone version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Flyfa.in%2Fexlibris%2Fchangelog%2Fios.json&query=%24%5B0%5D.version&label=iPhone&suffix=%20%C2%B7%20iOS%2017%2B&logo=apple&color=8a5a3c)](https://lyfa.in/exlibris/changelog.html#ios)
-[![Mac version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Flyfa.in%2Fexlibris%2Fchangelog%2Fmac.json&query=%24%5B0%5D.version&label=Mac&suffix=%20%C2%B7%20macOS%2014%2B&logo=apple&color=8a5a3c)](https://lyfa.in/exlibris/changelog.html#mac)
-[![Windows version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Flyfa.in%2Fexlibris%2Fchangelog%2Fwindows.json&query=%24%5B0%5D.version&label=Windows&suffix=%20%C2%B7%2010%2B&color=8a5a3c&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGg3LjV2Ny41SDB6TTguNSAwSDE2djcuNUg4LjV6TTAgOC41aDcuNVYxNkgwek04LjUgOC41SDE2VjE2SDguNXoiLz48L3N2Zz4%3D)](https://lyfa.in/exlibris/changelog.html#windows)
-[![Languages](https://img.shields.io/github/languages/count/CHeagy/ex-libris?color=8a5a3c)](https://github.com/CHeagy/ex-libris)
-[![Last commit](https://img.shields.io/github/last-commit/CHeagy/ex-libris?color=8a5a3c)](https://github.com/CHeagy/ex-libris/commits/main)
+[![License: MIT](https://img.shields.io/github/license/CHeagy/ex-libris?color=dfb317)](LICENSE)
+[![iOS 17 or later](https://img.shields.io/badge/iOS-17%2B-fe7d37?logo=apple&logoColor=white)](https://lyfa.in/exlibris/)
+[![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white)](https://lyfa.in/exlibris/)
+[![Windows 10 or later](https://img.shields.io/badge/Windows-10%2B-0078d4?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGg3LjV2Ny41SDB6TTguNSAwSDE2djcuNUg4LjV6TTAgOC41aDcuNVYxNkgwek04LjUgOC41SDE2VjE2SDguNXoiLz48L3N2Zz4%3D)](https://lyfa.in/exlibris/)
+[![Languages](https://img.shields.io/github/languages/count/CHeagy/ex-libris?color=44cc11)](https://github.com/CHeagy/ex-libris)
+[![Last commit](https://img.shields.io/github/last-commit/CHeagy/ex-libris?color=8a2be2)](https://github.com/CHeagy/ex-libris/commits/main)
 
 An [Audiobookshelf](https://www.audiobookshelf.org) client for iPhone, Apple Watch, CarPlay, Mac and Windows.
 Not affiliated with the Audiobookshelf project.
