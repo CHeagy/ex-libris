@@ -158,6 +158,36 @@ public class SignInTests
     }
 
     [Fact]
+    public async Task A_sign_in_renewed_by_another_copy_is_picked_up_instead_of_signing_out()
+    {
+        // Two copies share the saved sign-in. The other copy renewed it, so the server now only accepts
+        // refresh-2/access-2, and our in-memory refresh-1 is turned down.
+        var server = new FakeServer(s => s.Url.AbsolutePath switch
+        {
+            "/login" => FakeServer.Json(FakeServer.LoginJson()),
+            "/auth/refresh" => s.Headers["x-refresh-token"] == "refresh-2"
+                ? FakeServer.Json(FakeServer.LoginJson("access-3", "refresh-3"))
+                : FakeServer.Status(HttpStatusCode.Unauthorized),
+            _ => s.Authorization == "Bearer access-2"
+                ? FakeServer.Json("""{"libraries":[{"id":"l1","name":"Books","mediaType":"book"}]}""")
+                : FakeServer.Status(HttpStatusCode.Unauthorized),
+        });
+        var t = new TestClient(server);
+        await t.Client.LoginAsync("https://abs.example.com", "claire", "secret");
+        var signedOut = false;
+        t.Client.SignedOut += () => signedOut = true;
+        t.Tokens.Set("accessToken", "access-2");
+        t.Tokens.Set("refreshToken", "refresh-2");
+
+        var libraries = await t.Client.LibrariesAsync();
+
+        Assert.Equal("Books", Assert.Single(libraries).Name);
+        Assert.False(signedOut);
+        Assert.True(t.Client.IsSignedIn);
+        Assert.Equal("refresh-2", t.Tokens.Get("refreshToken"));
+    }
+
+    [Fact]
     public async Task Signing_out_tells_the_server_and_forgets_the_tokens()
     {
         var server = new FakeServer(_ => FakeServer.Json(FakeServer.LoginJson()));
