@@ -1,5 +1,7 @@
 # Ex Libris
 
+![Ex Libris — An Audiobookshelf client. An open book framed by headphones.](Design/readme-banner.png)
+
 An [Audiobookshelf](https://www.audiobookshelf.org) client for iPhone, Apple Watch, CarPlay, Mac and Windows.
 Not affiliated with the Audiobookshelf project.
 
@@ -125,7 +127,7 @@ Environment variables:
 | `ExLibrisWatch` | Apple Watch app |
 | `ExLibrisWatchWidgets` | Watch complications |
 | `WatchShared` | Messages shared by iPhone and Watch |
-| `Design` | App icon sources |
+| `Design` | App icon sources, README banner |
 | `Windows` | Windows app |
 | `site` | Website |
 | `scripts` | Build, release and publishing scripts |
