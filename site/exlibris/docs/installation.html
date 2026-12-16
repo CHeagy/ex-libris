@@ -39,13 +39,12 @@
                 <tr><td><code>exlibris://</code> links</td><td>Registered for the current user. <a href="shortcut-links.html">Shortcut Links</a>.</td></tr>
             </tbody>
         </table>
-        <p>Windows SmartScreen can warn about the installer. <b>More info</b>, then <b>Run anyway</b>, continues.</p>
     </section>
 
     <section id="updates">
         <h2>Updates</h2>
-        <p><a href="settings.html#about">Settings › About › Updates</a>. Checks 5 seconds after start, then every 24 hours. <b>Install Version …</b> downloads the update, saves the listening position, closes Ex Libris, installs the update and reopens Ex Libris. An update is installed only if its signature and checksum match.</p>
-        <p>Running a newer installer over an existing copy also updates it, keeping settings, downloads and the sign-in.</p>
+        <p><a href="settings.html#about">Settings › About › Updates</a>. Checks 5 seconds after start, then every 24 hours. <b>Install Version …</b> downloads the update, saves the listening position, closes Ex Libris, installs the update and reopens Ex Libris.</p>
+        <p>A newer installer run over an existing copy updates it. Settings, downloads and the sign-in are kept.</p>
     </section>
 
     <section id="uninstall">
@@ -66,17 +65,17 @@
             <tbody>
                 <tr><td><code>settings.json</code></td><td>Settings</td></tr>
                 <tr><td><code>bookmarks.json</code></td><td>Bookmarks</td></tr>
-                <tr><td><code>local-progress.json</code></td><td>Listening positions on this PC, including ones not yet sent to the server</td></tr>
+                <tr><td><code>local-progress.json</code></td><td>Listening positions, including ones not yet sent to the server</td></tr>
                 <tr><td><code>ebook-positions.json</code></td><td>Reading positions</td></tr>
                 <tr><td><code>Downloads</code></td><td>Downloaded audio and covers</td></tr>
                 <tr><td><code>Ebooks</code></td><td>Downloaded ebooks</td></tr>
-                <tr><td><code>Cache</code></td><td>Saved server responses and covers, for faster start-up and offline use</td></tr>
-                <tr><td><code>Logs</code></td><td>Logs, for troubleshooting</td></tr>
+                <tr><td><code>Cache</code></td><td>Saved server responses and covers</td></tr>
+                <tr><td><code>Logs</code></td><td>Logs</td></tr>
                 <tr><td><code>Updates</code></td><td>Downloaded updates</td></tr>
-                <tr><td><code>WebView2</code></td><td>Data for the reader's embedded browser</td></tr>
+                <tr><td><code>WebView2</code></td><td>The reader's browser data</td></tr>
             </tbody>
         </table>
-        <p>The sign-in is in Windows Credential Manager › Web Credentials, under <code>ExLibris</code>: the server's sign-in tokens. The password isn't stored.</p>
+        <p>Sign-in: the server's sign-in tokens, in Windows Credential Manager › Web Credentials, under <code>ExLibris</code>.</p>
     </section>
 </main>
 <footer>
