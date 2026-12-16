@@ -1,5 +1,12 @@
 [
     {
+        "version": "1.3.1",
+        "date": "2026-12-15",
+        "changes": [
+            "Fixed being signed out unexpectedly when two copies of Ex Libris had been open at once."
+        ]
+    },
+    {
         "version": "1.3.0",
         "date": "2026-12-15",
         "changes": [
