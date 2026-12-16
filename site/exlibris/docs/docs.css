@@ -69,3 +69,13 @@ dd .default { color: var(--muted); }
 .note { color: var(--muted); }.three td:first-child { white-space: normal; width: 32%; }
 .three td:nth-child(2) { white-space: nowrap; }
 @media (max-width: 560px) { th, td { padding: 8px 9px; } .three td:nth-child(2) { white-space: normal; } }
+nav.platforms { display: flex; gap: 6px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+nav.platforms button {
+    font: inherit; font-weight: 600; color: var(--muted); background: none; cursor: pointer;
+    padding: 8px 16px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent;
+}
+nav.platforms button:hover { color: var(--ink); }
+nav.platforms button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+nav.platforms button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.tabbed section.platform > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tabbed section.platform + section.platform { margin-top: 0; }

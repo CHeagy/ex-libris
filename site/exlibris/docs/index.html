@@ -19,7 +19,9 @@
         </div>
     </header>
 
-    <section id="mac">
+    <nav class="platforms" role="tablist" aria-label="Platforms" hidden></nav>
+
+    <section class="platform" id="mac">
         <h2>Mac</h2>
         <ul class="docs">
             <li><a href="mac-installation.html">Installation and Data</a><span>Requirements, installing, updates, uninstalling and data files</span></li>
@@ -30,7 +32,7 @@
         </ul>
     </section>
 
-    <section id="windows">
+    <section class="platform" id="windows">
         <h2>Windows</h2>
         <ul class="docs">
             <li><a href="installation.html">Installation and Data</a><span>Requirements, installing, updates, uninstalling and data files</span></li>
@@ -45,5 +47,61 @@
 <footer>
     Requires an <a href="https://www.audiobookshelf.org">Audiobookshelf</a> server. Not affiliated with the Audiobookshelf project. <a href="../privacy.html">Privacy</a>
 </footer>
+<script>
+(() => {
+    const names = { mac: "Mac", windows: "Windows" };
+    const ua = navigator.userAgent;
+    const platform = navigator.userAgentData?.platform || navigator.platform || "";
+    const device = /Win/.test(platform) || /Windows/.test(ua) ? "windows" : "mac";
+    const main = document.querySelector("main");
+    const nav = document.querySelector("nav.platforms");
+    const panels = [...document.querySelectorAll("section.platform")];
+    if (device === "windows") panels.reverse();
+    const tabs = panels.map(panel => {
+        const tab = Object.assign(document.createElement("button"), { type: "button", id: "tab-" + panel.id, textContent: names[panel.id] });
+        tab.setAttribute("role", "tab");
+        tab.setAttribute("aria-controls", panel.id);
+        tab.dataset.key = panel.id;
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", tab.id);
+        return tab;
+    });
+    nav.append(...tabs);
+    nav.hidden = false;
+    main.classList.add("tabbed");
+
+    const select = key => {
+        for (const tab of tabs) {
+            const on = tab.dataset.key === key;
+            tab.setAttribute("aria-selected", on);
+            tab.tabIndex = on ? 0 : -1;
+        }
+        for (const panel of panels) panel.hidden = panel.id !== key;
+    };
+    const fromHash = () => {
+        const key = decodeURIComponent(location.hash.slice(1));
+        return panels.some(panel => panel.id === key) ? key : null;
+    };
+    select(fromHash() || device);
+    addEventListener("hashchange", () => { const key = fromHash(); if (key) select(key); });
+
+    nav.addEventListener("click", event => {
+        const tab = event.target.closest("button[role=tab]");
+        if (!tab) return;
+        select(tab.dataset.key);
+        history.replaceState(null, "", "#" + tab.dataset.key);
+    });
+    nav.addEventListener("keydown", event => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!step) return;
+        const index = tabs.indexOf(document.activeElement);
+        if (index < 0) return;
+        const next = tabs[(index + step + tabs.length) % tabs.length];
+        next.focus();
+        next.click();
+        event.preventDefault();
+    });
+})();
+</script>
 </body>
 </html>
