@@ -190,6 +190,18 @@ public sealed class AbsClient
             NoteRedirect(reply.FinalUrl);
             if (reply.Status == 401)
             {
+                // The server replaces the refresh token each time it's used. If another copy of Ex Libris sharing this
+                // saved sign-in renewed it first, ours is out of date but the saved one is current: use that.
+                if (_tokens.Get(RefreshTokenName) is { } saved && saved != token)
+                {
+                    lock (_lock)
+                    {
+                        _accessToken = _tokens.Get(AccessTokenName);
+                        _refreshToken = saved;
+                    }
+                    Log.Info("Another copy of Ex Libris renewed the sign-in first; using its tokens");
+                    return;
+                }
                 Log.Info("The server turned down the refresh token: signed out");
                 Store(null, null);
                 SignedOut?.Invoke();
