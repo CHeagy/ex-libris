@@ -1,5 +1,13 @@
 [
     {
+        "version": "1.2.0",
+        "date": "2026-12-15",
+        "changes": [
+            "Volume control: a speaker button on the player bar and in the mini player opens a mute button and a volume slider. Ex Libris' volume works on top of Windows' volume and is remembered.",
+            "Ctrl+Up and Ctrl+Down turn the volume up and down, and Narrator says the new level."
+        ]
+    },
+    {
         "version": "1.1.0",
         "date": "2026-12-15",
         "changes": [
