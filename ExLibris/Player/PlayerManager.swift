@@ -41,6 +41,8 @@ final class PlayerManager {
     private(set) var isLoading = false
     private(set) var currentTime: Double = 0
     private(set) var playbackRate: Float
+    private(set) var volume: Float
+    private(set) var isMuted: Bool
     private(set) var sleepTimer: SleepTimer?
     private(set) var artwork: PlatformImage?
     private(set) var currentSeries: [SeriesRef] = []
@@ -110,7 +112,10 @@ final class PlayerManager {
     private init() {
         let saved = UserDefaults.standard.float(forKey: "playbackRate")
         playbackRate = saved > 0 ? saved : 1.0
+        volume = (UserDefaults.standard.object(forKey: "volume") as? NSNumber)?.floatValue ?? 1
+        isMuted = UserDefaults.standard.bool(forKey: "volumeMuted")
         player.automaticallyWaitsToMinimizeStalling = true
+        applyVolume()
         observePlayer()
         observeAudioSession()
         configureRemoteCommands()
@@ -375,6 +380,36 @@ final class PlayerManager {
         UserDefaults.standard.set(rate, forKey: "playbackRate")
         if isPlaying { player.rate = rate }
         updateNowPlaying()
+    }
+
+    var volumeText: String { isMuted ? "Muted" : "\(Int((volume * 100).rounded()))%" }
+
+    func setVolume(_ level: Float) {
+        volume = (min(max(level, 0), 1) * 100).rounded() / 100
+        if isMuted && volume > 0 { isMuted = false }
+        saveVolume()
+    }
+
+    func changeVolume(by step: Float) {
+        if isMuted && step < 0 { return }
+        setVolume(volume + step)
+    }
+
+    func toggleMute() {
+        isMuted.toggle()
+        if !isMuted && volume == 0 { volume = 0.5 }
+        saveVolume()
+    }
+
+    private func saveVolume() {
+        UserDefaults.standard.set(volume, forKey: "volume")
+        UserDefaults.standard.set(isMuted, forKey: "volumeMuted")
+        applyVolume()
+    }
+
+    private func applyVolume() {
+        player.volume = volume
+        player.isMuted = isMuted
     }
 
     func cycleRate() {

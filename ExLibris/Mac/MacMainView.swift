@@ -199,7 +199,14 @@ struct MacPlayerBar: View {
                 .disabled(player.chapters.isEmpty && !BookmarkStore.canBookmarkCurrent)
                 .help("Chapters and Bookmarks")
 
+            VolumeButton()
+
             RoutePicker().frame(width: 24, height: 24).help("Output")
+
+            Button { MiniPlayerWindow.shared.open() } label: { Image(systemName: "pip.enter") }
+                .buttonStyle(.plain)
+                .help("Mini Player")
+                .accessibilityLabel("Mini Player")
         }
     }
 }
@@ -227,6 +234,20 @@ struct PlaybackCommands: Commands {
         CommandMenu("Controls") {
             PlaybackMenuItems().environment(PlayerManager.shared)
         }
+        CommandGroup(before: .windowList) {
+            MiniPlayerMenuItem().environment(PlayerManager.shared)
+            Divider()
+        }
+    }
+}
+
+private struct MiniPlayerMenuItem: View {
+    @Environment(PlayerManager.self) private var player
+
+    var body: some View {
+        Button("Mini Player") { MiniPlayerWindow.shared.toggle() }
+            .keyboardShortcut("m", modifiers: [.command, .option])
+            .disabled(player.current == nil)
     }
 }
 
@@ -256,6 +277,15 @@ private struct PlaybackMenuItems: View {
         }
         .disabled(idle)
         Menu("Sleep Timer") { SleepTimerItems() }
+            .disabled(idle)
+        Divider()
+        Button("Volume Up") { MacVolume.change(1) }
+            .keyboardShortcut(.upArrow, modifiers: .command)
+            .disabled(idle)
+        Button("Volume Down") { MacVolume.change(-1) }
+            .keyboardShortcut(.downArrow, modifiers: .command)
+            .disabled(idle)
+        Button(player.isMuted ? "Unmute" : "Mute") { player.toggleMute() }
             .disabled(idle)
         Divider()
         Button("Add Bookmark") { BookmarkStore.shared.addAtCurrentPosition() }

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ex Libris for Mac Installation and Data</title>
+<meta name="description" content="Installing, updating and uninstalling Ex Libris for Mac, and where it keeps its data.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta name="theme-color" content="#d9541a">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<main>
+    <header class="top">
+        <img src="../icon.png" alt="">
+        <div>
+            <h1>Installation and Data</h1>
+            <p><a href="./">Documentation</a> · <a href="../">Download Ex Libris</a></p>
+        </div>
+    </header>
+
+    <section>
+        <p>Ex Libris for Mac.</p>
+    </section>
+
+    <section id="requirements">
+        <h2>Requirements</h2>
+        <ul>
+            <li>macOS 14 Sonoma or later. Apple silicon or Intel.</li>
+            <li>An Audiobookshelf server.</li>
+        </ul>
+    </section>
+
+    <section id="install">
+        <h2>Install</h2>
+        <p>The zip file from the <a href="../">download page</a>. Unzip it and move <b>Ex Libris</b> to the Applications folder. Signed and notarized by Apple.</p>
+    </section>
+
+    <section id="updates">
+        <h2>Updates</h2>
+        <p><a href="mac-settings.html#updates">Settings › Updates</a>. Checks at launch, then every 24 hours. Also <b>Ex Libris › Check for Updates…</b>. An available update shows its changes, then downloads, installs and relaunches Ex Libris. Settings, downloads and the sign-in are kept.</p>
+        <p>Older versions: <a href="../versions.html">Version history</a>.</p>
+    </section>
+
+    <section id="uninstall">
+        <h2>Uninstall</h2>
+        <p>Quit Ex Libris and move it from the Applications folder to the Trash. Settings, downloads and the sign-in stay until removed by hand (below).</p>
+    </section>
+
+    <section id="data">
+        <h2>Data</h2>
+        <p>Ex Libris runs in the macOS app sandbox. Its files are in <code>~/Library/Containers/in.lyfa.exlibris/Data/Library</code>:</p>
+        <table>
+            <thead><tr><th scope="col">Path</th><th scope="col">Contents</th></tr></thead>
+            <tbody>
+                <tr><td><code>Preferences/in.lyfa.exlibris.plist</code></td><td>Settings</td></tr>
+                <tr><td><code>Application Support/bookmarks.json</code></td><td>Bookmarks</td></tr>
+                <tr><td><code>Application Support/local-progress.json</code></td><td>Listening positions, including ones not yet sent to the server</td></tr>
+                <tr><td><code>Application Support/ebooks.json</code></td><td>Downloaded ebooks list</td></tr>
+                <tr><td><code>Application Support/ebook-positions.json</code></td><td>Reading positions</td></tr>
+                <tr><td><code>Application Support/Downloads</code></td><td>Downloaded audio and covers</td></tr>
+                <tr><td><code>Application Support/Ebooks</code></td><td>Downloaded ebooks</td></tr>
+                <tr><td><code>Caches</code></td><td>Saved server responses, covers and ebook page locations</td></tr>
+            </tbody>
+        </table>
+        <p>Sign-in: the server's sign-in tokens, in the login keychain under <code>in.lyfa.exlibris</code>.</p>
+        <p>To remove everything: delete the <code>~/Library/Containers/in.lyfa.exlibris</code> folder, and the <code>in.lyfa.exlibris</code> items in Keychain Access.</p>
+    </section>
+</main>
+<footer>
+    Requires an <a href="https://www.audiobookshelf.org">Audiobookshelf</a> server. Not affiliated with the Audiobookshelf project. <a href="../privacy.html">Privacy</a>
+</footer>
+</body>
+</html>

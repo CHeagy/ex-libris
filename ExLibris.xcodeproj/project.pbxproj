@@ -60,6 +60,7 @@
 		6E4A3813341D00329F3402F4 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7F81AF7B89E0319F450C245 /* Components.swift */; };
 		6EAA355085F628D2419A3854 /* MacMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 258C010F06ADB4B26CEA1E0B /* MacMainView.swift */; };
 		6FA7959B64DD5F6635A5AAFC /* epubjs-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 64AC914586199D592A058452 /* epubjs-LICENSE.txt */; };
+		71AE952406C1F57C44E5B702 /* MacVolume.swift in Sources */ = {isa = PBXBuildFile; fileRef = E17F01A9287FC397B83F98AD /* MacVolume.swift */; };
 		71F8E405240FE2C691ECE6D6 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D551AA700BC2D07BE72B344 /* StatsView.swift */; };
 		783CC604F74BB8C6B1369EA2 /* LiveUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC5EF69272D72CD24D205C8A /* LiveUpdates.swift */; };
 		784BB31CBB0B7CCAC314C104 /* EbookReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6792634A8BF9BB74B4679E7F /* EbookReaderView.swift */; };
@@ -79,6 +80,7 @@
 		93F21CB51287F78F75207593 /* MacAccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 031ACA7CAFDAE1F584A809F1 /* MacAccountViews.swift */; };
 		95F398617F225189DF4ABBCE /* jszip.min.js in Resources */ = {isa = PBXBuildFile; fileRef = EFC1A429035E2CB1DDF3A91E /* jszip.min.js */; };
 		967186DDBA55A42303640855 /* reader.html in Resources */ = {isa = PBXBuildFile; fileRef = D48BAF37086AE02C65294C93 /* reader.html */; };
+		96BC106D720EBED6AFFC0C21 /* MacMiniPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 517DFBFCFC5F8DA00B1A82BD /* MacMiniPlayer.swift */; };
 		9711D708D5E4023E71F75977 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEC7E0426350C634DEB083A4 /* AppDelegate.swift */; };
 		985C651657E4BC2CF5793674 /* ListeningLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3ECB7D52A82936D42F98BB7 /* ListeningLiveActivity.swift */; };
 		9EC8BC096B255498AA08EE39 /* NowPlayingShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5210496222A6E3AB567E35DD /* NowPlayingShared.swift */; };
@@ -95,6 +97,7 @@
 		B1A908EF703DC8F7EF68A813 /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410CF2169818B51F2CCA8BF8 /* Router.swift */; };
 		B54072280DFEC98CF1B86193 /* NowPlayingComplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9056A33A50DC5246E0727062 /* NowPlayingComplication.swift */; };
 		B8BCB281C59BF1BC6A16CEAA /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C46DF69FA800B860E67BD2F /* LibraryView.swift */; };
+		B92D2CA9E09A413B7A15E3C5 /* MacVolume.swift in Sources */ = {isa = PBXBuildFile; fileRef = E17F01A9287FC397B83F98AD /* MacVolume.swift */; };
 		BA18D959FF1EF438BF524C23 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4206658625C763431FA14CC4 /* Assets.xcassets */; };
 		BA4359D5EF32FA6E6AB5AB9A /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7F81AF7B89E0319F450C245 /* Components.swift */; };
 		BB6AD4A8FED45E36C0EFCA71 /* SeriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B52A4DBD4AA6D8B8CCC7C1F /* SeriesView.swift */; };
@@ -129,6 +132,7 @@
 		E462368F6A2DE6624CC04085 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8C64F4B586A187FAC2560FB /* Keychain.swift */; };
 		E4A69A092165776474B288F8 /* AuthorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB161F598F85A2F914BAC176 /* AuthorView.swift */; };
 		E89BD09939BB746445773046 /* BrowseAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9BA430C92149FAC6C481C1 /* BrowseAPI.swift */; };
+		E9D8CD17F8BDC77229302C46 /* MacMiniPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 517DFBFCFC5F8DA00B1A82BD /* MacMiniPlayer.swift */; };
 		EA9B6CF33759615F5FE85138 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B711B73E6AC11B33881E7D60 /* Assets.xcassets */; };
 		EAB7F0624A43837357ED51C6 /* reader.html in Resources */ = {isa = PBXBuildFile; fileRef = D48BAF37086AE02C65294C93 /* reader.html */; };
 		EB95239D7D9A101888CE3E4D /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FE809C96E853CC6919CF92D /* HomeView.swift */; };
@@ -225,6 +229,7 @@
 		4206658625C763431FA14CC4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		425F04679BEF4D7728E68692 /* ExLibrisWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ExLibrisWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4A33DD5C5F02CDD23207DE50 /* Bookmarks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bookmarks.swift; sourceTree = "<group>"; };
+		517DFBFCFC5F8DA00B1A82BD /* MacMiniPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMiniPlayer.swift; sourceTree = "<group>"; };
 		5210496222A6E3AB567E35DD /* NowPlayingShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingShared.swift; sourceTree = "<group>"; };
 		58E506AACCD948347705E3D1 /* BrowseViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowseViews.swift; sourceTree = "<group>"; };
 		5DF628249A19794C47441275 /* DownloadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadManager.swift; sourceTree = "<group>"; };
@@ -272,6 +277,7 @@
 		D48BAF37086AE02C65294C93 /* reader.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = reader.html; sourceTree = "<group>"; };
 		DAC2E448D37285DBD28F2A74 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		DF4A178F02049F1936A2891E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E17F01A9287FC397B83F98AD /* MacVolume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacVolume.swift; sourceTree = "<group>"; };
 		E9A12868C12D91DE1623E389 /* Platform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform.swift; sourceTree = "<group>"; };
 		E9C5D301F8E2A0918A993E8E /* Appearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Appearance.swift; sourceTree = "<group>"; };
 		EDB0EBE69308CF09DFEC89E3 /* ImageCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCache.swift; sourceTree = "<group>"; };
@@ -468,7 +474,9 @@
 				031ACA7CAFDAE1F584A809F1 /* MacAccountViews.swift */,
 				72EFFF664DD9A026A50C78D0 /* MacApp.swift */,
 				258C010F06ADB4B26CEA1E0B /* MacMainView.swift */,
+				517DFBFCFC5F8DA00B1A82BD /* MacMiniPlayer.swift */,
 				098768BECE5B0DA6B100891E /* MacUpdater.swift */,
+				E17F01A9287FC397B83F98AD /* MacVolume.swift */,
 			);
 			path = Mac;
 			sourceTree = "<group>";
@@ -912,7 +920,9 @@
 				1B19DC7114EC3DE638E8B266 /* MacAccountViews.swift in Sources */,
 				D325F96A29DDBDFA95FEE098 /* MacApp.swift in Sources */,
 				3D5C3936831050DF99EB69C3 /* MacMainView.swift in Sources */,
+				96BC106D720EBED6AFFC0C21 /* MacMiniPlayer.swift in Sources */,
 				7DB17FC5129A5DF58B6373A9 /* MacUpdater.swift in Sources */,
+				B92D2CA9E09A413B7A15E3C5 /* MacVolume.swift in Sources */,
 				12595EFDED89618B2A42DEF6 /* Models.swift in Sources */,
 				D0524C9EDE5D7FDD52B0A812 /* NetworkMonitor.swift in Sources */,
 				35564AA672240577D8967F60 /* NowPlayingShared.swift in Sources */,
@@ -971,7 +981,9 @@
 				93F21CB51287F78F75207593 /* MacAccountViews.swift in Sources */,
 				7D77B32D2B1F3D1585BB9131 /* MacApp.swift in Sources */,
 				6EAA355085F628D2419A3854 /* MacMainView.swift in Sources */,
+				E9D8CD17F8BDC77229302C46 /* MacMiniPlayer.swift in Sources */,
 				0563DAB48EB7B3DBB54E5368 /* MacUpdater.swift in Sources */,
+				71AE952406C1F57C44E5B702 /* MacVolume.swift in Sources */,
 				1D10B46193125EFC01A66CF1 /* Models.swift in Sources */,
 				4018F5697D51B02D9C6E824F /* NetworkMonitor.swift in Sources */,
 				C59886717F2D3DC0C00F4385 /* NowPlayingView.swift in Sources */,
