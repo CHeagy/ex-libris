@@ -1,11 +1,15 @@
-![Ex Libris — An Audiobookshelf client. An open book framed by headphones.](Design/readme-banner.png)
+<p align="center">
+  <img src="Design/readme-banner.png" alt="Ex Libris — An Audiobookshelf client. An open book framed by headphones.">
+</p>
 
-[![License: MIT](https://img.shields.io/github/license/CHeagy/ex-libris?color=dfb317)](LICENSE)
-[![iOS 17 or later](https://img.shields.io/badge/iOS-17%2B-fe7d37?logo=apple&logoColor=white)](https://lyfa.in/exlibris/)
-[![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white)](https://lyfa.in/exlibris/)
-[![Windows 10 or later](https://img.shields.io/badge/Windows-10%2B-0078d4?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGg3LjV2Ny41SDB6TTguNSAwSDE2djcuNUg4LjV6TTAgOC41aDcuNVYxNkgwek04LjUgOC41SDE2VjE2SDguNXoiLz48L3N2Zz4%3D)](https://lyfa.in/exlibris/)
-[![Languages](https://img.shields.io/github/languages/count/CHeagy/ex-libris?color=44cc11)](https://github.com/CHeagy/ex-libris)
-[![Last commit](https://img.shields.io/github/last-commit/CHeagy/ex-libris?color=8a2be2)](https://github.com/CHeagy/ex-libris/commits/main)
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/CHeagy/ex-libris?color=dfb317" alt="License: MIT"></a>
+  <a href="https://lyfa.in/exlibris/"><img src="https://img.shields.io/badge/iOS-17%2B-fe7d37?logo=apple&amp;logoColor=white" alt="iOS 17 or later"></a>
+  <a href="https://lyfa.in/exlibris/"><img src="https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&amp;logoColor=white" alt="macOS 14 or later"></a>
+  <a href="https://lyfa.in/exlibris/"><img src="https://img.shields.io/badge/Windows-10%2B-0078d4?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGg3LjV2Ny41SDB6TTguNSAwSDE2djcuNUg4LjV6TTAgOC41aDcuNVYxNkgwek04LjUgOC41SDE2VjE2SDguNXoiLz48L3N2Zz4%3D" alt="Windows 10 or later"></a>
+  <a href="https://github.com/CHeagy/ex-libris"><img src="https://img.shields.io/github/languages/count/CHeagy/ex-libris?color=44cc11" alt="Languages"></a>
+  <a href="https://github.com/CHeagy/ex-libris/commits/main"><img src="https://img.shields.io/github/last-commit/CHeagy/ex-libris?color=8a2be2" alt="Last commit"></a>
+</p>
 
 An [Audiobookshelf](https://www.audiobookshelf.org) client for iPhone, Apple Watch, CarPlay, Mac and Windows.
 Not affiliated with the Audiobookshelf project.
@@ -16,7 +20,7 @@ Not affiliated with the Audiobookshelf project.
 
 | Platform | Language and framework | Source |
 |---|---|---|
-| iPhone, Apple Watch, CarPlay, Mac | Swift, SwiftUI | `ExLibris/`, `ExLibrisMac/`, `ExLibrisWatch/`, `Shared/` |
+| iPhone, Mac | Swift, SwiftUI | `ExLibris/`, `ExLibrisMac/`, `ExLibrisWatch/`, `Shared/` |
 | Windows | C#, WinUI 3, .NET 10 | `Windows/` ([Windows/README.md](Windows/README.md)) |
 
 ## Features
