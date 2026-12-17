@@ -64,6 +64,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         MacWindows.trackActivation()
         MacNotifications.shared.start()
         MenuBarState.shared.start()
+        ProcessInfo.processInfo.disableAutomaticTermination("Menu bar item")
         AppIconChoice.updateDockIcon()
         themeObserver = DistributedNotificationCenter.default().addObserver(
             forName: Notification.Name("AppleInterfaceThemeChangedNotification"), object: nil, queue: .main
@@ -79,6 +80,8 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         for url in urls { LinkHandler.handle(url) }
         if quiet { MacWindows.closeMainAtLaunch() }
     }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !flag { MacWindows.bringMainForward() }
