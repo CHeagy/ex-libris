@@ -1,5 +1,14 @@
 [
     {
+        "version": "1.6",
+        "build": 214,
+        "date": "2026-12-17",
+        "changes": [
+            "A menu bar item while Ex Libris runs with no window open: play or pause, skip back or forward, the mini player, and opening or quitting Ex Libris. Closing the last window leaves Ex Libris playing, out of the Dock. Settings › Keep Running in the Menu Bar turns this off.",
+            "An exlibris:// link that starts Ex Libris for a playback command no longer leaves its window open."
+        ]
+    },
+    {
         "version": "1.5",
         "build": 205,
         "date": "2026-12-16",
