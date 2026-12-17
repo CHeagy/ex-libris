@@ -69,6 +69,10 @@ echo "Built $app"
 
 if [ $open_app -eq 1 ]; then
     osascript -e 'tell application id "in.lyfa.exlibris" to quit' 2>/dev/null || true
-    sleep 2
+    for _ in $(seq 1 20); do
+        pgrep -f "Ex Libris.app/Contents/MacOS/Ex Libris" >/dev/null || break
+        sleep 0.5
+    done
+    pgrep -f "Ex Libris.app/Contents/MacOS/Ex Libris" >/dev/null && stop "the running copy didn't quit; quit it and try again"
     open "$app"
 fi
