@@ -1,0 +1,66 @@
+#if os(macOS)
+import AppKit
+import Observation
+import SwiftUI
+
+/// Shows the menu bar item while Ex Libris runs with no window open, so it can still be controlled
+/// after its last window closes, or when it was started by an exlibris:// link.
+@MainActor
+@Observable
+final class MenuBarState {
+    static let shared = MenuBarState()
+
+    private(set) var isShown = false
+    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+
+    var binding: Binding<Bool> {
+        Binding(get: { self.isShown }, set: { _ in })
+    }
+
+    func start() {
+        let names: [Notification.Name] = [
+            NSWindow.didBecomeKeyNotification, NSWindow.willCloseNotification,
+            NSWindow.didMiniaturizeNotification, NSWindow.didDeminiaturizeNotification,
+            NSWindow.didChangeOcclusionStateNotification,
+        ]
+        observers = names.map { name in
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+                // A closing window is still listed until this notification returns.
+                DispatchQueue.main.async { MainActor.assumeIsolated { MenuBarState.shared.update() } }
+            }
+        }
+        update()
+    }
+
+    func update() {
+        let open = NSApp.windows.contains { window in
+            window.styleMask.contains(.titled) && (window.isVisible || window.isMiniaturized)
+        }
+        if isShown == open { isShown = !open }
+    }
+}
+
+struct MenuBarMenu: View {
+    @Environment(PlayerManager.self) private var player
+
+    var body: some View {
+        if player.current != nil {
+            Text(player.title)
+            Divider()
+            Button(player.isPlaying ? "Pause" : "Play") { player.togglePlayPause() }
+        } else {
+            Button("Resume Listening") { LinkHandler.perform(.resume) }
+        }
+        Button("Back \(Int(PlayerManager.skipBackwardInterval)) Seconds") { player.skipBackward() }
+            .disabled(player.current == nil)
+        Button("Forward \(Int(PlayerManager.skipForwardInterval)) Seconds") { player.skipForward() }
+            .disabled(player.current == nil)
+        Divider()
+        Button("Mini Player") { MiniPlayerWindow.shared.open() }
+            .disabled(player.current == nil)
+        Button("Open Ex Libris") { MacWindows.showMain() }
+        Divider()
+        Button("Quit Ex Libris") { NSApp.terminate(nil) }
+    }
+}
+#endif

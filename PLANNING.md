@@ -20,18 +20,6 @@ one library.
 Features the Windows app has and the Mac app doesn't. The Windows docs pages (site/exlibris/docs/) describe each one
 as Windows does it; match them unless a note says otherwise, and add each to the Mac docs pages when it ships.
 
-### Menu bar item
-
-Windows: the notification area icon (docs/desktop-integration.html#notification-area).
-
-- A menu bar icon with the loaded book's title (not selectable), Play/Pause (Resume Listening when nothing is
-  loaded), Back, Forward, Mini Player, Open Ex Libris and Quit Ex Libris.
-- Shown while Ex Libris runs with no window open: after closing the main window while a book plays, and when it
-  was started at login or by an exlibris:// link. Closing the main window otherwise leaves the app running as Mac
-  apps do; no setting to quit on close.
-
-Mac notes: `MenuBarExtra` (macOS 13+) with `isInserted` bound to the "no window open" state.
-
 ### Dock menu
 
 Windows: the taskbar jump list.

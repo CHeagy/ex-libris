@@ -218,6 +218,18 @@ enum MacWindows {
         NSApp.activate()
     }
 
+    static func closeMainAtLaunch() {
+        Task {
+            for _ in 0..<20 {
+                if let main = mainWindow {
+                    main.close()
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+        }
+    }
+
     static func trackActivation() {
         observer = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main

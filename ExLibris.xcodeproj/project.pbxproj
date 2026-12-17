@@ -25,6 +25,7 @@
 		16F3B281A178A0DFDDD8FCBD /* ExLibrisWatch.app in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 425F04679BEF4D7728E68692 /* ExLibrisWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1AEFBE0B1A320BCC6CC30657 /* epub.min.js in Resources */ = {isa = PBXBuildFile; fileRef = D050223BB8FC3813C3499561 /* epub.min.js */; };
 		1B19DC7114EC3DE638E8B266 /* MacAccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 031ACA7CAFDAE1F584A809F1 /* MacAccountViews.swift */; };
+		1B67C49F3D187E5059611D1C /* MacMenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2F4912D47CBD768F73E2ABF /* MacMenuBar.swift */; };
 		1D10B46193125EFC01A66CF1 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07C72F50BC70B75A8D47265A /* Models.swift */; };
 		1E7B8424E4DFD861AF0A5B68 /* LiveUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC5EF69272D72CD24D205C8A /* LiveUpdates.swift */; };
 		20C6C59FDE3BF622D247C2CF /* SeriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B52A4DBD4AA6D8B8CCC7C1F /* SeriesView.swift */; };
@@ -54,6 +55,7 @@
 		5080289D8A3DEB9236612034 /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410CF2169818B51F2CCA8BF8 /* Router.swift */; };
 		5204B06D1E0172940F1E8FDF /* EbookReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6792634A8BF9BB74B4679E7F /* EbookReaderView.swift */; };
 		53E5590365DE026AC0F1EDAE /* Playlists.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E329FB8157BF653BAB5BE8B /* Playlists.swift */; };
+		5B749E87AC3C9B7CF7DC7D81 /* MacMenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2F4912D47CBD768F73E2ABF /* MacMenuBar.swift */; };
 		5C9564A960FC50F12B4B1050 /* Bookmarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A33DD5C5F02CDD23207DE50 /* Bookmarks.swift */; };
 		5CAD4B4B3EB8661F8873DF9E /* ImageCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB0EBE69308CF09DFEC89E3 /* ImageCache.swift */; };
 		5DC158FB8784F9A006EA004A /* EbookStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 904EBCE54D7F9C94CA237BDF /* EbookStore.swift */; };
@@ -274,6 +276,7 @@
 		BB4D3FB29E2F7B251FB67011 /* WidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
 		BC5EF69272D72CD24D205C8A /* LiveUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveUpdates.swift; sourceTree = "<group>"; };
 		BCE584C8969E6FBD940F4996 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
+		C2F4912D47CBD768F73E2ABF /* MacMenuBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMenuBar.swift; sourceTree = "<group>"; };
 		CB161F598F85A2F914BAC176 /* AuthorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorView.swift; sourceTree = "<group>"; };
 		CCA463D302204016A64CD0EF /* LocalProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalProgressStore.swift; sourceTree = "<group>"; };
 		CDFB8B3B02E1A7E96F5B6908 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
@@ -481,6 +484,7 @@
 				72EFFF664DD9A026A50C78D0 /* MacApp.swift */,
 				3445FDF5CB5F72B619203CF2 /* MacLinks.swift */,
 				258C010F06ADB4B26CEA1E0B /* MacMainView.swift */,
+				C2F4912D47CBD768F73E2ABF /* MacMenuBar.swift */,
 				517DFBFCFC5F8DA00B1A82BD /* MacMiniPlayer.swift */,
 				FE4A26719219AFCAC0CC4A99 /* MacNotifications.swift */,
 				098768BECE5B0DA6B100891E /* MacUpdater.swift */,
@@ -929,6 +933,7 @@
 				D325F96A29DDBDFA95FEE098 /* MacApp.swift in Sources */,
 				414E193BF31A168297EA55C7 /* MacLinks.swift in Sources */,
 				3D5C3936831050DF99EB69C3 /* MacMainView.swift in Sources */,
+				5B749E87AC3C9B7CF7DC7D81 /* MacMenuBar.swift in Sources */,
 				96BC106D720EBED6AFFC0C21 /* MacMiniPlayer.swift in Sources */,
 				855CA1B23930887805F812B5 /* MacNotifications.swift in Sources */,
 				7DB17FC5129A5DF58B6373A9 /* MacUpdater.swift in Sources */,
@@ -992,6 +997,7 @@
 				7D77B32D2B1F3D1585BB9131 /* MacApp.swift in Sources */,
 				861DBC9D6BF6DBC79F236391 /* MacLinks.swift in Sources */,
 				6EAA355085F628D2419A3854 /* MacMainView.swift in Sources */,
+				1B67C49F3D187E5059611D1C /* MacMenuBar.swift in Sources */,
 				E9D8CD17F8BDC77229302C46 /* MacMiniPlayer.swift in Sources */,
 				22BE7FE196DAC9830CA8E805 /* MacNotifications.swift in Sources */,
 				0563DAB48EB7B3DBB54E5368 /* MacUpdater.swift in Sources */,
@@ -1181,7 +1187,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.5;
+				MARKETING_VERSION = 1.6;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1347,7 +1353,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.5;
+				MARKETING_VERSION = 1.6;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

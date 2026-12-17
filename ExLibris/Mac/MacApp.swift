@@ -5,6 +5,7 @@ import SwiftUI
 @main
 struct ExLibrisMacApp: App {
     @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var appDelegate
+    @State private var menuBar = MenuBarState.shared
 
     var body: some Scene {
         Window("Ex Libris", id: "main") {
@@ -41,20 +42,28 @@ struct ExLibrisMacApp: App {
                 .appEnvironment()
                 .frame(width: 520, height: 640)
         }
+
+        MenuBarExtra("Ex Libris", systemImage: "books.vertical", isInserted: menuBar.binding) {
+            MenuBarMenu()
+                .appEnvironment()
+        }
     }
 }
 
 final class MacAppDelegate: NSObject, NSApplicationDelegate {
     private var keyMonitor: Any?
     private var themeObserver: NSObjectProtocol?
+    private var launchedForLink = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        launchedForLink = notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool == false
         _ = DownloadManager.shared
         _ = NetworkMonitor.shared
         _ = MacUpdater.shared
         installSpaceBarShortcut()
         MacWindows.trackActivation()
         MacNotifications.shared.start()
+        MenuBarState.shared.start()
         AppIconChoice.updateDockIcon()
         themeObserver = DistributedNotificationCenter.default().addObserver(
             forName: Notification.Name("AppleInterfaceThemeChangedNotification"), object: nil, queue: .main
@@ -64,7 +73,16 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
+        let quiet = launchedForLink && AppModel.shared.isSignedIn
+            && urls.allSatisfy { LinkAction.parse($0).map { !$0.showsWindow } ?? false }
+        launchedForLink = false
         for url in urls { LinkHandler.handle(url) }
+        if quiet { MacWindows.closeMainAtLaunch() }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { MacWindows.bringMainForward() }
+        return false
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
