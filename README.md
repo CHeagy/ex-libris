@@ -64,7 +64,7 @@ Not affiliated with the Audiobookshelf project.
 |---|---|
 | Signing team | `45A9XWT5JD` |
 | Bundle ID | `in.lyfa.exlibris` (both apps) |
-| Version | `MARKETING_VERSION` in `project.yml` |
+| Version | `MARKETING_VERSION` in `project.yml`; raised for each release: minor for new features (1.5 → 1.6), patch for fixes only (1.6 → 1.6.1) |
 | Build number | git commit count |
 | App icons | `Design/AppIcons/`, generated with `swift scripts/make-icons.swift` |
 

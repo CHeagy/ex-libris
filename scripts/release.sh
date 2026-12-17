@@ -1,7 +1,9 @@
 #!/bin/bash
 # Usage: scripts/release.sh [--ios] [--mac] [--dry-run]
 #
-# Each release needs an entry for its version and build in site/exlibris/changelog/<ios|mac>.json.
+# Each release needs an entry for its version and build in site/exlibris/changelog/<ios|mac>.json,
+# and a version higher than the platform's last release: MARKETING_VERSION in project.yml, raised
+# in the minor number for new features (1.5 to 1.6) and the patch number for fixes (1.6 to 1.6.1).
 #
 # Environment:
 #   ASC_KEY_ID, ASC_ISSUER_ID   App Store Connect API key (required)
@@ -21,7 +23,7 @@ for arg in "$@"; do
         --ios) ios=1 ;;
         --mac) mac=1 ;;
         --dry-run) upload=0 ;;
-        -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "Unknown option: $arg (try --help)" >&2; exit 1 ;;
     esac
 done
@@ -83,6 +85,33 @@ for platform in ios mac; do
     if [ "$platform" = mac ] && [ $mac -eq 0 ]; then continue; fi
     changes_html "$platform" > /dev/null || [ $upload -eq 0 ] \
         || stop "add an entry with \"version\": \"$version\", \"build\": $build to site/exlibris/changelog/$platform.json and commit it"
+done
+
+previous_version() {
+    python3 - "$1" "$build" <<'EOF'
+import json, sys
+platform, build = sys.argv[1], int(sys.argv[2])
+for entry in json.load(open(f"site/exlibris/changelog/{platform}.json")):
+    if entry.get("build") != build:
+        print(entry.get("version", ""))
+        break
+EOF
+}
+newer() {
+    python3 - "$1" "$2" <<'EOF'
+import sys
+parse = lambda v: tuple(int(p) for p in v.split("."))
+sys.exit(0 if parse(sys.argv[1]) > parse(sys.argv[2]) else 1)
+EOF
+}
+for platform in ios mac; do
+    if [ "$platform" = ios ] && [ $ios -eq 0 ]; then continue; fi
+    if [ "$platform" = mac ] && [ $mac -eq 0 ]; then continue; fi
+    last=$(previous_version "$platform")
+    if [ -n "$last" ] && ! newer "$version" "$last"; then
+        IFS=. read -r major minor patch <<< "$last"
+        stop "$platform $last is already released; raise MARKETING_VERSION in project.yml (new features: $major.$((minor + 1)), fixes only: $major.$minor.$((${patch:-0} + 1)))"
+    fi
 done
 
 feed="https://lyfa.in/updates/exlibris/mac"
