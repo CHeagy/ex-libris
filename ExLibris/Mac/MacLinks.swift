@@ -209,6 +209,7 @@ enum MacWindows {
     }
 
     static func bringMainForward() {
+        MenuBarState.showInDock()
         if let main = mainWindow {
             if main.isMiniaturized { main.deminiaturize(nil) }
             main.makeKeyAndOrderFront(nil)

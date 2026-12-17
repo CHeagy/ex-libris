@@ -37,6 +37,13 @@ final class MenuBarState {
             window.styleMask.contains(.titled) && (window.isVisible || window.isMiniaturized)
         }
         if isShown == open { isShown = !open }
+        if open { Self.showInDock() } else if NSApp.activationPolicy() != .accessory { NSApp.setActivationPolicy(.accessory) }
+    }
+
+    static func showInDock() {
+        guard NSApp.activationPolicy() != .regular else { return }
+        NSApp.setActivationPolicy(.regular)
+        AppIconChoice.updateDockIcon()
     }
 }
 

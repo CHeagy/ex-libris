@@ -17,6 +17,7 @@ final class MiniPlayerWindow: NSObject, NSWindowDelegate {
 
     func open() {
         guard PlayerManager.shared.current != nil else { return }
+        MenuBarState.showInDock()
         let panel = panel ?? makePanel()
         self.panel = panel
         let main = MacWindows.mainWindow
