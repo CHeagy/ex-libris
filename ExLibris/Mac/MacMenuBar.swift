@@ -9,6 +9,9 @@ import SwiftUI
 @Observable
 final class MenuBarState {
     static let shared = MenuBarState()
+    static let enabledKey = "menuBarWhenClosed"
+
+    static var isEnabled: Bool { UserDefaults.standard.bool(forKey: enabledKey) }
 
     private(set) var isShown = false
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
@@ -18,6 +21,7 @@ final class MenuBarState {
     }
 
     func start() {
+        UserDefaults.standard.register(defaults: [Self.enabledKey: true])
         let names: [Notification.Name] = [
             NSWindow.didBecomeKeyNotification, NSWindow.willCloseNotification,
             NSWindow.didMiniaturizeNotification, NSWindow.didDeminiaturizeNotification,
@@ -33,7 +37,7 @@ final class MenuBarState {
     }
 
     func update() {
-        let open = NSApp.windows.contains { window in
+        let open = !Self.isEnabled || NSApp.windows.contains { window in
             window.styleMask.contains(.titled) && (window.isVisible || window.isMiniaturized)
         }
         if isShown == open { isShown = !open }
@@ -44,6 +48,21 @@ final class MenuBarState {
         guard NSApp.activationPolicy() != .regular else { return }
         NSApp.setActivationPolicy(.regular)
         AppIconChoice.updateDockIcon()
+    }
+}
+
+struct MenuBarSettingsSection: View {
+    @AppStorage(MenuBarState.enabledKey) private var enabled = true
+
+    var body: some View {
+        Section {
+            Toggle("Keep Running in the Menu Bar", isOn: $enabled)
+                .onChange(of: enabled) { MenuBarState.shared.update() }
+        } header: {
+            Text("Menu Bar")
+        } footer: {
+            Text("When the last window closes, Ex Libris keeps playing from the menu bar, out of the Dock. Off: it stays in the Dock.")
+        }
     }
 }
 

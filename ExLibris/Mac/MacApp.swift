@@ -74,7 +74,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        let quiet = launchedForLink && AppModel.shared.isSignedIn
+        let quiet = launchedForLink && MenuBarState.isEnabled && AppModel.shared.isSignedIn
             && urls.allSatisfy { LinkAction.parse($0).map { !$0.showsWindow } ?? false }
         launchedForLink = false
         for url in urls { LinkHandler.handle(url) }
