@@ -60,8 +60,6 @@ struct MenuBarSettingsSection: View {
                 .onChange(of: enabled) { MenuBarState.shared.update() }
         } header: {
             Text("Menu Bar")
-        } footer: {
-            Text("When the last window closes, Ex Libris keeps playing from the menu bar, out of the Dock. Off: it stays in the Dock.")
         }
     }
 }
