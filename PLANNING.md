@@ -15,6 +15,25 @@ one library.
 - iPhone and Mac: `.navigationTitle(model.selectedLibrary?.name ?? "Home")` in `ExLibris/Views/HomeView.swift`
   (one view for both).
 
+### Pause when another device plays
+
+Audiobookshelf has no command to pause other devices. Each app pauses itself when it learns that another device on
+the same account has started playing.
+
+- Signal: `user_item_progress_updated` over live updates, whose `sessionId` names the sending playback session.
+  While playing, an update with a `sessionId` that is present and differs from this app's own session pauses
+  playback and syncs the position. Updates without a `sessionId` (progress edits, marking finished) are ignored.
+- Any book, not only the same one: one device plays at a time.
+- Sync once as soon as playback starts, instead of after the first 15-second interval, so the other devices pause
+  within a second or two.
+- Setting: Pause When Another Device Plays, on by default.
+- Limits: a device playing offline sends no updates; the others pause once it reconnects and syncs. Other accounts
+  never pause each other.
+- Windows: `Handle` in `Windows/ExLibris.App/Services/LiveUpdates.cs` (compares `sessionId` with
+  `Player.ServerSessionId`); first sync in `Windows/ExLibris.App/Services/Player.cs` (`_lastSync` set on load).
+- iPhone and Mac: `user_item_progress_updated` in `ExLibris/App/LiveUpdates.swift`; first sync in
+  `ExLibris/Player/PlayerManager.swift` (`lastSync` set on load).
+
 ## Mac: match the Windows app
 
 Features the Windows app has and the Mac app doesn't. The Windows docs pages (site/exlibris/docs/) describe each one
