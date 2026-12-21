@@ -21,7 +21,7 @@
     </Page.Resources>
 
     <Grid>
-        <ScrollViewer>
+        <ScrollViewer x:Name="PageScroller">
             <StackPanel Padding="36,28,36,36" Spacing="28" MaxWidth="1100" HorizontalAlignment="Left">
 
                 <Grid ColumnSpacing="32">
@@ -219,34 +219,40 @@
                     </ItemsRepeater>
                 </StackPanel>
 
-                <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.ChaptersHeading), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
-                    <TextBlock Text="{x:Bind ViewModel.ChaptersHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.Chapters}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="0" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ChapterRow">
-                                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
-                                        Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnChapterClick" Tag="{x:Bind}"
-                                        ToolTipService.ToolTip="Play from here" AutomationProperties.Name="{x:Bind AccessibleName}">
-                                <Grid ColumnSpacing="14" Padding="0,7" BorderThickness="0,0,0,1"
-                                      BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="28" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{x:Bind Number}" TextAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Column="2" Text="{x:Bind Times}" TextAlignment="Right"
-                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                </Grid>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-                </StackPanel>
+                <Grid Visibility="{x:Bind helpers:Show.IfText(ViewModel.ChaptersHeading), Mode=OneWay}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MaxWidth="820" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{x:Bind ViewModel.ChaptersHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Chapters}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="0" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChapterRow">
+                                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
+                                            Background="Transparent" BorderThickness="0" CornerRadius="0" Click="OnChapterClick" Tag="{x:Bind}"
+                                            ToolTipService.ToolTip="Play from here" AutomationProperties.Name="{x:Bind AccessibleName}">
+                                    <Grid ColumnSpacing="14" Padding="0,7" BorderThickness="0,0,0,1"
+                                          BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="28" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Bind Number}" TextAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="2" Text="{x:Bind Times}" TextAlignment="Right"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+                </Grid>
 
                 <StackPanel Visibility="{x:Bind helpers:Show.IfText(ViewModel.EpisodesHeading), Mode=OneWay}" MaxWidth="820" HorizontalAlignment="Left">
                     <TextBlock Text="{x:Bind ViewModel.EpisodesHeading, Mode=OneWay}" Style="{StaticResource SectionHeading}" />
