@@ -1,5 +1,13 @@
 [
     {
+        "version": "1.7",
+        "build": 223,
+        "date": "2026-12-21",
+        "changes": [
+            "Playing on another device signed in to the same account pauses this one: switch from your computer to your phone and the computer stops. Settings › Playback › Pause When Another Device Plays turns it off."
+        ]
+    },
+    {
         "version": "1.5",
         "build": 74,
         "date": "2026-12-15",
