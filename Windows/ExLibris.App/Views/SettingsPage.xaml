@@ -136,6 +136,12 @@
                     <Rectangle Style="{StaticResource Divider}" />
                     <Grid Style="{StaticResource Row}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="Pause when another device plays" VerticalAlignment="Center" />
+                        <ToggleSwitch x:Name="PauseElsewhereSwitch" Grid.Column="1" AutomationProperties.Name="Pause when another device plays" OnContent="" OffContent="" MinWidth="0" Toggled="OnPauseElsewhereToggled" />
+                    </Grid>
+                    <Rectangle Style="{StaticResource Divider}" />
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <TextBlock Text="Keep playing when the window is closed" VerticalAlignment="Center" />
                         <ToggleSwitch x:Name="KeepPlayingSwitch" Grid.Column="1" AutomationProperties.Name="Keep playing when the window is closed" OnContent="" OffContent="" MinWidth="0" Toggled="OnKeepPlayingToggled" />
                     </Grid>                    <Rectangle Style="{StaticResource Divider}" />

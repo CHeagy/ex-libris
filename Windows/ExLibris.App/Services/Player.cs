@@ -47,9 +47,24 @@ public sealed partial class Player : ObservableObject
     private readonly SystemMediaTransportControls _smtc;
     private readonly DispatcherQueueTimer _timer;
 
-    private Core.Api.PlaybackSession? _session;
+    private Core.Api.PlaybackSession? _sessionValue;
+    private readonly HashSet<string> _ownSessions = [];
+
+    /// <summary>The server playback session. Every session this app opens is remembered, so a late update from an
+    /// earlier one is never taken for another device.</summary>
+    private Core.Api.PlaybackSession? _session
+    {
+        get => _sessionValue;
+        set
+        {
+            _sessionValue = value;
+            if (value?.Id is { Length: > 0 } id) _ownSessions.Add(id);
+        }
+    }
 
     public string? ServerSessionId => _session?.Id;
+
+    public bool IsOwnSession(string sessionId) => _ownSessions.Contains(sessionId);
     private int _trackIndex;
     private MediaSource? _source;
     private bool _trackLoading;
@@ -65,6 +80,8 @@ public sealed partial class Player : ObservableObject
     private bool _syncAgain;
     private int _recoveryAttempts;
     private DateTime? _pausedAt;
+    private DateTime? _announcedAt;
+    private bool _announce;
     private double _lastActivity;
     private RandomAccessStreamReference? _thumbnail;
     private bool _attaching;
@@ -286,6 +303,8 @@ public sealed partial class Player : ObservableObject
         _movedSinceSync = false;
         _lastActivity = NowMillis;
         _lastSync = _lastTick = DateTime.UtcNow;
+        _announce = true;
+        _announcedAt = null;
         _pausedAt = null;
         Log.Info($"Playing {item.ItemId} from {position:F1}s of {item.Duration:F0}s ({item.Tracks.Count} file(s), {(item.IsLocal ? "downloaded" : "streaming")})");
         IsPlaying = true;
@@ -417,6 +436,8 @@ public sealed partial class Player : ObservableObject
         IsPlaying = true;
         ErrorMessage = null;
         _lastTick = DateTime.UtcNow;
+        _announce = true;
+        _announcedAt = null;
         if (_player.Source is null) LoadTrack(CurrentTime);
         else if (!_trackLoading) _player.Play();
         UpdateMediaControls();
@@ -431,6 +452,14 @@ public sealed partial class Player : ObservableObject
         if (wasPlaying) _pausedAt = DateTime.UtcNow;
         UpdateMediaControls();
         if (wasPlaying) _ = SyncAsync();
+    }
+
+    /// <summary>Another device on this account reported playback (Pause When Another Device Plays).</summary>
+    public void OtherDevicePlayed(string? sessionId)
+    {
+        if (!Handoff.ShouldPause(Preferences.PauseWhenOtherDevicePlays, IsPlaying, sessionId, IsOwnSession, DateTime.UtcNow - _announcedAt)) return;
+        Log.Info("Pausing: another device is playing");
+        Pause();
     }
 
     public void TogglePlayPause()
@@ -783,6 +812,8 @@ public sealed partial class Player : ObservableObject
         if (Current is not { } item) return;
         var listened = _listenedSinceSync;
         if (listened < 1 && !_movedSinceSync) return;
+        if (_announce) _announcedAt = DateTime.UtcNow;
+        _announce = false;
         _isSyncing = true;
         try
         {
@@ -878,7 +909,8 @@ public sealed partial class Player : ObservableObject
                 break;
         }
 
-        if (IsPlaying && now - _lastSync >= TimeSpan.FromSeconds(15)) _ = SyncAsync();
+        // The first sync after starting or resuming goes out after a second, so other devices pause promptly.
+        if (IsPlaying && (now - _lastSync >= TimeSpan.FromSeconds(15) || _announce && _listenedSinceSync >= 1)) _ = SyncAsync();
         if (now - _lastTimeline >= TimeSpan.FromSeconds(1)) UpdateTimeline();
     }
 

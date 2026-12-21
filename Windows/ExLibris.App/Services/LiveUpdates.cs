@@ -79,8 +79,10 @@ public sealed class LiveUpdates
                 if (data is not { ValueKind: JsonValueKind.Object } update
                     || !update.TryGetProperty("data", out var progressJson)
                     || Decode<MediaProgress>(progressJson) is not { } progress) return;
-                var own = update.TryGetProperty("sessionId", out var session) && session.ValueKind == JsonValueKind.String
-                          && session.GetString() == _player.ServerSessionId;
+                var sessionId = update.TryGetProperty("sessionId", out var session) && session.ValueKind == JsonValueKind.String
+                    ? session.GetString() : null;
+                var own = sessionId is not null && _player.IsOwnSession(sessionId);
+                if (!own) _player.OtherDevicePlayed(sessionId);
                 if (!_state.ApplyLiveProgress(progress) || own) return;
                 Log.Info($"Live updates: progress for {progress.Key} from another device");
                 Schedule(LiveTargets.Home);

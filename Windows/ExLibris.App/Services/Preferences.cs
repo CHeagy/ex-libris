@@ -32,6 +32,13 @@ public static class Preferences
         set => Set(SettingKeys.RewindOnResume, value);
     }
 
+    /// <summary>Playback on another device on this account pauses this one.</summary>
+    public static bool PauseWhenOtherDevicePlays
+    {
+        get => Settings.GetBool(SettingKeys.PauseWhenOtherDevicePlays, true);
+        set => Set(SettingKeys.PauseWhenOtherDevicePlays, value);
+    }
+
     public static bool ChapterProgressInMediaControls
     {
         get => Settings.GetBool(SettingKeys.ChapterProgressInMediaControls, true);
