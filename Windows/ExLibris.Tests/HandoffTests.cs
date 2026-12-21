@@ -34,7 +34,11 @@ public class HandoffTests
     [Fact]
     public void JustStartedIgnoresTheOtherDevicesLastUpdate()
     {
-        Assert.False(Handoff.ShouldPause(true, true, "phone", Mine, TimeSpan.FromSeconds(2)));
+        Assert.False(Handoff.ShouldPause(true, true, "phone", Mine, TimeSpan.FromSeconds(1)));
         Assert.True(Handoff.ShouldPause(true, true, "phone", Mine, Handoff.Grace));
     }
+
+    [Fact]
+    public void NotYetReportedIgnoresOtherDevices() =>
+        Assert.False(Handoff.ShouldPause(true, true, "phone", Mine, null));
 }

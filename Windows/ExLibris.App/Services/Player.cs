@@ -80,7 +80,7 @@ public sealed partial class Player : ObservableObject
     private bool _syncAgain;
     private int _recoveryAttempts;
     private DateTime? _pausedAt;
-    private DateTime _playingSince = DateTime.UtcNow;
+    private DateTime? _announcedAt;
     private bool _announce;
     private double _lastActivity;
     private RandomAccessStreamReference? _thumbnail;
@@ -302,8 +302,9 @@ public sealed partial class Player : ObservableObject
         _listenedSinceSync = 0;
         _movedSinceSync = false;
         _lastActivity = NowMillis;
-        _lastSync = _lastTick = _playingSince = DateTime.UtcNow;
+        _lastSync = _lastTick = DateTime.UtcNow;
         _announce = true;
+        _announcedAt = null;
         _pausedAt = null;
         Log.Info($"Playing {item.ItemId} from {position:F1}s of {item.Duration:F0}s ({item.Tracks.Count} file(s), {(item.IsLocal ? "downloaded" : "streaming")})");
         IsPlaying = true;
@@ -434,8 +435,9 @@ public sealed partial class Player : ObservableObject
         _pausedAt = null;
         IsPlaying = true;
         ErrorMessage = null;
-        _lastTick = _playingSince = DateTime.UtcNow;
+        _lastTick = DateTime.UtcNow;
         _announce = true;
+        _announcedAt = null;
         if (_player.Source is null) LoadTrack(CurrentTime);
         else if (!_trackLoading) _player.Play();
         UpdateMediaControls();
@@ -455,7 +457,7 @@ public sealed partial class Player : ObservableObject
     /// <summary>Another device on this account reported playback (Pause When Another Device Plays).</summary>
     public void OtherDevicePlayed(string? sessionId)
     {
-        if (!Handoff.ShouldPause(Preferences.PauseWhenOtherDevicePlays, IsPlaying, sessionId, IsOwnSession, DateTime.UtcNow - _playingSince)) return;
+        if (!Handoff.ShouldPause(Preferences.PauseWhenOtherDevicePlays, IsPlaying, sessionId, IsOwnSession, DateTime.UtcNow - _announcedAt)) return;
         Log.Info("Pausing: another device is playing");
         Pause();
     }
@@ -810,6 +812,7 @@ public sealed partial class Player : ObservableObject
         if (Current is not { } item) return;
         var listened = _listenedSinceSync;
         if (listened < 1 && !_movedSinceSync) return;
+        if (_announce) _announcedAt = DateTime.UtcNow;
         _announce = false;
         _isSyncing = true;
         try

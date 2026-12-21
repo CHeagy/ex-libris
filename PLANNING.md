@@ -26,8 +26,8 @@ the same account has started playing.
 - Any book, not only the same one: one device plays at a time.
 - Sync once as soon as playback starts, instead of after the first 15-second interval, so the other devices pause
   within a second or two.
-- For 10 seconds after starting or resuming, ignore other devices: the device that was playing sends one last update
-  as it pauses, which must not pause the new one in turn.
+- After starting or resuming, ignore other devices until the first sync has gone out and for 3 seconds after: the
+  device that was playing sends one last update as it pauses, which must not pause the new one in turn.
 - Setting: Pause When Another Device Plays, on by default.
 - Limits: a device playing offline sends no updates; the others pause once it reconnects and syncs. Other accounts
   never pause each other.
