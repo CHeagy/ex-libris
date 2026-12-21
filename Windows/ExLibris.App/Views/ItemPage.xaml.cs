@@ -36,7 +36,10 @@ public sealed partial class ItemPage : Page
         ViewModel = new ItemViewModel(item);
         ViewModel.Attach();
         Bindings.Update();
-        _ = ViewModel.LoadAsync();
+        var loading = ViewModel.LoadAsync();
+        if (Helpers.TestHooks.Has("--scroll-end"))
+            _ = loading.ContinueWith(_ => DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low,
+                () => PageScroller.ChangeView(null, PageScroller.ScrollableHeight, null, true)));
         if (Helpers.TestHooks.Has("--zoom-cover")) OnCoverClick(this, new RoutedEventArgs());
         if (!_autoPlayed && Helpers.TestHooks.Has("--play"))
         {

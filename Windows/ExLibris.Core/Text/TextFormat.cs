@@ -28,6 +28,19 @@ public static partial class TextFormat
         return t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes}:{t.Seconds:00}";
     }
 
+    /// <summary>A chapter's length: "56m23s long", "1h0m5s long", "8s long".</summary>
+    public static string Length(double seconds)
+    {
+        if (!double.IsFinite(seconds) || seconds < 0) seconds = 0;
+        var total = (long)Math.Floor(seconds);
+        long h = total / 3600, m = total % 3600 / 60, s = total % 60;
+        var text = h > 0 ? $"{h}h{m}m{s}s" : m > 0 ? $"{m}m{s}s" : $"{s}s";
+        return text + " long";
+    }
+
+    /// <summary>A chapter's start and length: "0:29 / 56m23s long".</summary>
+    public static string StartAndLength(double start, double length) => $"{Clock(start)} / {Length(length)}";
+
     /// <summary>A time as a screen reader should say it: "1 hour 3 minutes 5 seconds".</summary>
     public static string Spoken(double seconds)
     {

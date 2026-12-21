@@ -145,7 +145,7 @@
                                     <Setter Property="MaxHeight" Value="560" />
                                 </Style>
                             </Flyout.FlyoutPresenterStyle>
-                            <Grid Width="380">
+                            <Grid Width="440">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="*" />
@@ -168,7 +168,7 @@
                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                 <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis"
                                                            VerticalAlignment="Center" />
-                                                <TextBlock Grid.Column="2" Text="{x:Bind Length}" FontSize="12" VerticalAlignment="Center"
+                                                <TextBlock Grid.Column="2" Text="{x:Bind Times}" FontSize="12" VerticalAlignment="Center"
                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             </Grid>
                                         </DataTemplate>

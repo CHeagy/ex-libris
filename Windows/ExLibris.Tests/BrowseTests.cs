@@ -224,6 +224,14 @@ public class BookPageTests
     [InlineData(36000, "10:00:00")]
     public void Clock_times(double seconds, string expected) => Assert.Equal(expected, ExLibris.Core.Text.TextFormat.Clock(seconds));
 
+    [Theory]
+    [InlineData(0, 8, "0:00 / 8s long")]
+    [InlineData(29, 3383, "0:29 / 56m23s long")]
+    [InlineData(6264, 632, "1:44:24 / 10m32s long")]
+    [InlineData(3600, 3605.7, "1:00:00 / 1h0m5s long")]
+    public void Chapter_start_and_length(double start, double length, string expected) =>
+        Assert.Equal(expected, ExLibris.Core.Text.TextFormat.StartAndLength(start, length));
+
     [Fact]
     public async Task A_book_is_fetched_expanded_with_chapters_and_links()
     {
