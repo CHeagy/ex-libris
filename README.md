@@ -37,6 +37,7 @@ Not affiliated with the Audiobookshelf project.
 - Player: chapters, speed, sleep timer, bookmarks, rewind after pausing
 - EPUB and PDF reading, synced with the web reader
 - Live updates from the server
+- Playing on one device pauses the others on the same account (a setting, on by default)
 - Book editing, Match and cover search
 - Podcasts
 - Administration: library scans, users, listening sessions, backups

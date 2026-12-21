@@ -80,6 +80,9 @@ final class PlayerManager {
     static var rewindOnResume: Bool {
         UserDefaults.standard.object(forKey: "rewindOnResume") as? Bool ?? true
     }
+    static var pauseWhenOtherDevicePlays: Bool {
+        UserDefaults.standard.object(forKey: "pauseWhenOtherDevicePlays") as? Bool ?? true
+    }
     static var chapterProgressOnLockScreen: Bool {
         UserDefaults.standard.object(forKey: "chapterProgressOnLockScreen") as? Bool ?? true
     }
@@ -97,7 +100,14 @@ final class PlayerManager {
 
     @ObservationIgnored private let api = APIClient.shared
     @ObservationIgnored private let player = AVPlayer()
-    @ObservationIgnored private var serverSession: PlaybackSession?
+    /// Every session this app opens is remembered, so a late update from an earlier one is never taken for
+    /// another device.
+    @ObservationIgnored private var serverSession: PlaybackSession? {
+        didSet { if let id = serverSession?.id, !id.isEmpty { ownSessions.insert(id) } }
+    }
+    @ObservationIgnored private var ownSessions = Set<String>()
+    @ObservationIgnored private var announce = false
+    @ObservationIgnored private var announcedAt: Date?
     var serverSessionId: String? { serverSession?.id }
     @ObservationIgnored private var isAttachingSession = false
     @ObservationIgnored private var isSwitchingToStream = false
@@ -198,6 +208,8 @@ final class PlayerManager {
         movedSinceSync = false
         lastActivity = Self.nowMillis
         lastSync = Date()
+        announce = true
+        announcedAt = nil
         artwork = ImageCache.shared.cached(itemId: item.itemId)
         currentSeries = DownloadManager.shared.record(itemId: item.itemId, episodeId: item.episodeId)?.series ?? []
         loadTrack(containing: position, autoplay: true)
@@ -326,7 +338,20 @@ final class PlayerManager {
         if player.currentItem == nil { loadTrack(containing: currentTime, autoplay: false) }
         player.playImmediately(atRate: playbackRate)
         lastTick = Date()
+        announce = true
+        announcedAt = nil
         updateNowPlaying()
+    }
+
+    func isOwnSession(_ sessionId: String) -> Bool { ownSessions.contains(sessionId) }
+
+    /// Another device on this account reported playback (Pause When Another Device Plays).
+    func otherDevicePlayed(sessionId: String?) {
+        guard Handoff.shouldPause(enabled: Self.pauseWhenOtherDevicePlays, isPlaying: isPlaying, sessionId: sessionId,
+                                  isOwnSession: isOwnSession,
+                                  sinceAnnounced: announcedAt.map { Date().timeIntervalSince($0) }) else { return }
+        progressLog.info("pausing: another device is playing")
+        pause()
     }
 
     func pause() {
@@ -621,6 +646,8 @@ final class PlayerManager {
         listenedSinceSync = 0
         movedSinceSync = false
         lastSync = Date()
+        if announce { announcedAt = Date() }
+        announce = false
 
         let store = LocalProgressStore.shared
         store.record(itemId: item.itemId, episodeId: item.episodeId, currentTime: time, duration: item.duration,
@@ -685,7 +712,8 @@ final class PlayerManager {
         default: break
         }
 
-        if isPlaying, now.timeIntervalSince(lastSync) >= 15 {
+        // The first sync after starting or resuming goes out after a second, so other devices pause promptly.
+        if isPlaying, now.timeIntervalSince(lastSync) >= 15 || (announce && listenedSinceSync >= 1) {
             Task { await sync() }
         }
     }
@@ -843,5 +871,21 @@ final class PlayerManager {
 
     nonisolated private static func makeArtwork(_ image: PlatformImage) -> MPMediaItemArtwork {
         MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+    }
+}
+
+/// When playback on another device pauses this one.
+enum Handoff {
+    /// After this device first reports that it's playing, updates from other devices are ignored this long: the
+    /// device that was playing sends one last update as it pauses, which must not pause this one in turn.
+    static let grace: TimeInterval = 3
+
+    /// Only updates naming a playback session this device didn't open count; edits without a session (marking
+    /// finished, progress edits) don't. `sinceAnnounced` is nil until this device has reported playing.
+    static func shouldPause(enabled: Bool, isPlaying: Bool, sessionId: String?, isOwnSession: (String) -> Bool,
+                            sinceAnnounced: TimeInterval?) -> Bool {
+        guard enabled, isPlaying, let sessionId, !sessionId.isEmpty, !isOwnSession(sessionId),
+              let sinceAnnounced else { return false }
+        return sinceAnnounced >= grace
     }
 }

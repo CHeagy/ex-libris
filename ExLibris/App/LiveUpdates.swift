@@ -207,7 +207,9 @@ final class LiveUpdates {
         case "user_item_progress_updated":
             guard let dict = payload as? [String: Any],
                   let progress: MediaProgress = decode(dict["data"]) else { return }
-            let own = (dict["sessionId"] as? String).map { $0 == PlayerManager.shared.serverSessionId } ?? false
+            let sessionId = dict["sessionId"] as? String
+            let own = sessionId.map(PlayerManager.shared.isOwnSession) ?? false
+            if !own { PlayerManager.shared.otherDevicePlayed(sessionId: sessionId) }
             if AppModel.shared.applyLiveProgress(progress), !own {
                 LiveRefresh.shared.schedule([.home])
             }

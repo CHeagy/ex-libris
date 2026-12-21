@@ -8,6 +8,7 @@ struct SettingsView: View {
     @AppStorage("skipBackward") private var skipBackward: Double = 15
     @AppStorage("appearance") private var appearance: AppAppearance = .system
     @AppStorage("rewindOnResume") private var rewindOnResume = true
+    @AppStorage("pauseWhenOtherDevicePlays") private var pauseWhenOtherDevicePlays = true
     @AppStorage("chapterProgressOnLockScreen") private var chapterProgressOnLockScreen = true
     @AppStorage("carPlayEnabled") private var carPlayEnabled = true
     @State private var confirmSignOut = false
@@ -85,6 +86,7 @@ struct SettingsView: View {
                         RewindInfoButton()
                     }
                 }
+                Toggle("Pause When Another Device Plays", isOn: $pauseWhenOtherDevicePlays)
             } header: {
                 Text("Playback")
             }
