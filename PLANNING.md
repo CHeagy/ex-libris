@@ -15,6 +15,15 @@ one library.
 - iPhone and Mac: `.navigationTitle(model.selectedLibrary?.name ?? "Home")` in `ExLibris/Views/HomeView.swift`
   (one view for both).
 
+### Chapter start and length
+
+Chapter rows show the start time and the length: "0:29 / 56m23s long" (length as `h`/`m`/`s`, leading zero parts
+left out).
+
+- Windows: done. `TextFormat.StartAndLength` in `Windows/ExLibris.Core/Text/TextFormat.cs`.
+- iPhone and Mac: the player's chapter list shows only the start (`chapter.start.clock` in
+  `ExLibris/Views/BookmarkViews.swift`); the book page shows only the length (`(chapter.end - chapter.start).clock`
+  in `ExLibris/Views/ItemDetailView.swift`). CarPlay's chapter list (`CarPlaySceneDelegate.swift`) too.
 ## Mac: match the Windows app
 
 Features the Windows app has and the Mac app doesn't. The Windows docs pages (site/exlibris/docs/) describe each one
