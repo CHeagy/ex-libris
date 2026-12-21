@@ -1,5 +1,13 @@
 [
     {
+        "version": "1.5.1",
+        "date": "2026-12-21",
+        "changes": [
+            "Chapter lists show each chapter's start time and length: \"0:29 / 56m23s long\". The player's chapter list showed only the length; the book page showed them in separate columns.",
+            "Book page chapter rows run the full width of the page's text."
+        ]
+    },
+    {
         "version": "1.5.0",
         "date": "2026-12-21",
         "changes": [
