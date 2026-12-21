@@ -119,7 +119,8 @@ func publish(build: String, notes: String) async {
           let groupId = group["id"] as? String else {
         fail("there's no beta group named \(publicGroup)")
     }
-    await call("POST", "/v1/betaGroups/\(groupId)/relationships/builds", ["data": [["type": "builds", "id": buildId]]])
+    // The group-side route (betaGroups/…/relationships/builds) answers 404 for builds of a new version.
+    await call("POST", "/v1/builds/\(buildId)/relationships/betaGroups", ["data": [["type": "betaGroups", "id": groupId]]])
 
     let link = attributes(group)["publicLink"] as? String ?? ""
     let (_, detail) = await call("GET", "/v1/builds/\(buildId)/buildBetaDetail")
