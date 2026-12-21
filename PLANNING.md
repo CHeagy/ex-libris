@@ -26,11 +26,12 @@ the same account has started playing.
 - Any book, not only the same one: one device plays at a time.
 - Sync once as soon as playback starts, instead of after the first 15-second interval, so the other devices pause
   within a second or two.
+- For 10 seconds after starting or resuming, ignore other devices: the device that was playing sends one last update
+  as it pauses, which must not pause the new one in turn.
 - Setting: Pause When Another Device Plays, on by default.
 - Limits: a device playing offline sends no updates; the others pause once it reconnects and syncs. Other accounts
   never pause each other.
-- Windows: `Handle` in `Windows/ExLibris.App/Services/LiveUpdates.cs` (compares `sessionId` with
-  `Player.ServerSessionId`); first sync in `Windows/ExLibris.App/Services/Player.cs` (`_lastSync` set on load).
+- Windows: done. `ExLibris.Core/Playback/Handoff.cs` decides; `Player.OtherDevicePlayed` pauses.
 - iPhone and Mac: `user_item_progress_updated` in `ExLibris/App/LiveUpdates.swift`; first sync in
   `ExLibris/Player/PlayerManager.swift` (`lastSync` set on load).
 

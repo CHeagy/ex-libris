@@ -96,6 +96,7 @@ public static class SettingKeys
     public const string SkipForward = "skipForward";
     public const string SkipBackward = "skipBackward";
     public const string RewindOnResume = "rewindOnResume";
+    public const string PauseWhenOtherDevicePlays = "pauseWhenOtherDevicePlays";
     public const string ChapterProgressInMediaControls = "chapterProgressOnLockScreen";
     public const string Appearance = "appearance";
     public const string AllowMeteredDownloads = "allowMeteredDownloads";
