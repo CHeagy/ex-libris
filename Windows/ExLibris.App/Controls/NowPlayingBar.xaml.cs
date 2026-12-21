@@ -13,9 +13,9 @@ using Microsoft.UI.Xaml.Media;
 
 namespace ExLibris.App.Controls;
 
-public sealed record ChapterChoice(int Index, string Number, string Title, string Length, double Start)
+public sealed record ChapterChoice(int Index, string Number, string Title, string Times, double Start)
 {
-    public override string ToString() => $"{Title}, {Length}";
+    public override string ToString() => $"{Title}, {Times}";
 }
 
 public sealed record BookmarkChoice(Bookmark Bookmark, string Title, string Time)
@@ -217,7 +217,7 @@ public sealed partial class NowPlayingBar : UserControl
         var chapters = Player.Chapters;
         ChapterList.ItemsSource = chapters
             .Select((c, i) => new ChapterChoice(i, (i + 1).ToString(),
-                Player.ChapterName(c.Title, i), TextFormat.Clock(c.Length), c.Start))
+                Player.ChapterName(c.Title, i), TextFormat.StartAndLength(c.Start, c.Length), c.Start))
             .ToList();
         ChapterList.SelectedIndex = Player.ChapterIndex ?? -1;
     }

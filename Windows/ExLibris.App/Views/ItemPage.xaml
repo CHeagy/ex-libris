@@ -235,15 +235,12 @@
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="28" />
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="80" />
-                                        <ColumnDefinition Width="64" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{x:Bind Number}" TextAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Column="2" Text="{x:Bind Start}" TextAlignment="Right" FontFamily="Segoe UI Variable Small"
-                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="Starts at" />
-                                    <TextBlock Grid.Column="3" Text="{x:Bind Length}" TextAlignment="Right"
-                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="Length" />
+                                    <TextBlock Grid.Column="2" Text="{x:Bind Times}" TextAlignment="Right"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 </Grid>
                                 </Button>
                             </DataTemplate>

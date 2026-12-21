@@ -13,9 +13,8 @@ namespace ExLibris.App.ViewModels;
 
 public sealed record DetailLine(string Label, string Value);
 
-public sealed record ChapterRow(int Number, string Title, string Start, string Length, double Seconds)
+public sealed record ChapterRow(int Number, string Title, string Times, string AccessibleName, double Seconds)
 {
-    public string AccessibleName => $"Chapter {Number}: {Title}, starts at {Start}, length {Length}";
 }
 
 public sealed record BookmarkRow(Bookmark Bookmark, string Title, string Time)
@@ -326,7 +325,8 @@ public sealed partial class ItemViewModel : ObservableObject
         Chapters.Clear();
         var number = 0;
         foreach (var c in item.Media.Chapters.OrderBy(c => c.Start))
-            Chapters.Add(new ChapterRow(++number, c.Title, TextFormat.Clock(c.Start), TextFormat.ShortDuration(c.Length), c.Start));
+            Chapters.Add(new ChapterRow(++number, c.Title, TextFormat.StartAndLength(c.Start, c.Length),
+                $"Chapter {number}: {c.Title}, starts at {TextFormat.Spoken(c.Start)}, length {TextFormat.Spoken(c.Length)}", c.Start));
         OnPropertyChanged(nameof(ChaptersHeading));
 
         Episodes.Clear();
