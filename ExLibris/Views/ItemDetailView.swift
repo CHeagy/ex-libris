@@ -108,8 +108,9 @@ struct ItemDetailView: View {
                                 }
                                 Text(chapter.title).lineLimit(2)
                                 Spacer()
-                                Text((chapter.end - chapter.start).clock)
+                                Text(chapter.startAndLength)
                                     .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                    .fixedSize()
                             }
                         }
                         .tint(.primary)

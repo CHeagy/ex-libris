@@ -352,7 +352,7 @@ final class CarPlayController: NSObject {
         }
         let current = player.currentChapter?.id
         let chapters = player.chapters.prefix(limit - marks.count).map { chapter -> CPListItem in
-            let row = CPListItem(text: chapter.title, detailText: chapter.start.clock)
+            let row = CPListItem(text: chapter.title, detailText: chapter.startAndLength)
             row.isPlaying = chapter.id == current
             row.handler = { [weak self] _, completion in
                 Task { @MainActor in

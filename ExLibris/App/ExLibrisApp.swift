@@ -134,12 +134,25 @@ struct MainTabView: View {
 
 // MARK: - Formatting
 
+extension Chapter {
+    /// "0:29 / 56m23s long"
+    var startAndLength: String { "\(start.clock) / \((end - start).chapterLength)" }
+}
+
 extension Double {
     var clock: String {
         guard isFinite else { return "--:--" }
         let total = Int(self.rounded(.down))
         let h = total / 3600, m = (total % 3600) / 60, s = total % 60
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
+    }
+
+    /// A chapter's length: "56m23s long", "1h0m5s long", "8s long".
+    var chapterLength: String {
+        let total = isFinite && self > 0 ? Int(self.rounded(.down)) : 0
+        let h = total / 3600, m = (total % 3600) / 60, s = total % 60
+        let text = h > 0 ? "\(h)h\(m)m\(s)s" : m > 0 ? "\(m)m\(s)s" : "\(s)s"
+        return text + " long"
     }
 
     var shortDuration: String {

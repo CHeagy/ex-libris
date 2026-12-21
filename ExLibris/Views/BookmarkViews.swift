@@ -173,7 +173,8 @@ struct PlayerListsView: View {
                         Text(chapter.title)
                             .fontWeight(chapter.id == player.currentChapter?.id ? .bold : .regular)
                         Spacer()
-                        Text(chapter.start.clock).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        Text(chapter.startAndLength).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                            .fixedSize()
                     }
                 }
                 .tint(.primary)
