@@ -28,6 +28,7 @@ public static class AppServices
     {
         UI = ui;
         AbsClient.ClientVersion = typeof(AppServices).Assembly.GetName().Version?.ToString(3) ?? "1.0";
+        if (Helpers.TestHooks.Value("--data-root") is { Length: > 0 } root) AppPaths.Root = root;
         Settings = new Settings();
         var tokens = new PasswordVaultTokenStore();
         if (Settings.SingleAccountToMove is { } single)
