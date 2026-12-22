@@ -17,8 +17,16 @@ public sealed class LocalProgressEntry
 
 public sealed class LocalProgressStore(string file)
 {
+    private string _file = file;
     private Dictionary<string, LocalProgressEntry> _entries = Load(file);
     private bool _flushing;
+
+    /// <summary>Switches to another account's saved progress.</summary>
+    public void Open(string file)
+    {
+        _file = file;
+        _entries = Load(file);
+    }
 
     public static double NowMillis => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -113,10 +121,10 @@ public sealed class LocalProgressStore(string file)
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            var temp = file + ".tmp";
+            Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
+            var temp = _file + ".tmp";
             File.WriteAllText(temp, JsonSerializer.Serialize(_entries, Json.Options));
-            File.Move(temp, file, overwrite: true);
+            File.Move(temp, _file, overwrite: true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

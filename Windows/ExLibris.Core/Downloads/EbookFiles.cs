@@ -21,7 +21,7 @@ public sealed class EbookFiles
     public static readonly HashSet<string> ReadableFormats = ["epub", "pdf"];
 
     private readonly AbsClient _api;
-    private readonly string _manifest;
+    private string _manifest;
     private Dictionary<string, SavedEbook> _saved;
     private readonly HashSet<string> _saving = [];
 
@@ -35,7 +35,17 @@ public sealed class EbookFiles
 
     public event Action? Changed;
 
-    public string Folder { get; }
+    public string Folder { get; private set; }
+
+    /// <summary>Switches to another account's saved e-books.</summary>
+    public void Open(string folder)
+    {
+        Folder = folder;
+        _manifest = Path.Combine(folder, "ebooks.json");
+        _saved = Load(_manifest);
+        _saving.Clear();
+        Changed?.Invoke();
+    }
 
     public IReadOnlyList<SavedEbook> Saved => [.. _saved.Values.OrderByDescending(e => e.SavedAt)];
     public long TotalBytes => _saved.Values.Sum(e => e.Bytes);

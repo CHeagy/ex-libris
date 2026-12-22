@@ -152,9 +152,9 @@ public static class Taskbar
 
     private static void OnStateChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(AppState.IsSignedIn) || AppServices.State.IsSignedIn) return;
-        Recent.Clear();
-        SaveRecent();
+        if (e.PropertyName != nameof(AppState.IsSignedIn)) return;
+        // Each account keeps its own list: read the one that's active now.
+        _recent = null;
         RefreshJumpList();
     }
 

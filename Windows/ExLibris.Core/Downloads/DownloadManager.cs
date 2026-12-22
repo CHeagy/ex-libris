@@ -41,8 +41,8 @@ public sealed class DownloadManager
 {
     private readonly AbsClient _api;
     private readonly Action<Action> _post;
-    private readonly string _manifest;
-    private readonly Dictionary<string, DownloadRecord> _records;
+    private string _manifest;
+    private Dictionary<string, DownloadRecord> _records;
     private readonly Dictionary<string, double> _progress = [];
     private readonly Dictionary<string, Dictionary<int, double>> _trackFractions = [];
     private readonly Dictionary<string, (Task Task, CancellationTokenSource Cancel)> _running = [];
@@ -67,7 +67,33 @@ public sealed class DownloadManager
     /// <summary>A download finished or failed (on the UI thread). Not raised when one is cancelled.</summary>
     public event Action<DownloadRecord>? Ended;
 
-    public string Folder { get; }
+    public string Folder { get; private set; }
+
+    /// <summary>Stops the downloads under way. They carry on at the next <see cref="ResumeIncomplete"/>.</summary>
+    public async Task StopAllAsync()
+    {
+        var running = _running.Values.ToList();
+        _running.Clear();
+        foreach (var run in running) await run.Cancel.CancelAsync();
+        foreach (var run in running)
+        {
+            try { await run.Task; } catch { }
+        }
+    }
+
+    /// <summary>Switches to another account's downloads. Call <see cref="StopAllAsync"/> first.</summary>
+    public void Open(string folder)
+    {
+        foreach (var run in _running.Values) run.Cancel.Cancel();
+        _running.Clear();
+        _waiting.Clear();
+        _progress.Clear();
+        _trackFractions.Clear();
+        Folder = folder;
+        _manifest = Path.Combine(folder, "downloads.json");
+        _records = Load(_manifest);
+        Changed?.Invoke();
+    }
 
     public static string KeyFor(string itemId, string? episodeId) => MediaProgress.KeyFor(itemId, episodeId);
 

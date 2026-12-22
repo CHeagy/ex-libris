@@ -16,7 +16,17 @@ public sealed class EbookPosition
 
 public sealed class EbookPositions(string file, string locationsFolder)
 {
+    private string _file = file;
+    private string _locationsFolder = locationsFolder;
     private Dictionary<string, EbookPosition> _positions = Load(file);
+
+    /// <summary>Switches to another account's saved places.</summary>
+    public void Open(string file, string locationsFolder)
+    {
+        _file = file;
+        _locationsFolder = locationsFolder;
+        _positions = Load(file);
+    }
     private bool _flushing;
 
     public EbookPosition? Position(string itemId) => _positions.GetValueOrDefault(itemId);
@@ -103,7 +113,7 @@ public sealed class EbookPositions(string file, string locationsFolder)
     {
         try
         {
-            Directory.CreateDirectory(locationsFolder);
+            Directory.CreateDirectory(_locationsFolder);
             File.WriteAllText(LocationsFile(itemId), json);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -112,13 +122,13 @@ public sealed class EbookPositions(string file, string locationsFolder)
         }
     }
 
-    private string LocationsFile(string itemId) => Path.Combine(locationsFolder, DownloadManager.SafeName(itemId) + ".json");
+    private string LocationsFile(string itemId) => Path.Combine(_locationsFolder, DownloadManager.SafeName(itemId) + ".json");
 
     public void RemoveAll()
     {
         _positions = [];
         Persist();
-        try { if (Directory.Exists(locationsFolder)) Directory.Delete(locationsFolder, recursive: true); }
+        try { if (Directory.Exists(_locationsFolder)) Directory.Delete(_locationsFolder, recursive: true); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log.Error("Couldn't clear page maps", e); }
     }
 
@@ -140,8 +150,8 @@ public sealed class EbookPositions(string file, string locationsFolder)
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            File.WriteAllText(file, JsonSerializer.Serialize(_positions, Json.Options));
+            Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
+            File.WriteAllText(_file, JsonSerializer.Serialize(_positions, Json.Options));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

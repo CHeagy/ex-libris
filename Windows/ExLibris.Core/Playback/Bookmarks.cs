@@ -36,7 +36,7 @@ public sealed class BookmarkChange
 
 public sealed class BookmarkStore
 {
-    private readonly string _file;
+    private string _file;
     private List<Bookmark> _server = [];
     private List<BookmarkChange> _queue = [];
     private bool _flushing;
@@ -130,6 +130,16 @@ public sealed class BookmarkStore
             _flushing = false;
         }
         return sent;
+    }
+
+    /// <summary>Switches to another account's saved bookmarks.</summary>
+    public void Open(string file)
+    {
+        _file = file;
+        _server = [];
+        _queue = [];
+        Load();
+        Rebuild();
     }
 
     public void Reset()
