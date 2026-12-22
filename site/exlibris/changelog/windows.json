@@ -1,5 +1,16 @@
 [
     {
+        "version": "1.6.0",
+        "date": "2026-12-21",
+        "changes": [
+            "Multiple accounts: the account menu lists other saved accounts and Add Account\u2026; choosing one switches to it. Each account keeps its own server, library, recently played, bookmarks, e-books and downloads.",
+            "The current sign-in becomes the first saved account, with its downloads.",
+            "Sign Out removes the account; its downloads stay for signing in again, and the next saved account opens.",
+            "The sign-in page has Cancel when adding an account.",
+            "The Home page is titled \"Home\", with the library's name below."
+        ]
+    },
+    {
         "version": "1.5.1",
         "date": "2026-12-21",
         "changes": [
