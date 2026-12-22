@@ -15,6 +15,27 @@ one library.
 - iPhone and Mac: `.navigationTitle(model.selectedLibrary?.name ?? "Home")` in `ExLibris/Views/HomeView.swift`
   (one view for both).
 
+### Multiple accounts
+
+Several saved sign-ins, one active at a time. Each is a user on a server; the same user on two servers, or two users
+on one server, are separate accounts.
+
+- Account menu: the other saved accounts ("Username · host"), then Add Account…. Choosing an account stops playback
+  and opens that account's libraries.
+- Add Account… opens the sign-in page with a Cancel button that returns to the account in use.
+- Kept per account: server, user, permissions, selected library, recently played, bookmarks, saved e-books, e-book
+  positions, downloads, unsent listening progress, cached server responses. Shared: every other setting.
+- Downloads stay on the device for each account; the Downloads page shows only the active account's.
+- Sign Out removes the account and its files except its downloads, which return when the same user on the same
+  server signs in again; the next saved account opens. A token the server rejects keeps the account and its files.
+- An existing sign-in becomes the first account on the first start of the new version, files and token included.
+- Windows: done. `Settings` (per-account keys), `AppPaths.Account`, `AccountFiles`, `AbsClient.UseAccount`,
+  `AppState.SwitchToAsync` and `BeginAddingAccountAsync`, account menu in `ShellPage.xaml.cs`; docs in
+  site/exlibris/docs/settings.html#accounts.
+- iPhone and Mac: the server is `UserDefaults` "serverURL" (`ExLibris/API/APIClient.swift`) and tokens are
+  `Keychain` items under one key each (`ExLibris/API/Keychain.swift`); key both by account id. Sign-out is
+  `AppModel.signOut()` (`ExLibris/App/AppModel.swift`). The watch and widgets read the active account only.
+
 ## Mac: match the Windows app
 
 Features the Windows app has and the Mac app doesn't. The Windows docs pages (site/exlibris/docs/) describe each one
