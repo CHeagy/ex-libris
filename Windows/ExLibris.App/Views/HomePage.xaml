@@ -18,8 +18,12 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}"
-                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" AutomationProperties.HeadingLevel="Level1" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Home" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
+                <TextBlock Text="{x:Bind ViewModel.LibraryName, Mode=OneWay}" TextTrimming="CharacterEllipsis"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Visibility="{x:Bind helpers:Show.IfText(ViewModel.LibraryName), Mode=OneWay}" />
+            </StackPanel>
             <controls:LibraryPicker Grid.Column="1" VerticalAlignment="Center" />
             <Button Grid.Column="2" Command="{x:Bind ViewModel.LoadCommand}" Background="Transparent" BorderThickness="0"
                     ToolTipService.ToolTip="Refresh (F5)" AutomationProperties.Name="Refresh">

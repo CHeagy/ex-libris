@@ -24,7 +24,7 @@ public sealed partial class HomeViewModel : ObservableObject
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(ShowEmpty), nameof(EmptyTitle), nameof(EmptyMessage))]
     public partial string? Error { get; private set; }
 
-    public string Title => State.SelectedLibrary?.Name ?? "Home";
+    public string LibraryName => State.SelectedLibrary?.Name ?? "";
 
     public bool ShowSpinner => Shelves.Count == 0 && IsLoading;
     public bool ShowEmpty => Shelves.Count == 0 && !IsLoading && State.SelectedLibrary is not null && State.IsOnline;
@@ -80,7 +80,7 @@ public sealed partial class HomeViewModel : ObservableObject
             OnPropertyChanged(nameof(ShowEmpty));
         }
         if (e.PropertyName != nameof(AppState.SelectedLibrary)) return;
-        OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(LibraryName));
         if (State.SelectedLibrary?.Id == _libraryId) return;
         _serverShelves = [];
         ShowShelves();
