@@ -10,8 +10,8 @@ The Home page is titled with the selected library's name, so a library named "Bo
 Home is selected in the sidebar. The library switcher beside the title appears only when the server has more than
 one library.
 
-- Options: always "Home"; or "Home" with the library name as smaller text below it.
-- Windows: `Title` in `Windows/ExLibris.App/ViewModels/HomeViewModel.cs`.
+- Chosen: "Home", with the library name as smaller secondary text below it.
+- Windows: done. `LibraryName` in `Windows/ExLibris.App/ViewModels/HomeViewModel.cs`, shown in `HomePage.xaml`.
 - iPhone and Mac: `.navigationTitle(model.selectedLibrary?.name ?? "Home")` in `ExLibris/Views/HomeView.swift`
   (one view for both).
 
