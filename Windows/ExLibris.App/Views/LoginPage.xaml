@@ -47,6 +47,13 @@
                 </Grid>
             </Button>
 
+            <Button Content="Cancel" HorizontalAlignment="Stretch" MinHeight="36" Command="{x:Bind ViewModel.CancelCommand}"
+                    Visibility="{x:Bind ViewModel.CanCancel}">
+                <Button.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="Escape" />
+                </Button.KeyboardAccelerators>
+            </Button>
+
             <InfoBar Severity="Warning" IsClosable="False"
                      Message="This server uses plain HTTP, so your password and listening data aren't encrypted on the way."
                      IsOpen="{x:Bind ViewModel.IsPlainHttp, Mode=OneWay}" />

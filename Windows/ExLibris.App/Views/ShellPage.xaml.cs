@@ -218,6 +218,33 @@ public sealed partial class ShellPage : Page
 
     private void OnSignOut(object sender, RoutedEventArgs e) => _ = AccountActions.SignOutAsync(XamlRoot);
 
+    private const string AccountMenuTag = "account-switch";
+
+    /// <summary>Lists the other saved accounts, and Add Account, below the account's own line.</summary>
+    private void OnAccountMenuOpening(object? sender, object e)
+    {
+        foreach (var old in AccountMenu.Items.Where(i => i.Tag as string == AccountMenuTag).ToList()) AccountMenu.Items.Remove(old);
+        var at = AccountMenu.Items.IndexOf(AccountInfoItem) + 2;
+        var added = new List<MenuFlyoutItemBase>();
+        foreach (var account in State.OtherAccounts)
+        {
+            var item = new MenuFlyoutItem
+            {
+                Text = $"{account.Username} · {account.Host}",
+                Icon = new FontIcon { Glyph = "\uE77B" },
+                Tag = AccountMenuTag,
+            };
+            var id = account.Id;
+            item.Click += (_, _) => _ = AccountActions.SwitchAsync(id);
+            added.Add(item);
+        }
+        var add = new MenuFlyoutItem { Text = "Add Account…", Icon = new FontIcon { Glyph = "\uE8FA" }, Tag = AccountMenuTag };
+        add.Click += (_, _) => _ = AccountActions.AddAsync();
+        added.Add(add);
+        added.Add(new MenuFlyoutSeparator { Tag = AccountMenuTag });
+        foreach (var item in added) AccountMenu.Items.Insert(at++, item);
+    }
+
     private void OnListeningStats(object sender, RoutedEventArgs e) => Go("stats");
 
     private void OnChangePassword(object sender, RoutedEventArgs e) => _ = AccountActions.ChangePasswordAsync(XamlRoot);

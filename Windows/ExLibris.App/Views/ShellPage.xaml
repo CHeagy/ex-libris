@@ -57,7 +57,7 @@
                         </StackPanel>
                     </Grid>
                     <Button.Flyout>
-                        <MenuFlyout Placement="TopEdgeAlignedLeft">
+                        <MenuFlyout x:Name="AccountMenu" Placement="TopEdgeAlignedLeft" Opening="OnAccountMenuOpening">
                             <MenuFlyoutItem x:Name="AccountInfoItem" IsEnabled="False" />
                             <MenuFlyoutSeparator />
                             <MenuFlyoutItem Text="Listening Stats" Click="OnListeningStats">

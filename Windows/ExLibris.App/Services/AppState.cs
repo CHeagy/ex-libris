@@ -22,23 +22,16 @@ public sealed partial class AppState : ObservableObject
         LocalProgress = localProgress;
 
         IsSignedIn = api.IsSignedIn;
-        Username = settings.GetString(SettingKeys.Username);
-        AccountType = settings.GetString(SettingKeys.AccountType);
-        MayUpdate = settings.GetBool(SettingKeys.MayUpdate);
-        MayUpload = settings.GetBool(SettingKeys.MayUpload);
-        MayDelete = settings.GetBool(SettingKeys.MayDelete);
-        MayDownload = settings.GetBool(SettingKeys.MayDownload, fallback: true);
-        SelectedLibraryId = settings.GetString(SettingKeys.SelectedLibraryId);
-        if (IsSignedIn)
-        {
-            SetLibraries(api.CachedLibraries() ?? []);
-            // Until the server answers (or if it can't be reached), start from the positions it last reported.
-            ApplyProgress(ProgressSnapshot.Load(cache, api.ServerUrl), save: false);
-            Log.Info($"Started with {_progress.Count} saved positions");
-        }
+        LoadSavedAccount();
+        if (IsSignedIn) Log.Info($"Started with {_progress.Count} saved positions");
         IsOnline = api.Connectivity.IsOnline;
 
-        api.SignedOut += () => AppServices.OnUI(ResetSignedOutState);
+        api.SignedOut += () => AppServices.OnUI(() =>
+        {
+            // The account stays saved, with its files: signing in to it again carries on where it was.
+            IsSignedIn = false;
+            LoadSavedAccount();
+        });
         api.Connectivity.Changed += () => AppServices.OnUI(() => IsOnline = _api.Connectivity.IsOnline);
         api.Connectivity.Restored += () => AppServices.OnUI(() =>
         {
@@ -107,44 +100,159 @@ public sealed partial class AppState : ObservableObject
         _settings.Set(SettingKeys.MayDownload, MayDownload);
     }
 
+    /// <summary>The saved accounts, in the order they were added.</summary>
+    public IReadOnlyList<AccountInfo> Accounts => _settings.Accounts;
+
+    public string? AccountId => _settings.ActiveAccountId;
+
+    public IReadOnlyList<AccountInfo> OtherAccounts => [.. Accounts.Where(a => a.Id != AccountId)];
+
+    private string? _returnTo;
+
+    /// <summary>The account the sign-in page goes back to if it's cancelled; null when there's none.</summary>
+    public string? SignInCancelTarget =>
+        _returnTo is { } id && Accounts.Any(a => a.Id == id) ? id : OtherAccounts.FirstOrDefault()?.Id;
+
+    /// <summary>Reads the active account's saved values and files, without asking the server.</summary>
+    private void LoadSavedAccount()
+    {
+        UserId = null;
+        Username = _settings.GetString(SettingKeys.Username);
+        AccountType = _settings.GetString(SettingKeys.AccountType);
+        MayUpdate = _settings.GetBool(SettingKeys.MayUpdate);
+        MayUpload = _settings.GetBool(SettingKeys.MayUpload);
+        MayDelete = _settings.GetBool(SettingKeys.MayDelete);
+        MayDownload = _settings.GetBool(SettingKeys.MayDownload, fallback: true);
+        SelectedLibraryId = _settings.GetString(SettingKeys.SelectedLibraryId);
+        Libraries.Clear();
+        _progress = [];
+        if (_api.IsSignedIn)
+        {
+            SetLibraries(_api.CachedLibraries() ?? []);
+            // Until the server answers (or if it can't be reached), start from the positions it last reported.
+            ApplyProgress(ProgressSnapshot.Load(_cache, _api.ServerUrl), save: false);
+        }
+        else
+        {
+            OnPropertyChanged(nameof(ProgressCount));
+            ProgressChanged?.Invoke();
+        }
+        OnPropertyChanged(nameof(SelectedLibrary));
+        OnPropertyChanged(nameof(ServerDisplay));
+    }
+
+    /// <summary>Points every store of saved files at this account's own.</summary>
+    private void OpenFiles(string? id)
+    {
+        var paths = AppPaths.Account(id);
+        _cache.Open(paths.ResponseCacheFolder);
+        LocalProgress.Open(paths.LocalProgressFile);
+        AppServices.EbookPositions.Open(paths.EbookPositionsFile, paths.EpubLocationsFolder);
+        AppServices.Bookmarks.Open(paths.BookmarksFile);
+        AppServices.Downloads.Open(paths.DownloadsFolder);
+        AppServices.Ebooks.Open(paths.EbooksFolder);
+    }
+
+    /// <summary>Stops what belongs to the account being left. Anything not yet sent stays in its files, and is sent
+    /// when it's opened again.</summary>
+    private static async Task LeaveAsync()
+    {
+        await AppServices.Player.StopAsync(wait: true);
+        await AppServices.Downloads.StopAllAsync();
+    }
+
+    public async Task SwitchToAsync(string id)
+    {
+        if (id == AccountId && IsSignedIn) return;
+        await LeaveAsync();
+        _returnTo = null;
+        _settings.ActivateAccount(id);
+        _api.UseAccount(id);
+        // Signed out and in again in one go: the window, the player, live updates and the taskbar start afresh.
+        IsSignedIn = false;
+        OpenFiles(id);
+        LoadSavedAccount();
+        IsSignedIn = _api.IsSignedIn;
+        Log.Info($"Switched to another account ({(IsSignedIn ? "signed in" : "needs signing in")})");
+        if (!IsSignedIn) return;
+        AppServices.Downloads.ResumeIncomplete();
+        await BootstrapAsync();
+    }
+
+    /// <summary>Shows the sign-in page for another account, keeping this one to go back to.</summary>
+    public async Task BeginAddingAccountAsync()
+    {
+        await LeaveAsync();
+        _returnTo = AccountId;
+        _settings.ActivateAccount(null);
+        _api.UseAccount(null);
+        IsSignedIn = false;
+        LoadSavedAccount();
+        Log.Info("Adding an account");
+    }
+
+    public async Task CancelSignInAsync()
+    {
+        if (SignInCancelTarget is { } id) await SwitchToAsync(id);
+    }
+
     public async Task SignInAsync(string server, string username, string password)
     {
-        var response = await _api.LoginAsync(server, username, password);
+        var previous = AccountId;
+        _settings.RemoveAccount(Settings.SigningIn);
+        _settings.ActivateAccount(Settings.SigningIn);
+        _api.UseAccount(Settings.SigningIn);
+        LoginResponse response;
+        try
+        {
+            response = await _api.LoginAsync(server, username, password);
+        }
+        catch
+        {
+            _settings.RemoveAccount(Settings.SigningIn);
+            _settings.ActivateAccount(previous);
+            _api.UseAccount(previous);
+            throw;
+        }
+        // The same server and user get the same account, and so their downloads, whenever they're signed in to.
+        var id = Settings.AccountId(AbsClient.Display(_api.ServerUrl!), response.User.Username);
+        _api.MoveSignIn(id);
+        _settings.RenameAccount(Settings.SigningIn, id);
+        _returnTo = null;
+        await AppServices.Downloads.StopAllAsync();
+        OpenFiles(id);
+        LoadSavedAccount();
         SetAccount(response.User);
         ApplyProgress(response.User.MediaProgress);
         ApplyBookmarks(response.User);
-        if (SelectedLibraryId is null && response.UserDefaultLibraryId is { } id) SelectLibrary(id);
+        if (SelectedLibraryId is null && response.UserDefaultLibraryId is { } libraryId) SelectLibrary(libraryId);
         OnPropertyChanged(nameof(ServerDisplay));
         IsSignedIn = true;
+        Log.Info($"Signed in as account {id} ({Accounts.Count} saved)");
+        AppServices.Downloads.ResumeIncomplete();
         await LoadLibrariesAsync();
     }
 
+    /// <summary>Signs out on the server and forgets this account and its files, except its downloads. Another saved
+    /// account opens if there is one.</summary>
     public async Task SignOutAsync()
     {
+        var id = AccountId;
         await _api.LogoutAsync();
-        ResetSignedOutState();
-    }
-
-    private void ResetSignedOutState()
-    {
-        if (!IsSignedIn && Libraries.Count == 0) return;
+        await AppServices.Downloads.StopAllAsync();
         IsSignedIn = false;
-        AccountType = null;
-        MayUpdate = MayUpload = MayDelete = false;
-        Libraries.Clear();
-        OnPropertyChanged(nameof(SelectedLibrary));
-        _progress = [];
-        LocalProgress.Clear();
-        AppServices.Ebooks.RemoveAll();
-        AppServices.EbookPositions.RemoveAll();
-        AppServices.Bookmarks.Reset();
-        _cache.RemoveAll();
-        CoverLoader.Clear();
-        foreach (var key in new[] { SettingKeys.AccountType, SettingKeys.MayUpdate, SettingKeys.MayUpload,
-                                    SettingKeys.MayDelete, SettingKeys.MayDownload, SettingKeys.SelectedLibraryId })
-            _settings.Remove(key);
-        SelectedLibraryId = null;
-        Log.Info("Signed-out state cleared");
+        if (id is not null)
+        {
+            _settings.RemoveAccount(id);
+            AccountFiles.DeleteAllButDownloads(AppPaths.Account(id));
+        }
+        _settings.ActivateAccount(null);
+        _api.UseAccount(null);
+        OpenFiles(null);
+        LoadSavedAccount();
+        Log.Info("Signed out; the account's files are deleted except its downloads");
+        if (Accounts.FirstOrDefault() is { } next) await SwitchToAsync(next.Id);
+        else CoverLoader.Clear();
     }
 
     public async Task BootstrapAsync()

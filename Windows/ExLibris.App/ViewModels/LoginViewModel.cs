@@ -36,6 +36,16 @@ public sealed partial class LoginViewModel : ObservableObject
 
     public bool HasError => Error is not null;
 
+    /// <summary>Another saved account to go back to instead of signing in.</summary>
+    public bool CanCancel { get; } = AppServices.State.SignInCancelTarget is not null;
+
+    [RelayCommand]
+    private async Task CancelAsync()
+    {
+        try { await AppServices.State.CancelSignInAsync(); }
+        catch (Exception e) { Log.Error("Going back to the saved account failed", e); }
+    }
+
     public bool IsPlainHttp => Server.Trim().StartsWith("http://", StringComparison.OrdinalIgnoreCase);
 
     private bool CanSignIn() => !IsWorking && !string.IsNullOrWhiteSpace(Server) && !string.IsNullOrWhiteSpace(Username);

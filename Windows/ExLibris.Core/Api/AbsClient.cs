@@ -46,11 +46,49 @@ public sealed class AbsClient
         { Timeout = Timeout.InfiniteTimeSpan };
         _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("ExLibris-Windows", ClientVersion));
 
-        if (settings.GetString(SettingKeys.ServerUrl) is { } saved && Uri.TryCreate(saved, UriKind.Absolute, out var url))
-            ServerUrl = url;
-        _accessToken = tokens.Get(AccessTokenName);
-        _refreshToken = tokens.Get(RefreshTokenName);
+        UseAccount(settings.ActiveAccountId);
         connectivity.Ping = PingAsync;
+    }
+
+    /// <summary>The saved account whose sign-in this uses; null for the sign-in saved before multiple accounts.</summary>
+    public string? AccountId { get; private set; }
+
+    private string TokenName(string name) => AccountId is null ? name : $"{AccountId}:{name}";
+
+    /// <summary>Switches to a saved account's server and sign-in, as the settings and saved tokens have them.</summary>
+    public void UseAccount(string? id)
+    {
+        lock (_lock)
+        {
+            AccountId = id;
+            ServerUrl = _settings.GetString(SettingKeys.ServerUrl) is { } saved && Uri.TryCreate(saved, UriKind.Absolute, out var url)
+                ? url : null;
+            _accessToken = _tokens.Get(TokenName(AccessTokenName));
+            _refreshToken = _tokens.Get(TokenName(RefreshTokenName));
+            _refreshTask = null;
+        }
+    }
+
+    /// <summary>Saves the current sign-in under another account id, and forgets it under this one.</summary>
+    public void MoveSignIn(string id)
+    {
+        string? access, refresh;
+        lock (_lock) (access, refresh) = (_accessToken, _refreshToken);
+        _tokens.Set(TokenName(AccessTokenName), null);
+        _tokens.Set(TokenName(RefreshTokenName), null);
+        lock (_lock) AccountId = id;
+        Store(access, refresh);
+    }
+
+    /// <summary>Moves a sign-in saved before multiple accounts to the account it became.</summary>
+    public static void MoveSingleSignIn(ITokenStore tokens, string id)
+    {
+        foreach (var name in new[] { AccessTokenName, RefreshTokenName })
+        {
+            if (tokens.Get(name) is not { } value) continue;
+            tokens.Set($"{id}:{name}", value);
+            tokens.Set(name, null);
+        }
     }
 
     public static string ClientVersion { get; set; } = "1.0";
@@ -167,8 +205,8 @@ public sealed class AbsClient
             _accessToken = access;
             _refreshToken = refresh;
         }
-        _tokens.Set(AccessTokenName, access);
-        _tokens.Set(RefreshTokenName, refresh);
+        _tokens.Set(TokenName(AccessTokenName), access);
+        _tokens.Set(TokenName(RefreshTokenName), refresh);
     }
 
     public Task RefreshAsync()
@@ -183,20 +221,23 @@ public sealed class AbsClient
         {
             var server = ServerUrl;
             var token = CurrentRefreshToken;
+            var account = AccountId;
             if (server is null || token is null) throw ApiException.Unauthorized();
             var headers = new Dictionary<string, string> { ["x-refresh-token"] = token };
             var reply = await SendOnceAsync(HttpMethod.Post, BuildUrl(server, "auth/refresh"), headers, null, auth: false,
                                             DefaultTimeout, CancellationToken.None);
+            // Another account was opened meanwhile: this answer is about the one that was left.
+            if (AccountId != account) throw ApiException.Unauthorized();
             NoteRedirect(reply.FinalUrl);
             if (reply.Status == 401)
             {
                 // The server replaces the refresh token each time it's used. If another copy of Ex Libris sharing this
                 // saved sign-in renewed it first, ours is out of date but the saved one is current: use that.
-                if (_tokens.Get(RefreshTokenName) is { } saved && saved != token)
+                if (_tokens.Get(TokenName(RefreshTokenName)) is { } saved && saved != token)
                 {
                     lock (_lock)
                     {
-                        _accessToken = _tokens.Get(AccessTokenName);
+                        _accessToken = _tokens.Get(TokenName(AccessTokenName));
                         _refreshToken = saved;
                     }
                     Log.Info("Another copy of Ex Libris renewed the sign-in first; using its tokens");

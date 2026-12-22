@@ -1,4 +1,5 @@
 using ExLibris.Core.Api;
+using ExLibris.Core.Diagnostics;
 using ExLibris.Core.Downloads;
 using ExLibris.Core.Net;
 using ExLibris.Core.Playback;
@@ -27,15 +28,25 @@ public static class AppServices
     {
         UI = ui;
         AbsClient.ClientVersion = typeof(AppServices).Assembly.GetName().Version?.ToString(3) ?? "1.0";
+        if (Helpers.TestHooks.Value("--data-root") is { Length: > 0 } root) AppPaths.Root = root;
         Settings = new Settings();
-        Cache = new ResponseCache();
-        Api = new AbsClient(Settings, new PasswordVaultTokenStore(), Cache, new Connectivity());
-        var localProgress = new LocalProgressStore(AppPaths.LocalProgressFile);
-        EbookPositions = new EbookPositions(AppPaths.EbookPositionsFile, AppPaths.EpubLocationsFolder);
-        Bookmarks = new BookmarkStore(AppPaths.BookmarksFile);
+        var tokens = new PasswordVaultTokenStore();
+        if (Settings.SingleAccountToMove is { } single)
+        {
+            AccountFiles.Move(AppPaths.SingleAccount, AppPaths.Account(single));
+            AbsClient.MoveSingleSignIn(tokens, single);
+            Settings.SingleAccountMoved();
+            Log.Info("Moved the saved sign-in and its files to the first saved account");
+        }
+        var paths = AppPaths.Account(Settings.ActiveAccountId);
+        Cache = new ResponseCache(paths.ResponseCacheFolder);
+        Api = new AbsClient(Settings, tokens, Cache, new Connectivity());
+        var localProgress = new LocalProgressStore(paths.LocalProgressFile);
+        EbookPositions = new EbookPositions(paths.EbookPositionsFile, paths.EpubLocationsFolder);
+        Bookmarks = new BookmarkStore(paths.BookmarksFile);
         State = new AppState(Api, Settings, Cache, localProgress);
-        Downloads = new DownloadManager(Api, AppPaths.DownloadsFolder, OnUI);
-        Ebooks = new EbookFiles(Api, AppPaths.EbooksFolder);
+        Downloads = new DownloadManager(Api, paths.DownloadsFolder, OnUI);
+        Ebooks = new EbookFiles(Api, paths.EbooksFolder);
         Player = new Player(Api, State, localProgress, Settings, Downloads, ui);
         Live = new LiveUpdates(Api, State, Player, ui);
         Lists = new Lists(Api, State);

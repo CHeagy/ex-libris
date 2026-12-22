@@ -152,11 +152,20 @@ public static class Taskbar
 
     private static void OnStateChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(AppState.IsSignedIn) || AppServices.State.IsSignedIn) return;
-        Recent.Clear();
-        SaveRecent();
-        RefreshJumpList();
+        if (e.PropertyName != nameof(AppState.IsSignedIn)) return;
+        // Each account keeps its own list: read the one that's active now.
+        _recent = null;
+        // Switching accounts signs out and back in at once: rebuild the list once, after both.
+        if (_refreshQueued) return;
+        _refreshQueued = true;
+        Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread().TryEnqueue(() =>
+        {
+            _refreshQueued = false;
+            RefreshJumpList();
+        });
     }
+
+    private static bool _refreshQueued;
 
     private static void SaveRecent() => AppServices.Settings.Set(SettingKeys.RecentlyPlayed, Recent.ToJson());
 

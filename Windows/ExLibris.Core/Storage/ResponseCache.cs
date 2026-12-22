@@ -5,12 +5,15 @@ namespace ExLibris.Core.Storage;
 
 public sealed class ResponseCache
 {
-    private readonly string _folder;
+    private string _folder;
 
     public ResponseCache(string? folder = null)
     {
-        _folder = folder ?? AppPaths.ResponseCacheFolder;
+        _folder = folder ?? AppPaths.Account(null).ResponseCacheFolder;
     }
+
+    /// <summary>Switches to another account's saved answers.</summary>
+    public void Open(string folder) => _folder = folder;
 
     public byte[]? Data(string key)
     {

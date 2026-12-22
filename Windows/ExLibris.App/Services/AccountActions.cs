@@ -10,6 +10,18 @@ public static class AccountActions
 {
     private static AppState State => AppServices.State;
 
+    public static async Task SwitchAsync(string id)
+    {
+        try { await State.SwitchToAsync(id); }
+        catch (Exception ex) { Log.Error("Switching accounts failed", ex); }
+    }
+
+    public static async Task AddAsync()
+    {
+        try { await State.BeginAddingAccountAsync(); }
+        catch (Exception ex) { Log.Error("Starting to add an account failed", ex); }
+    }
+
     public static async Task SignOutAsync(XamlRoot root)
     {
         var dialog = new ContentDialog
