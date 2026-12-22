@@ -177,5 +177,18 @@ public class AccountTests
         Assert.False(Directory.Exists(paths.EbooksFolder));
         Assert.False(Directory.Exists(paths.ResponseCacheFolder));
         Assert.False(File.Exists(paths.BookmarksFile));
+        Assert.False(Directory.Exists(Path.Combine(paths.Folder, "Cache")));
+    }
+
+    [Fact]
+    public void Signing_out_without_downloads_removes_the_folder()
+    {
+        var paths = new AccountPaths(Path.Combine(_folder, "b"));
+        Directory.CreateDirectory(paths.ResponseCacheFolder);
+        File.WriteAllText(paths.BookmarksFile, "{}");
+
+        AccountFiles.DeleteAllButDownloads(paths);
+
+        Assert.False(Directory.Exists(paths.Folder));
     }
 }

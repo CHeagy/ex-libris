@@ -39,5 +39,19 @@ public static class AccountFiles
                 Log.Error($"Couldn't delete {path}", e);
             }
         }
+        DeleteIfEmpty(Path.Combine(paths.Folder, "Cache"));
+        DeleteIfEmpty(paths.Folder);
+    }
+
+    private static void DeleteIfEmpty(string folder)
+    {
+        try
+        {
+            if (Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Error($"Couldn't delete {folder}", e);
+        }
     }
 }
